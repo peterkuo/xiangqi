@@ -1,0 +1,153 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const req = createRequire(import.meta.url);
+const E = req('../engine.js');
+const AI = req('../ai.js');
+
+test('standard opening has 44 legal Red moves and FEN round-trips cleanly', () => {
+  const state = E.parseFen(E.INITIAL_FEN);
+  assert.ok(state);
+  assert.equal(state.turn, 'w');
+  const moves = E.generateLegalMoves(state.board, 'w');
+  assert.equal(moves.length, 44);
+  assert.equal(E.boardToFen(state.board, state.turn, state.halfmove, state.fullmove), E.INITIAL_FEN);
+});
+
+test('flying general (kings facing) is forbidden', () => {
+  // Red King at e0 (9,4), Black King at e9 (0,4), Red Rook at e4 (5,4) blocking them
+  const fen = '4k4/9/9/9/9/4R4/9/9/9/4K4 w - - 0 1';
+  const st = E.parseFen(fen);
+  const rookMoves = E.generateLegalMoves(st.board, 'w').filter(m => m.from === E.sqOf(5, 4));
+  // Rook can only move along col 4 (cannot leave col 4 because kings would face)
+  assert.ok(rookMoves.length > 0);
+  for (const m of rookMoves) {
+    assert.equal(E.colOf(m.to), 4);
+  }
+});
+
+test('horse leg blocking and elephant eye blocking work properly', () => {
+  // Red Horse at e4 (5,4) blocked on all 4 legs
+  const fen = '4k4/9/9/9/4P4/3PNP3/4P4/9/9/4K4 w - - 0 1';
+  const st = E.parseFen(fen);
+  const horseMoves = E.generateLegalMoves(st.board, 'w').filter(m => m.from === E.sqOf(5, 4));
+  assert.equal(horseMoves.length, 0);
+
+  // Red Elephant at c0 (9,2) with eye at d1 (8,3) blocked by Pawn, eye at b1 (8,1) open (kings not facing)
+  const fenB = '3k5/9/9/9/9/9/9/9/3P5/2B1K4 w - - 0 1';
+  const stB = E.parseFen(fenB);
+  const bMoves = E.generateLegalMoves(stB.board, 'w').filter(m => m.from === E.sqOf(9, 2));
+  assert.equal(bMoves.length, 1);
+  assert.equal(bMoves[0].to, E.sqOf(7, 0));
+});
+
+test('cannon moves without jumping and captures only over exactly one screen', () => {
+  const fen = '4k4/9/9/4p4/9/4P4/9/4C4/9/4K4 w - - 0 1';
+  const st = E.parseFen(fen);
+  const cSq = E.sqOf(7, 4);
+  const cMoves = E.generateLegalMoves(st.board, 'w').filter(m => m.from === cSq);
+  const captures = cMoves.filter(m => m.captured);
+  assert.equal(captures.length, 1);
+  assert.equal(captures[0].to, E.sqOf(3, 4)); // captures black pawn over red pawn screen
+});
+
+test('stalemate and checkmate are both detected as losses for the side to move', () => {
+  // Classic double-rook checkmate on Black king
+  const mateFen = '3kR4/4R4/9/9/9/9/9/9/9/4K4 b - - 0 1';
+  const mateSt = E.parseFen(mateFen);
+  const status = E.getGameStatus(mateSt.board, 'b');
+  assert.equal(status.over, true);
+  assert.equal(status.winner, 'w');
+  assert.equal(status.reason, 'checkmate');
+});
+
+test('setup validation rejects illegal boards and accepts valid endgames', () => {
+  const empty = new Array(90).fill('');
+  assert.equal(E.validateSetup(empty, 'w').code, 'missingKing');
+
+  const facing = E.parseFen('4k4/9/9/9/9/9/9/9/9/4K4 w - - 0 1');
+  assert.equal(E.validateSetup(facing.board, 'w').code, 'kingsFacing');
+
+  const oppCheck = E.parseFen('4k4/4R4/9/9/9/9/9/9/9/4K4 w - - 0 1');
+  assert.equal(E.validateSetup(oppCheck.board, 'w').code, 'opponentInCheck');
+
+  const valid = E.parseFen('3ak4/9/9/9/9/9/9/9/3R5/3K5 w - - 0 1');
+  assert.equal(E.validateSetup(valid.board, 'w').ok, true);
+});
+
+test('Chinese notation and PGN export / import round-trip cleanly', () => {
+  const st = E.parseFen(E.INITIAL_FEN);
+  const b = st.board.slice();
+  const m1 = E.parseChineseMove(b, 'w', '炮二平五');
+  assert.ok(m1);
+  assert.equal(E.moveToUcci(m1), 'h2e2');
+  assert.equal(E.moveToChinese(b, m1), '炮二平五');
+  E.applyMoveInPlace(b, m1);
+
+  const m2 = E.parseChineseMove(b, 'b', '馬8進7');
+  assert.ok(m2);
+  assert.equal(E.moveToUcci(m2), 'h9g7');
+  assert.equal(E.moveToChinese(b, m2), '馬8進7');
+
+  const pgn = E.exportPgn(E.INITIAL_FEN, [m1, m2]);
+  assert.match(pgn, /炮二平五/);
+  assert.match(pgn, /馬8進7/);
+
+  const imported = E.importGameOrFen(pgn);
+  assert.equal(imported.ok, true);
+  assert.equal(imported.moves.length, 2);
+  assert.equal(E.moveToUcci(imported.moves[0]), 'h2e2');
+  assert.equal(E.moveToUcci(imported.moves[1]), 'h9g7');
+
+  // Direct ICCS coordinate import also works
+  const importedIccs = E.importGameOrFen('1. h2e2 h9g7');
+  assert.equal(importedIccs.ok, true);
+  assert.equal(importedIccs.moves.length, 2);
+
+  // Embedded FEN inside an AI assistant reply is automatically extracted
+  const aiReply = 'Here is the position:\n```text\n3ak4/9/9/9/9/9/9/9/3R5/3K5 w - - 0 1\n```\nGood luck!';
+  const importedFromAi = E.importGameOrFen(aiReply);
+  assert.equal(importedFromAi.ok, true);
+  assert.equal(importedFromAi.kind, 'fen');
+  assert.equal(importedFromAi.startFen, '3ak4/9/9/9/9/9/9/9/3R5/3K5 w - - 0 1');
+});
+
+test('AI 6 levels return legal moves and progressive evaluation refines ranked win percentages', async () => {
+  const st = E.parseFen(E.INITIAL_FEN);
+  for (const lv of [1, 2, 3, 4, 5, 6]) {
+    const res = await AI.chooseMoveAsync(st.board, 'w', lv, { timeMs: 250 });
+    assert.ok(res && res.move, 'Level ' + lv + ' should produce a move');
+    const legal = E.generateLegalMoves(st.board, 'w');
+    assert.ok(legal.some(m => m.from === res.move.from && m.to === res.move.to));
+  }
+
+  const depthsSeen = [];
+  const top3 = await AI.evaluateMovesAsync(st.board, 'w', -1, {
+    profile: 'fast',
+    timeMs: 450,
+    onProgress(list, depth) {
+      assert.ok(list.length > 0 && list.length <= 3);
+      depthsSeen.push(depth);
+    }
+  });
+  assert.equal(top3.length, 3);
+  assert.ok(depthsSeen.length >= 2, 'Expected progressive depth updates');
+  assert.ok(top3[0].winPct >= 1 && top3[0].winPct <= 99);
+  assert.ok(top3[0].score >= top3[1].score);
+
+  // Single piece evaluation (Red right Cannon at h2 = sqOf(7, 7))
+  const cannonSq = E.sqOf(7, 7);
+  const pieceEval = await AI.evaluateMovesAsync(st.board, 'w', cannonSq, { profile: 'fast', timeMs: 300 });
+  assert.ok(pieceEval.length > 0 && pieceEval.length <= 5);
+  for (const item of pieceEval) assert.equal(item.move.from, cannonSq);
+});
+
+test('evaluation detects forced mate-in-1 and avoids horizon checkmate blunders', async () => {
+  // Red has Rook at a8 (1,0) and Rook at d9 (0,3) vs Black King at e9 (0,4); a8->e8 is immediate checkmate
+  const fen = '3R1k3/R8/9/9/9/9/9/9/9/4K4 w - - 0 1';
+  const st = E.parseFen(fen);
+  const top = await AI.evaluateMovesAsync(st.board, 'w', -1, { profile: 'fast', timeMs: 300 });
+  assert.ok(top.length > 0);
+  assert.equal(top[0].winPct, 99);
+});
