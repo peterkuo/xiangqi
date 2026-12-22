@@ -146,7 +146,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -293,7 +294,8 @@ const messages = {
     "exportMomentLabel": "分享時點",
     "momentCurrent": "目前盤面",
     "momentBeforeAi": "電腦回應前",
-    "urlEditShared": "進擺殘局微調"
+    "urlEditShared": "進擺殘局微調",
+    "capturedNote": "吃 {piece}"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -440,7 +442,8 @@ const messages = {
     "exportMomentLabel": "分享时点",
     "momentCurrent": "当前盘面",
     "momentBeforeAi": "电脑回应前",
-    "urlEditShared": "进摆残局微调"
+    "urlEditShared": "进摆残局微调",
+    "capturedNote": "吃 {piece}"
   },
   "ja": {
     "name": "日本語",
@@ -587,7 +590,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "ko": {
     "name": "한국어",
@@ -734,7 +738,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "es": {
     "name": "Español",
@@ -881,7 +886,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "pt": {
     "name": "Português",
@@ -1028,7 +1034,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "fr": {
     "name": "Français",
@@ -1175,7 +1182,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "de": {
     "name": "Deutsch",
@@ -1322,7 +1330,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "it": {
     "name": "Italiano",
@@ -1469,7 +1478,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "ru": {
     "name": "Русский",
@@ -1616,7 +1626,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "tr": {
     "name": "Türkçe",
@@ -1763,7 +1774,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "ar": {
     "name": "العربية",
@@ -1910,7 +1922,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "hi": {
     "name": "हिन्दी",
@@ -2057,7 +2070,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "bn": {
     "name": "বাংলা",
@@ -2204,7 +2218,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2351,7 +2366,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -2498,7 +2514,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "th": {
     "name": "ไทย",
@@ -2645,7 +2662,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   }
 };
 

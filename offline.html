@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f4f1e8">
-  <meta name="description" content="Xiangqi — a calm, minimal offline Chinese Chess game against a 5-level AI with move evaluation, endgame setup, and PGN/FEN support.">
+  <meta name="description" content="Xiangqi — a calm, minimal offline Chinese Chess game against a 6-level AI with move evaluation, endgame setup, and PGN/FEN support.">
   <title>Xiangqi</title>
   <meta name="robots" content="noindex">
   <style>
@@ -26,7 +26,7 @@
   --wood-mid: #e0c796;
   --wood-edge: #c3a168;
   --wood-line: #5b432c;
-  --top-gap: 40px;
+  --top-gap: 24px;
   background: var(--bg);
   color: var(--ink);
 }
@@ -34,18 +34,18 @@
 * { box-sizing: border-box; }
 
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px, 6svh, 72px); }
+  :root { --top-gap: clamp(14px, 2.5svh, 30px); }
 }
 @media (max-height: 500px) {
-  :root { --top-gap: 28px; }
+  :root { --top-gap: 10px; }
 }
 
 body {
   margin: 0;
   padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
-           max(4px, env(safe-area-inset-right))
-           max(6px, env(safe-area-inset-bottom))
-           max(4px, env(safe-area-inset-left));
+           max(2px, env(safe-area-inset-right))
+           max(4px, env(safe-area-inset-bottom))
+           max(2px, env(safe-area-inset-left));
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
@@ -55,11 +55,11 @@ body {
 
 main {
   width: 100%;
-  max-width: min(100%, calc((100dvh - var(--top-gap) - 128px) * 0.902 + 8px));
+  max-width: min(100%, calc((100dvh - env(safe-area-inset-top, 0px) - var(--top-gap) - 108px) * 0.902 + 4px));
   min-width: 0;
   display: grid;
   grid-template-rows: auto auto 1fr auto;
-  gap: 5px;
+  gap: 4px;
   align-content: stretch;
 }
 
@@ -67,8 +67,14 @@ main {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
+  padding: 0 4px;
   flex-wrap: wrap;
+}
+
+.topbar button, .topbar select {
+  min-height: 36px;
+  padding: 4px 8px;
 }
 
 .title-group {
@@ -152,9 +158,9 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 1.55rem;
+  min-height: 1.35rem;
   padding: 0 4px;
-  font-size: 0.88rem;
+  font-size: 0.85rem;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -185,12 +191,12 @@ button:disabled {
 }
 
 .board-wrap {
-  width: min(100%, calc((100dvh - var(--top-gap) - 128px) * 0.902));
+  width: min(100%, calc((100dvh - env(safe-area-inset-top, 0px) - var(--top-gap) - 108px) * 0.902));
   aspect-ratio: 460 / 510;
   border-radius: 10px;
   box-shadow: 0 6px 20px rgba(64, 46, 24, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.45);
   background: var(--wood-mid);
-  padding: 2px;
+  padding: 0;
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;
@@ -200,13 +206,14 @@ button:disabled {
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 9px;
+  border-radius: 10px;
 }
 
 .action-bar {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
+  gap: 5px;
+  padding: 0 2px;
 }
 
 .action-bar[hidden], .setup-bar[hidden] {
@@ -216,8 +223,8 @@ button:disabled {
 .action-bar button {
   flex-direction: column;
   gap: 2px;
-  min-height: 52px;
-  padding: 6px 4px;
+  min-height: 46px;
+  padding: 5px 4px;
   border-radius: 12px;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -637,23 +644,59 @@ pre {
 #allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
 #versions [hidden] { display: none; }
 
-/* Landscape / Wide tablet & desktop layout: board fills full height, controls sit cleanly on the side */
+/* Landscape / Wide tablet & desktop layout: entire left side is dedicated to the board at maximum height */
 @media (min-width: 720px) and (orientation: landscape) {
+  :root {
+    --top-gap: 10px;
+  }
   body {
-    padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+    padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+             max(12px, env(safe-area-inset-right))
+             max(10px, env(safe-area-inset-bottom))
+             max(12px, env(safe-area-inset-left));
+    align-items: center;
   }
   main {
     width: 100%;
-    max-width: min(100%, calc((100dvh - var(--top-gap) - 66px) * 0.902 + 18rem));
-    grid-template-columns: 1fr 16.5rem;
+    max-width: min(100%, calc((100dvh - env(safe-area-inset-top, 0px) - var(--top-gap) - 14px) * 0.902 + 18.5rem));
+    height: calc(100dvh - env(safe-area-inset-top, 0px) - var(--top-gap) - max(10px, env(safe-area-inset-bottom)));
+    grid-template-columns: minmax(0, 1fr) 16.5rem;
     grid-template-rows: auto auto 1fr;
-    column-gap: 16px;
+    column-gap: 18px;
+    row-gap: 8px;
   }
-  .topbar { grid-column: 1 / -1; }
-  .status-bar { grid-column: 2; grid-row: 2; flex-direction: column; align-items: flex-start; gap: 2px; padding: 4px 2px; }
-  .board-stage { grid-column: 1; grid-row: 2 / 4; }
+  .board-stage {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    height: 100%;
+  }
   .board-wrap {
-    width: min(100%, calc((100dvh - var(--top-gap) - 66px) * 0.902));
+    width: min(100%, calc((100dvh - env(safe-area-inset-top, 0px) - var(--top-gap) - 14px) * 0.902));
+  }
+  .topbar {
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 2px 0 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .top-controls {
+    width: 100%;
+    margin-inline-start: 0;
+  }
+  #levelSelect {
+    flex: 1 1 auto;
+    max-width: none;
+  }
+  .status-bar {
+    grid-column: 2;
+    grid-row: 2;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 2px 0;
   }
   .action-bar {
     grid-column: 2;
@@ -661,7 +704,7 @@ pre {
     grid-template-columns: 1fr;
     align-content: start;
     gap: 8px;
-    padding-top: 6px;
+    padding: 6px 0 0;
   }
   .action-bar button {
     flex-direction: row;
@@ -675,6 +718,8 @@ pre {
     grid-column: 2;
     grid-row: 3;
     align-self: start;
+    max-height: 100%;
+    overflow-y: auto;
   }
   .piece-tray {
     grid-template-columns: repeat(4, 1fr);
@@ -942,7 +987,7 @@ SOFTWARE.</pre></details>
   </dialog>
 
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -1093,7 +1138,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1240,7 +1286,8 @@ const messages = {
     "exportMomentLabel": "分享時點",
     "momentCurrent": "目前盤面",
     "momentBeforeAi": "電腦回應前",
-    "urlEditShared": "進擺殘局微調"
+    "urlEditShared": "進擺殘局微調",
+    "capturedNote": "吃 {piece}"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1387,7 +1434,8 @@ const messages = {
     "exportMomentLabel": "分享时点",
     "momentCurrent": "当前盘面",
     "momentBeforeAi": "电脑回应前",
-    "urlEditShared": "进摆残局微调"
+    "urlEditShared": "进摆残局微调",
+    "capturedNote": "吃 {piece}"
   },
   "ja": {
     "name": "日本語",
@@ -1534,7 +1582,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "ko": {
     "name": "한국어",
@@ -1681,7 +1730,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "es": {
     "name": "Español",
@@ -1828,7 +1878,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "pt": {
     "name": "Português",
@@ -1975,7 +2026,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "fr": {
     "name": "Français",
@@ -2122,7 +2174,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "de": {
     "name": "Deutsch",
@@ -2269,7 +2322,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "it": {
     "name": "Italiano",
@@ -2416,7 +2470,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "ru": {
     "name": "Русский",
@@ -2563,7 +2618,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "tr": {
     "name": "Türkçe",
@@ -2710,7 +2766,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "ar": {
     "name": "العربية",
@@ -2857,7 +2914,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "hi": {
     "name": "हिन्दी",
@@ -3004,7 +3062,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "bn": {
     "name": "বাংলা",
@@ -3151,7 +3210,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -3298,7 +3358,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -3445,7 +3506,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   },
   "th": {
     "name": "ไทย",
@@ -3592,7 +3654,8 @@ const messages = {
     "exportMomentLabel": "Snapshot",
     "momentCurrent": "Current",
     "momentBeforeAi": "Before AI reply",
-    "urlEditShared": "Edit in setup"
+    "urlEditShared": "Edit in setup",
+    "capturedNote": "Captured {piece}"
   }
 };
 
@@ -3613,6 +3676,19 @@ function detectLanguage(preferences, language) {
 }
 
 if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Per-app identity and configuration so app.js can be shared cleanly with xiangqi-master.
+const XiangqiConfig = {
+  id: 'xiangqi',
+  publicUrl: 'https://peterkuo.github.io/xiangqi/',
+  shortUrlLabel: 'peterkuo.github.io/xiangqi',
+  downloadPrefix: 'xiangqi',
+  levels: [1, 2, 3, 4, 5, 6],
+  defaultLevel: 3
+};
 </script>
 <script>
 'use strict';
@@ -5978,11 +6054,20 @@ return exports.encodeQR;
 (() => {
   const E = XiangqiEngine;
   const AI = XiangqiAI;
+  const CFG = typeof XiangqiConfig !== 'undefined' ? XiangqiConfig : {
+    id: 'xiangqi',
+    publicUrl: 'https://peterkuo.github.io/xiangqi/',
+    shortUrlLabel: 'peterkuo.github.io/xiangqi',
+    downloadPrefix: 'xiangqi',
+    levels: [1, 2, 3, 4, 5, 6],
+    defaultLevel: 3
+  };
+  const MAX_LEVEL = CFG.levels[CFG.levels.length - 1] || 6;
   const el = id => document.getElementById(id);
 
-  const LANG_KEY = 'xiangqi.language';
-  const STATE_KEY = 'xiangqi.state';
-  const PREFS_KEY = 'xiangqi.prefs';
+  const LANG_KEY = CFG.id + '.language';
+  const STATE_KEY = CFG.id + '.state';
+  const PREFS_KEY = CFG.id + '.prefs';
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const PAD_X = 34;
@@ -6013,13 +6098,13 @@ return exports.encodeQR;
   let langChoice = matchLanguage(new URLSearchParams(location.search).get('lang'));
   try { langChoice ||= matchLanguage(localStorage.getItem(LANG_KEY)); } catch {}
 
-  const prefs = { sound: true, startupMode: 'last', fixedLevel: 3, evalProfile: 'deep' };
+  const prefs = { sound: true, startupMode: 'last', fixedLevel: CFG.defaultLevel, evalProfile: 'deep' };
   try {
     const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
     if (saved && typeof saved === 'object') {
       if (typeof saved.sound === 'boolean') prefs.sound = saved.sound;
       if (saved.startupMode === 'fixed' || saved.startupMode === 'last') prefs.startupMode = saved.startupMode;
-      if (Number.isInteger(saved.fixedLevel) && saved.fixedLevel >= 1 && saved.fixedLevel <= 6) {
+      if (Number.isInteger(saved.fixedLevel) && saved.fixedLevel >= 1 && saved.fixedLevel <= MAX_LEVEL) {
         prefs.fixedLevel = saved.fixedLevel;
       }
       if (saved.evalProfile === 'fast' || saved.evalProfile === 'deep' || saved.evalProfile === 'ultra') {
@@ -6045,7 +6130,7 @@ return exports.encodeQR;
   let moves = []; // array of UCCI strings, e.g. 'h2e2'
   let cursor = 0; // number of moves currently applied (0..moves.length)
   let playerSide = 'w'; // 'w' = Red, 'b' = Black
-  let level = prefs.startupMode === 'fixed' ? prefs.fixedLevel : 3;
+  let level = prefs.startupMode === 'fixed' ? prefs.fixedLevel : CFG.defaultLevel;
   let selectedSq = -1;
   let evalEnabled = false;
   let evalArrows = [];
@@ -6161,7 +6246,7 @@ return exports.encodeQR;
       if (Array.isArray(raw.moves)) moves = raw.moves.filter(m => typeof m === 'string');
       if (Number.isInteger(raw.cursor)) cursor = Math.max(0, Math.min(moves.length, raw.cursor));
       if (raw.playerSide === 'w' || raw.playerSide === 'b') playerSide = raw.playerSide;
-      if (prefs.startupMode === 'last' && Number.isInteger(raw.level) && raw.level >= 1 && raw.level <= 6) {
+      if (prefs.startupMode === 'last' && Number.isInteger(raw.level) && raw.level >= 1 && raw.level <= MAX_LEVEL) {
         level = raw.level;
       }
       return true;
@@ -6311,18 +6396,44 @@ return exports.encodeQR;
     boardSvg.appendChild(riverText1);
     boardSvg.appendChild(riverText2);
 
-    // Last move subtle highlight (omitted from clean endgame share images)
+    // Last move subtle highlight + curved dashed trail (omitted from clean endgame share images)
     if (mode === 'play' && lastMove) {
-      const lastGroup = svgEl('g', { 'data-share-omit': '1' });
+      const lastGroup = svgEl('g', { 'data-share-omit': '1', 'pointer-events': 'none' });
+      const a = sqToXY(lastMove.from);
+      const b = sqToXY(lastMove.to);
       for (const sq of [lastMove.from, lastMove.to]) {
-        const { x, y } = sqToXY(sq);
+        const pt = sq === lastMove.from ? a : b;
         lastGroup.appendChild(svgEl('circle', {
-          cx: x, cy: y, r: PIECE_R + 2.5,
+          cx: pt.x, cy: pt.y, r: sq === lastMove.from ? PIECE_R * 0.78 : PIECE_R + 2.5,
           fill: 'none', stroke: '#3d5a4c', 'stroke-width': 2,
           'stroke-dasharray': sq === lastMove.from ? '4 4' : 'none',
           opacity: sq === lastMove.from ? 0.55 : 0.78
         }));
       }
+      // Gentle curved dashed arc connecting old square to new square
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const ux = dx / dist, uy = dy / dist;
+      const nx = -uy, ny = ux;
+      const bow = Math.min(28, Math.max(14, dist * 0.16));
+      const sx = a.x + ux * (PIECE_R * 0.8), sy = a.y + uy * (PIECE_R * 0.8);
+      const ex = b.x - ux * (PIECE_R + 4), ey = b.y - uy * (PIECE_R + 4);
+      const mx = (sx + ex) / 2 + nx * bow;
+      const my = (sy + ey) / 2 + ny * bow;
+      lastGroup.appendChild(svgEl('path', {
+        d: `M${sx},${sy} Q${mx},${my} ${ex},${ey}`,
+        fill: 'none', stroke: '#3d5a4c', 'stroke-width': 2.2,
+        'stroke-dasharray': '5 5', 'stroke-linecap': 'round', opacity: 0.68
+      }));
+      // Small subtle arrowhead pointing into destination piece edge
+      const tdx = ex - mx, tdy = ey - my;
+      const td = Math.hypot(tdx, tdy) || 1;
+      const tux = tdx / td, tuy = tdy / td;
+      const tnx = -tuy, tny = tux;
+      const tipX = ex + tux * 3, tipY = ey + tuy * 3;
+      const baseX = tipX - tux * 8, baseY = tipY - tuy * 8;
+      const pts = `${tipX},${tipY} ${baseX + tnx * 4.2},${baseY + tny * 4.2} ${baseX - tnx * 4.2},${baseY - tny * 4.2}`;
+      lastGroup.appendChild(svgEl('polygon', { points: pts, fill: '#3d5a4c', opacity: 0.72 }));
       boardSvg.appendChild(lastGroup);
     }
 
@@ -6395,6 +6506,33 @@ return exports.encodeQR;
     }
     boardSvg.appendChild(piecesGroup);
 
+    // Captured piece subtle corner badge on last capture square (omitted from clean endgame share images)
+    if (mode === 'play' && lastMove && lastMove.captured) {
+      const capGroup = svgEl('g', { 'data-share-omit': '1', 'pointer-events': 'none' });
+      const dest = sqToXY(lastMove.to);
+      const bx = Math.min(444, dest.x + 15.5);
+      const by = Math.max(16, dest.y - 15.5);
+      const capInk = E.isRed(lastMove.captured) ? '#b52b27' : '#222528';
+      capGroup.appendChild(svgEl('circle', {
+        cx: bx, cy: by, r: 10.5,
+        fill: '#fbf7ee', stroke: '#8f8372', 'stroke-width': 1.25, opacity: 0.94
+      }));
+      const capTxt = svgEl('text', {
+        x: bx, y: by + 4,
+        'text-anchor': 'middle', fill: capInk,
+        'font-size': 12.5, 'font-weight': 700, opacity: 0.82,
+        'font-family': '"KaiTi", "DFKai-SB", "BiauKai", serif'
+      });
+      capTxt.textContent = E.PIECE_CHARS[lastMove.captured];
+      capGroup.appendChild(capTxt);
+      // Subtle diagonal slash to signify captured piece
+      capGroup.appendChild(svgEl('line', {
+        x1: bx - 6.5, y1: by + 6.5, x2: bx + 6.5, y2: by - 6.5,
+        stroke: capInk, 'stroke-width': 1.15, opacity: 0.42
+      }));
+      boardSvg.appendChild(capGroup);
+    }
+
     // Legal dots on empty squares (omitted from clean endgame share images)
     const dotsGroup = svgEl('g', { 'data-share-omit': '1' });
     for (const sq of legalTargets) {
@@ -6408,15 +6546,17 @@ return exports.encodeQR;
     boardSvg.appendChild(dotsGroup);
 
     // Evaluation overlays + ranked win% badges (play mode only, collision-free for Rook/Cannon collinear moves)
+    let evalPillsGroup = null;
     if (mode === 'play' && evalEnabled && evalArrows.length > 0 && turn === playerSide && !aiThinking && !gameStatus.over) {
       const evalGroup = svgEl('g', { 'pointer-events': 'none', 'data-share-omit': '1' });
+      evalPillsGroup = svgEl('g', { 'data-share-omit': '1' });
       const palette = ['#2a6b52', '#4a6a78', '#7d6b4f', '#8a8275', '#8a8275'];
       const rankMarks = ['①', '②', '③', '④', '⑤'];
       const widths = [5.2, 3.8, 2.8, 2.5, 2.5];
       const opacities = [0.9, 0.76, 0.62, 0.55, 0.55];
       const placedPills = [];
 
-      const drawPill = (cx, cy, text, rankIdx) => {
+      const drawPill = (cx, cy, text, rankIdx, move) => {
         // Nudge slightly if another pill is too close
         let px = cx, py = cy;
         for (const p of placedPills) {
@@ -6430,7 +6570,12 @@ return exports.encodeQR;
 
         const pillW = 48, pillH = 20;
         const fill = palette[Math.min(rankIdx, palette.length - 1)];
-        evalGroup.appendChild(svgEl('rect', {
+        const pillG = svgEl('g', {
+          style: 'cursor: pointer'
+        });
+        pillG.dataset.evalFrom = String(move.from);
+        pillG.dataset.evalTo = String(move.to);
+        pillG.appendChild(svgEl('rect', {
           x: px - pillW / 2, y: py - pillH / 2,
           width: pillW, height: pillH, rx: 10,
           fill,
@@ -6440,10 +6585,12 @@ return exports.encodeQR;
           x: px, y: py + 4,
           'text-anchor': 'middle', fill: '#ffffff',
           'font-size': 10.5, 'font-weight': 700,
-          'font-family': 'system-ui, sans-serif'
+          'font-family': 'system-ui, sans-serif',
+          'pointer-events': 'none'
         });
         pctTxt.textContent = text;
-        evalGroup.appendChild(pctTxt);
+        pillG.appendChild(pctTxt);
+        evalPillsGroup.appendChild(pillG);
       };
 
       const drawArrow = (a, b, color, width, opacity, curveOffset) => {
@@ -6493,7 +6640,7 @@ return exports.encodeQR;
           const isCapture = Boolean(activeBoard[item.move.to]);
           const py = isCapture ? dest.y - 17 : dest.y;
           const label = `${rankMarks[i] || (i + 1)} ${item.winPct}%`;
-          drawPill(dest.x, py, label, i);
+          drawPill(dest.x, py, label, i, item.move);
         }
       } else {
         const rayKey = m => {
@@ -6523,7 +6670,7 @@ return exports.encodeQR;
           const dest = sqToXY(item.move.to);
           const isCapture = Boolean(activeBoard[item.move.to]);
           const label = `${rankMarks[i] || (i + 1)} ${item.winPct}%`;
-          drawPill(dest.x, isCapture ? dest.y - 17 : dest.y, label, i);
+          drawPill(dest.x, isCapture ? dest.y - 17 : dest.y, label, i, item.move);
         }
       }
       boardSvg.appendChild(evalGroup);
@@ -6543,6 +6690,7 @@ return exports.encodeQR;
       hitGroup.appendChild(hit);
     }
     boardSvg.appendChild(hitGroup);
+    if (evalPillsGroup) boardSvg.appendChild(evalPillsGroup);
   }
 
   // --- Status & Controls Update ---
@@ -6576,11 +6724,14 @@ return exports.encodeQR;
       statusText.textContent = t.aiThinking;
     } else if (turn === playerSide) {
       const sideLabel = playerSide === 'w' ? t.sideRed : t.sideBlack;
+      const capSuffix = (lastMove && lastMove.captured)
+        ? ' · ' + t.capturedNote.replace('{piece}', E.PIECE_CHARS[lastMove.captured])
+        : '';
       if (gameStatus.inCheck) {
         statusText.className = 'check-alert';
-        statusText.textContent = t.yourTurnCheck.replace('{side}', sideLabel);
+        statusText.textContent = t.yourTurnCheck.replace('{side}', sideLabel) + capSuffix;
       } else {
-        statusText.textContent = t.yourTurn.replace('{side}', sideLabel);
+        statusText.textContent = t.yourTurn.replace('{side}', sideLabel) + capSuffix;
       }
     } else {
       statusText.textContent = t.aiTurn;
@@ -6690,6 +6841,20 @@ return exports.encodeQR;
 
   // --- Board Tap Handler ---
   boardSvg.addEventListener('click', ev => {
+    const evalTarget = ev.target.closest('[data-eval-to]');
+    if (evalTarget && mode === 'play' && !aiThinking && !gameStatus.over && turn === playerSide) {
+      const fromSq = Number(evalTarget.dataset.evalFrom);
+      const toSq = Number(evalTarget.dataset.evalTo);
+      if (Number.isInteger(fromSq) && Number.isInteger(toSq)) {
+        const legal = E.generateLegalMoves(board, turn);
+        const chosen = legal.find(m => m.from === fromSq && m.to === toSq);
+        if (chosen) {
+          commitMove(chosen, true);
+          return;
+        }
+      }
+    }
+
     const target = ev.target.closest('[data-sq]');
     if (!target) return;
     const sq = Number(target.dataset.sq);
@@ -7127,7 +7292,7 @@ return exports.encodeQR;
     }
   }
 
-  const PUBLIC_URL = 'https://peterkuo.github.io/xiangqi/';
+  const PUBLIC_URL = CFG.publicUrl;
 
   async function renderBoardPngFile(captionText, customBoard = null) {
     if (typeof document === 'undefined' || typeof XMLSerializer === 'undefined') return null;
@@ -7189,11 +7354,11 @@ return exports.encodeQR;
         ctx.fillStyle = '#6c655a';
         ctx.font = '500 24px system-ui, -apple-system, sans-serif';
         ctx.textAlign = 'right';
-        ctx.fillText('peterkuo.github.io/xiangqi', 892, 1020 + footerH / 2);
+        ctx.fillText(CFG.shortUrlLabel, 892, 1020 + footerH / 2);
 
         const pngBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
         if (!pngBlob) return null;
-        return new File([pngBlob], 'xiangqi-endgame.png', { type: 'image/png' });
+        return new File([pngBlob], CFG.downloadPrefix + '-endgame.png', { type: 'image/png' });
       } finally {
         URL.revokeObjectURL(svgUrl);
       }
@@ -7259,7 +7424,7 @@ return exports.encodeQR;
     const a = document.createElement('a');
     const url = URL.createObjectURL(blob);
     a.setAttribute('href', url);
-    a.download = `xiangqi-${new Date().toISOString().slice(0, 10)}.pgn`;
+    a.download = `${CFG.downloadPrefix}-${new Date().toISOString().slice(0, 10)}.pgn`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
     el('exportStatus').textContent = T().downloadedPgn;
@@ -7371,7 +7536,7 @@ return exports.encodeQR;
     const hMode = params.get('mode');
     const hFen = params.get('fen');
 
-    const nextLevel = (Number.isInteger(hLevel) && hLevel >= 1 && hLevel <= 6) ? hLevel : null;
+    const nextLevel = (Number.isInteger(hLevel) && hLevel >= 1 && hLevel <= MAX_LEVEL) ? hLevel : null;
     const nextSide = hSide === 'red' ? 'w' : (hSide === 'black' ? 'b' : null);
     let validFen = null;
     if (hFen) {
@@ -7500,7 +7665,7 @@ return exports.encodeQR;
   function populateLevels() {
     const t = T();
     levelSelect.innerHTML = '';
-    for (let i = 1; i <= 6; i++) {
+    for (const i of CFG.levels) {
       levelSelect.add(new Option(`${i}. ${t['level' + i]}`, String(i)));
     }
     levelSelect.value = String(level);

@@ -3,11 +3,20 @@
 (() => {
   const E = XiangqiEngine;
   const AI = XiangqiAI;
+  const CFG = typeof XiangqiConfig !== 'undefined' ? XiangqiConfig : {
+    id: 'xiangqi',
+    publicUrl: 'https://peterkuo.github.io/xiangqi/',
+    shortUrlLabel: 'peterkuo.github.io/xiangqi',
+    downloadPrefix: 'xiangqi',
+    levels: [1, 2, 3, 4, 5, 6],
+    defaultLevel: 3
+  };
+  const MAX_LEVEL = CFG.levels[CFG.levels.length - 1] || 6;
   const el = id => document.getElementById(id);
 
-  const LANG_KEY = 'xiangqi.language';
-  const STATE_KEY = 'xiangqi.state';
-  const PREFS_KEY = 'xiangqi.prefs';
+  const LANG_KEY = CFG.id + '.language';
+  const STATE_KEY = CFG.id + '.state';
+  const PREFS_KEY = CFG.id + '.prefs';
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const PAD_X = 34;
@@ -38,13 +47,13 @@
   let langChoice = matchLanguage(new URLSearchParams(location.search).get('lang'));
   try { langChoice ||= matchLanguage(localStorage.getItem(LANG_KEY)); } catch {}
 
-  const prefs = { sound: true, startupMode: 'last', fixedLevel: 3, evalProfile: 'deep' };
+  const prefs = { sound: true, startupMode: 'last', fixedLevel: CFG.defaultLevel, evalProfile: 'deep' };
   try {
     const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
     if (saved && typeof saved === 'object') {
       if (typeof saved.sound === 'boolean') prefs.sound = saved.sound;
       if (saved.startupMode === 'fixed' || saved.startupMode === 'last') prefs.startupMode = saved.startupMode;
-      if (Number.isInteger(saved.fixedLevel) && saved.fixedLevel >= 1 && saved.fixedLevel <= 6) {
+      if (Number.isInteger(saved.fixedLevel) && saved.fixedLevel >= 1 && saved.fixedLevel <= MAX_LEVEL) {
         prefs.fixedLevel = saved.fixedLevel;
       }
       if (saved.evalProfile === 'fast' || saved.evalProfile === 'deep' || saved.evalProfile === 'ultra') {
@@ -70,7 +79,7 @@
   let moves = []; // array of UCCI strings, e.g. 'h2e2'
   let cursor = 0; // number of moves currently applied (0..moves.length)
   let playerSide = 'w'; // 'w' = Red, 'b' = Black
-  let level = prefs.startupMode === 'fixed' ? prefs.fixedLevel : 3;
+  let level = prefs.startupMode === 'fixed' ? prefs.fixedLevel : CFG.defaultLevel;
   let selectedSq = -1;
   let evalEnabled = false;
   let evalArrows = [];
@@ -186,7 +195,7 @@
       if (Array.isArray(raw.moves)) moves = raw.moves.filter(m => typeof m === 'string');
       if (Number.isInteger(raw.cursor)) cursor = Math.max(0, Math.min(moves.length, raw.cursor));
       if (raw.playerSide === 'w' || raw.playerSide === 'b') playerSide = raw.playerSide;
-      if (prefs.startupMode === 'last' && Number.isInteger(raw.level) && raw.level >= 1 && raw.level <= 6) {
+      if (prefs.startupMode === 'last' && Number.isInteger(raw.level) && raw.level >= 1 && raw.level <= MAX_LEVEL) {
         level = raw.level;
       }
       return true;
@@ -336,18 +345,44 @@
     boardSvg.appendChild(riverText1);
     boardSvg.appendChild(riverText2);
 
-    // Last move subtle highlight (omitted from clean endgame share images)
+    // Last move subtle highlight + curved dashed trail (omitted from clean endgame share images)
     if (mode === 'play' && lastMove) {
-      const lastGroup = svgEl('g', { 'data-share-omit': '1' });
+      const lastGroup = svgEl('g', { 'data-share-omit': '1', 'pointer-events': 'none' });
+      const a = sqToXY(lastMove.from);
+      const b = sqToXY(lastMove.to);
       for (const sq of [lastMove.from, lastMove.to]) {
-        const { x, y } = sqToXY(sq);
+        const pt = sq === lastMove.from ? a : b;
         lastGroup.appendChild(svgEl('circle', {
-          cx: x, cy: y, r: PIECE_R + 2.5,
+          cx: pt.x, cy: pt.y, r: sq === lastMove.from ? PIECE_R * 0.78 : PIECE_R + 2.5,
           fill: 'none', stroke: '#3d5a4c', 'stroke-width': 2,
           'stroke-dasharray': sq === lastMove.from ? '4 4' : 'none',
           opacity: sq === lastMove.from ? 0.55 : 0.78
         }));
       }
+      // Gentle curved dashed arc connecting old square to new square
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const ux = dx / dist, uy = dy / dist;
+      const nx = -uy, ny = ux;
+      const bow = Math.min(28, Math.max(14, dist * 0.16));
+      const sx = a.x + ux * (PIECE_R * 0.8), sy = a.y + uy * (PIECE_R * 0.8);
+      const ex = b.x - ux * (PIECE_R + 4), ey = b.y - uy * (PIECE_R + 4);
+      const mx = (sx + ex) / 2 + nx * bow;
+      const my = (sy + ey) / 2 + ny * bow;
+      lastGroup.appendChild(svgEl('path', {
+        d: `M${sx},${sy} Q${mx},${my} ${ex},${ey}`,
+        fill: 'none', stroke: '#3d5a4c', 'stroke-width': 2.2,
+        'stroke-dasharray': '5 5', 'stroke-linecap': 'round', opacity: 0.68
+      }));
+      // Small subtle arrowhead pointing into destination piece edge
+      const tdx = ex - mx, tdy = ey - my;
+      const td = Math.hypot(tdx, tdy) || 1;
+      const tux = tdx / td, tuy = tdy / td;
+      const tnx = -tuy, tny = tux;
+      const tipX = ex + tux * 3, tipY = ey + tuy * 3;
+      const baseX = tipX - tux * 8, baseY = tipY - tuy * 8;
+      const pts = `${tipX},${tipY} ${baseX + tnx * 4.2},${baseY + tny * 4.2} ${baseX - tnx * 4.2},${baseY - tny * 4.2}`;
+      lastGroup.appendChild(svgEl('polygon', { points: pts, fill: '#3d5a4c', opacity: 0.72 }));
       boardSvg.appendChild(lastGroup);
     }
 
@@ -420,6 +455,33 @@
     }
     boardSvg.appendChild(piecesGroup);
 
+    // Captured piece subtle corner badge on last capture square (omitted from clean endgame share images)
+    if (mode === 'play' && lastMove && lastMove.captured) {
+      const capGroup = svgEl('g', { 'data-share-omit': '1', 'pointer-events': 'none' });
+      const dest = sqToXY(lastMove.to);
+      const bx = Math.min(444, dest.x + 15.5);
+      const by = Math.max(16, dest.y - 15.5);
+      const capInk = E.isRed(lastMove.captured) ? '#b52b27' : '#222528';
+      capGroup.appendChild(svgEl('circle', {
+        cx: bx, cy: by, r: 10.5,
+        fill: '#fbf7ee', stroke: '#8f8372', 'stroke-width': 1.25, opacity: 0.94
+      }));
+      const capTxt = svgEl('text', {
+        x: bx, y: by + 4,
+        'text-anchor': 'middle', fill: capInk,
+        'font-size': 12.5, 'font-weight': 700, opacity: 0.82,
+        'font-family': '"KaiTi", "DFKai-SB", "BiauKai", serif'
+      });
+      capTxt.textContent = E.PIECE_CHARS[lastMove.captured];
+      capGroup.appendChild(capTxt);
+      // Subtle diagonal slash to signify captured piece
+      capGroup.appendChild(svgEl('line', {
+        x1: bx - 6.5, y1: by + 6.5, x2: bx + 6.5, y2: by - 6.5,
+        stroke: capInk, 'stroke-width': 1.15, opacity: 0.42
+      }));
+      boardSvg.appendChild(capGroup);
+    }
+
     // Legal dots on empty squares (omitted from clean endgame share images)
     const dotsGroup = svgEl('g', { 'data-share-omit': '1' });
     for (const sq of legalTargets) {
@@ -433,15 +495,17 @@
     boardSvg.appendChild(dotsGroup);
 
     // Evaluation overlays + ranked win% badges (play mode only, collision-free for Rook/Cannon collinear moves)
+    let evalPillsGroup = null;
     if (mode === 'play' && evalEnabled && evalArrows.length > 0 && turn === playerSide && !aiThinking && !gameStatus.over) {
       const evalGroup = svgEl('g', { 'pointer-events': 'none', 'data-share-omit': '1' });
+      evalPillsGroup = svgEl('g', { 'data-share-omit': '1' });
       const palette = ['#2a6b52', '#4a6a78', '#7d6b4f', '#8a8275', '#8a8275'];
       const rankMarks = ['①', '②', '③', '④', '⑤'];
       const widths = [5.2, 3.8, 2.8, 2.5, 2.5];
       const opacities = [0.9, 0.76, 0.62, 0.55, 0.55];
       const placedPills = [];
 
-      const drawPill = (cx, cy, text, rankIdx) => {
+      const drawPill = (cx, cy, text, rankIdx, move) => {
         // Nudge slightly if another pill is too close
         let px = cx, py = cy;
         for (const p of placedPills) {
@@ -455,7 +519,12 @@
 
         const pillW = 48, pillH = 20;
         const fill = palette[Math.min(rankIdx, palette.length - 1)];
-        evalGroup.appendChild(svgEl('rect', {
+        const pillG = svgEl('g', {
+          style: 'cursor: pointer'
+        });
+        pillG.dataset.evalFrom = String(move.from);
+        pillG.dataset.evalTo = String(move.to);
+        pillG.appendChild(svgEl('rect', {
           x: px - pillW / 2, y: py - pillH / 2,
           width: pillW, height: pillH, rx: 10,
           fill,
@@ -465,10 +534,12 @@
           x: px, y: py + 4,
           'text-anchor': 'middle', fill: '#ffffff',
           'font-size': 10.5, 'font-weight': 700,
-          'font-family': 'system-ui, sans-serif'
+          'font-family': 'system-ui, sans-serif',
+          'pointer-events': 'none'
         });
         pctTxt.textContent = text;
-        evalGroup.appendChild(pctTxt);
+        pillG.appendChild(pctTxt);
+        evalPillsGroup.appendChild(pillG);
       };
 
       const drawArrow = (a, b, color, width, opacity, curveOffset) => {
@@ -518,7 +589,7 @@
           const isCapture = Boolean(activeBoard[item.move.to]);
           const py = isCapture ? dest.y - 17 : dest.y;
           const label = `${rankMarks[i] || (i + 1)} ${item.winPct}%`;
-          drawPill(dest.x, py, label, i);
+          drawPill(dest.x, py, label, i, item.move);
         }
       } else {
         const rayKey = m => {
@@ -548,7 +619,7 @@
           const dest = sqToXY(item.move.to);
           const isCapture = Boolean(activeBoard[item.move.to]);
           const label = `${rankMarks[i] || (i + 1)} ${item.winPct}%`;
-          drawPill(dest.x, isCapture ? dest.y - 17 : dest.y, label, i);
+          drawPill(dest.x, isCapture ? dest.y - 17 : dest.y, label, i, item.move);
         }
       }
       boardSvg.appendChild(evalGroup);
@@ -568,6 +639,7 @@
       hitGroup.appendChild(hit);
     }
     boardSvg.appendChild(hitGroup);
+    if (evalPillsGroup) boardSvg.appendChild(evalPillsGroup);
   }
 
   // --- Status & Controls Update ---
@@ -601,11 +673,14 @@
       statusText.textContent = t.aiThinking;
     } else if (turn === playerSide) {
       const sideLabel = playerSide === 'w' ? t.sideRed : t.sideBlack;
+      const capSuffix = (lastMove && lastMove.captured)
+        ? ' · ' + t.capturedNote.replace('{piece}', E.PIECE_CHARS[lastMove.captured])
+        : '';
       if (gameStatus.inCheck) {
         statusText.className = 'check-alert';
-        statusText.textContent = t.yourTurnCheck.replace('{side}', sideLabel);
+        statusText.textContent = t.yourTurnCheck.replace('{side}', sideLabel) + capSuffix;
       } else {
-        statusText.textContent = t.yourTurn.replace('{side}', sideLabel);
+        statusText.textContent = t.yourTurn.replace('{side}', sideLabel) + capSuffix;
       }
     } else {
       statusText.textContent = t.aiTurn;
@@ -715,6 +790,20 @@
 
   // --- Board Tap Handler ---
   boardSvg.addEventListener('click', ev => {
+    const evalTarget = ev.target.closest('[data-eval-to]');
+    if (evalTarget && mode === 'play' && !aiThinking && !gameStatus.over && turn === playerSide) {
+      const fromSq = Number(evalTarget.dataset.evalFrom);
+      const toSq = Number(evalTarget.dataset.evalTo);
+      if (Number.isInteger(fromSq) && Number.isInteger(toSq)) {
+        const legal = E.generateLegalMoves(board, turn);
+        const chosen = legal.find(m => m.from === fromSq && m.to === toSq);
+        if (chosen) {
+          commitMove(chosen, true);
+          return;
+        }
+      }
+    }
+
     const target = ev.target.closest('[data-sq]');
     if (!target) return;
     const sq = Number(target.dataset.sq);
@@ -1152,7 +1241,7 @@
     }
   }
 
-  const PUBLIC_URL = 'https://peterkuo.github.io/xiangqi/';
+  const PUBLIC_URL = CFG.publicUrl;
 
   async function renderBoardPngFile(captionText, customBoard = null) {
     if (typeof document === 'undefined' || typeof XMLSerializer === 'undefined') return null;
@@ -1214,11 +1303,11 @@
         ctx.fillStyle = '#6c655a';
         ctx.font = '500 24px system-ui, -apple-system, sans-serif';
         ctx.textAlign = 'right';
-        ctx.fillText('peterkuo.github.io/xiangqi', 892, 1020 + footerH / 2);
+        ctx.fillText(CFG.shortUrlLabel, 892, 1020 + footerH / 2);
 
         const pngBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
         if (!pngBlob) return null;
-        return new File([pngBlob], 'xiangqi-endgame.png', { type: 'image/png' });
+        return new File([pngBlob], CFG.downloadPrefix + '-endgame.png', { type: 'image/png' });
       } finally {
         URL.revokeObjectURL(svgUrl);
       }
@@ -1284,7 +1373,7 @@
     const a = document.createElement('a');
     const url = URL.createObjectURL(blob);
     a.setAttribute('href', url);
-    a.download = `xiangqi-${new Date().toISOString().slice(0, 10)}.pgn`;
+    a.download = `${CFG.downloadPrefix}-${new Date().toISOString().slice(0, 10)}.pgn`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
     el('exportStatus').textContent = T().downloadedPgn;
@@ -1396,7 +1485,7 @@
     const hMode = params.get('mode');
     const hFen = params.get('fen');
 
-    const nextLevel = (Number.isInteger(hLevel) && hLevel >= 1 && hLevel <= 6) ? hLevel : null;
+    const nextLevel = (Number.isInteger(hLevel) && hLevel >= 1 && hLevel <= MAX_LEVEL) ? hLevel : null;
     const nextSide = hSide === 'red' ? 'w' : (hSide === 'black' ? 'b' : null);
     let validFen = null;
     if (hFen) {
@@ -1525,7 +1614,7 @@
   function populateLevels() {
     const t = T();
     levelSelect.innerHTML = '';
-    for (let i = 1; i <= 6; i++) {
+    for (const i of CFG.levels) {
       levelSelect.add(new Option(`${i}. ${t['level' + i]}`, String(i)));
     }
     levelSelect.value = String(level);
