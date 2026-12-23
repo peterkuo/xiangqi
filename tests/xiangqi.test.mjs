@@ -151,3 +151,28 @@ test('evaluation detects forced mate-in-1 and avoids horizon checkmate blunders'
   assert.ok(top.length > 0);
   assert.equal(top[0].winPct, 99);
 });
+
+test('all 100 built-in classic studies have valid FENs, legal moves, and verified mate tactics', () => {
+  const C = req('../classics.js');
+  assert.equal(C.GAMES.length, 100);
+  const ids = new Set();
+  for (const g of C.GAMES) {
+    assert.ok(g.id && !ids.has(g.id), 'Duplicate or missing id: ' + g.id);
+    ids.add(g.id);
+    const parsed = E.parseFen(g.fen || E.INITIAL_FEN);
+    assert.ok(parsed, 'Invalid FEN for ' + g.id);
+    const b = parsed.board.slice();
+    let tr = parsed.turn;
+    for (let i = 0; i < g.moves.length; i++) {
+      const m = E.ucciToMove(b, tr, g.moves[i]);
+      assert.ok(m, `Illegal move ${g.moves[i]} at ply ${i} in ${g.id}`);
+      E.applyMoveInPlace(b, m);
+      tr = E.opposite(tr);
+    }
+    if (g.mate) {
+      const st = E.getGameStatus(b, tr);
+      assert.equal(st.over, true, 'Expected checkmate in ' + g.id);
+      assert.equal(st.winner, 'w', 'Expected Red win in ' + g.id);
+    }
+  }
+});

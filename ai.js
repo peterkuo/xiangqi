@@ -453,12 +453,13 @@ const XiangqiAI = (() => {
       const beta = MATE_SCORE * 2;
       const ordered = depth === 1 ? orderMoves(legal.slice(), 0, 0, st) : scoredMoves.map(x => x.move);
 
+      const needExactRoot = cfg.noise > 0 || cfg.blunderRate > 0;
       for (let i = 0; i < ordered.length; i++) {
         const m = ordered[i];
         const cap = E.applyMoveInPlace(workBoard, m);
         let score;
-        if (i === 0) {
-          score = -negamax(workBoard, E.opposite(side), depth - 1, -beta, -alpha, 1, true, st);
+        if (i === 0 || needExactRoot) {
+          score = -negamax(workBoard, E.opposite(side), depth - 1, -MATE_SCORE * 2, MATE_SCORE * 2, 1, true, st);
         } else {
           score = -negamax(workBoard, E.opposite(side), depth - 1, -alpha - 1, -alpha, 1, true, st);
           if (!st.aborted && score > alpha) {
@@ -509,13 +510,56 @@ const XiangqiAI = (() => {
     };
   }
 
+  const OPP_MODEL = {
+    1: { k: 6, temp: 240 },
+    2: { k: 5, temp: 150 },
+    3: { k: 4, temp: 90 },
+    4: { k: 3, temp: 48 },
+    5: { k: 2, temp: 22 }
+  };
+
+  function evalAgainstOpponent(workBoard, mySide, deepMyScore, oppCfg, st) {
+    const oppSide = E.opposite(mySide);
+    const replies = orderMoves(E.generateLegalMoves(workBoard, oppSide), 0, 1, st);
+    if (replies.length === 0) return MATE_SCORE - 1;
+    const scores = [];
+    for (let i = 0; i < replies.length; i++) {
+      const r = replies[i];
+      const cap = E.applyMoveInPlace(workBoard, r);
+      const s = -quiesce(workBoard, mySide, -MATE_SCORE * 2, MATE_SCORE * 2, 2, st);
+      E.undoMoveInPlace(workBoard, r, cap);
+      if (st.aborted) return deepMyScore;
+      scores.push(s);
+    }
+    if (scores.length === 0) return deepMyScore;
+    scores.sort((a, b) => b - a);
+    // Anchor the opponent's best refutation to at least the deep search refutation (-deepMyScore)
+    // so tactical blunders (e.g. hanging a Cannon) are NEVER hidden by shallow horizon!
+    const deepOppRefutation = -deepMyScore;
+    if (deepOppRefutation > scores[0]) scores[0] = deepOppRefutation;
+    const bestOpp = scores[0];
+    if (bestOpp <= -MATE_SCORE + 100 || bestOpp >= MATE_SCORE - 100) return -bestOpp;
+    const topK = scores.slice(0, oppCfg.k);
+    let wSum = 0, sSum = 0;
+    for (const s of topK) {
+      const w = Math.exp((s - bestOpp) / oppCfg.temp);
+      wSum += w;
+      sSum += w * (-s);
+    }
+    return Math.round(sSum / wSum);
+  }
+
+  const SELF_DEPTH = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 6, 6: 99 };
+
   // Progressive iterative-deepening move evaluation.
   // Calls options.onProgress(topMoves, depth, isDone) after each completed depth so the UI refines smoothly.
   async function evaluateMovesAsync(board, side, selectedSq = -1, options = {}) {
     const profile = EVAL_PROFILES[options.profile] || EVAL_PROFILES.fast;
+    const selfLevel = Number.isInteger(options.selfLevel) ? Math.max(1, Math.min(6, options.selfLevel)) : 6;
+    const opponentLevel = Number.isInteger(options.opponentLevel) ? Math.max(1, Math.min(6, options.opponentLevel)) : 6;
     const start = Date.now();
     const timeMs = options.timeMs || profile.timeMs;
-    const maxDepth = options.maxDepth || profile.maxDepth;
+    const maxDepth = Math.min(options.maxDepth || profile.maxDepth, SELF_DEPTH[selfLevel] || 99);
     const maxNodes = options.maxNodes || profile.maxNodes;
     const signal = options.signal || null;
     const limit = options.limit || (selectedSq >= 0 ? 5 : 3);
@@ -581,7 +625,28 @@ const XiangqiAI = (() => {
     }
 
     if (signal && signal.aborted) return null;
-    const finalTop = ranked.slice(0, limit);
+    let finalTop = ranked.slice(0, limit);
+    if (opponentLevel < 6 && OPP_MODEL[opponentLevel]) {
+      const oppCfg = OPP_MODEL[opponentLevel];
+      const oppSt = createSearchState(
+        { maxDepth: 2, maxNodes: 120000, timeMs: 800, quiesce: true, nmp: false, lmr: false },
+        Date.now() + 800,
+        signal,
+        options.historyCounts || null
+      );
+      const candCount = Math.min(Math.max(limit + 3, 6), ranked.length);
+      const adjusted = [];
+      for (let i = 0; i < candCount; i++) {
+        const item = ranked[i];
+        const cap = E.applyMoveInPlace(workBoard, item.move);
+        const expScore = evalAgainstOpponent(workBoard, side, item.score, oppCfg, oppSt);
+        E.undoMoveInPlace(workBoard, item.move, cap);
+        if (signal && signal.aborted) return null;
+        adjusted.push({ move: item.move, score: expScore, winPct: scoreToWinPct(expScore) });
+      }
+      adjusted.sort((a, b) => b.score - a.score);
+      finalTop = adjusted.slice(0, limit);
+    }
     if (onProgress) onProgress(finalTop, completedDepth, true);
     return finalTop;
   }
