@@ -51,6 +51,7 @@ main {
   max-width: min(100%, calc((100dvh - env(safe-area-inset-top, 0px) - var(--top-gap) - 136px) * 0.902 + 4px));
   min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto auto minmax(0, 1fr) auto;
   gap: 4px;
   align-content: stretch;
@@ -127,6 +128,9 @@ main {
   align-items: center;
   gap: 6px;
   margin-inline-start: auto;
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
 }
 
 button, select, #offline, .file-btn {
@@ -224,13 +228,15 @@ button:disabled {
   align-items: center;
   justify-content: center;
   min-height: 0;
+  min-width: 0;
   width: 100%;
+  overflow: hidden;
 }
 
 .board-wrap {
-  height: 100%;
-  width: auto;
-  max-width: 100%;
+  width: 100%;
+  height: auto;
+  max-width: min(100%, calc((100dvh - env(safe-area-inset-top, 0px) - var(--top-gap) - 190px) * 0.902));
   max-height: 100%;
   aspect-ratio: 460 / 510;
   border-radius: 10px;
@@ -251,9 +257,11 @@ button:disabled {
 
 .action-bar {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 4px;
   padding: 0 2px;
+  min-width: 0;
+  width: 100%;
 }
 
 .action-bar[hidden], .setup-bar[hidden], .study-bar[hidden] {
@@ -263,8 +271,9 @@ button:disabled {
 .action-bar button {
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
   min-height: 46px;
-  padding: 5px 4px;
+  padding: 5px 2px;
   border-radius: 12px;
   background: var(--surface);
   border: 1px solid var(--line);

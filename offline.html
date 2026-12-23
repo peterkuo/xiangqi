@@ -62,6 +62,7 @@ main {
   max-width: min(100%, calc((100dvh - env(safe-area-inset-top, 0px) - var(--top-gap) - 136px) * 0.902 + 4px));
   min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto auto minmax(0, 1fr) auto;
   gap: 4px;
   align-content: stretch;
@@ -138,6 +139,9 @@ main {
   align-items: center;
   gap: 6px;
   margin-inline-start: auto;
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
 }
 
 button, select, #offline, .file-btn {
@@ -235,13 +239,15 @@ button:disabled {
   align-items: center;
   justify-content: center;
   min-height: 0;
+  min-width: 0;
   width: 100%;
+  overflow: hidden;
 }
 
 .board-wrap {
-  height: 100%;
-  width: auto;
-  max-width: 100%;
+  width: 100%;
+  height: auto;
+  max-width: min(100%, calc((100dvh - env(safe-area-inset-top, 0px) - var(--top-gap) - 190px) * 0.902));
   max-height: 100%;
   aspect-ratio: 460 / 510;
   border-radius: 10px;
@@ -262,9 +268,11 @@ button:disabled {
 
 .action-bar {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 4px;
   padding: 0 2px;
+  min-width: 0;
+  width: 100%;
 }
 
 .action-bar[hidden], .setup-bar[hidden], .study-bar[hidden] {
@@ -274,8 +282,9 @@ button:disabled {
 .action-bar button {
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
   min-height: 46px;
-  padding: 5px 4px;
+  padding: 5px 2px;
   border-radius: 12px;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -1799,7 +1808,7 @@ SOFTWARE.</pre></details>
       <button type="submit" class="icon-close" aria-label="Close">×</button>
     </form>
     <div class="notation-section">
-      <h3 data-text="exportTitle">Export current game</h3>
+      <h3 id="exportSectionHeading" data-text="exportTitle">Export current game</h3>
       <div id="exportRoomBox" class="export-pair-card" hidden style="margin-bottom:8px">
         <div class="export-pair-btns">
           <button id="exportRoomLinkBtn" type="button" data-text="pvpCopyInvite">Copy invite link</button>
@@ -1813,38 +1822,41 @@ SOFTWARE.</pre></details>
           <button id="momentBeforeAiBtn" type="button" class="seg-btn" aria-pressed="false" data-text="momentBeforeAi">Before AI reply</button>
         </div>
       </div>
-      <p class="export-group-title" data-text="exportGroupPos">Current position (play from here)</p>
-      <div class="export-grid">
-        <button id="shareEndgameBtn" type="button" class="export-card export-card-wide">
-          <strong data-text="shareEndgame">Share endgame</strong>
-          <span data-text="shareEndgameDesc">Share board image + link for a friend to play</span>
-        </button>
-        <button id="showQrBtn" type="button" class="export-card">
-          <strong data-text="showQr">QR Code</strong>
-          <span data-text="showQrDesc">Scan face-to-face to open this position</span>
-        </button>
-        <button id="copyShareUrlBtn" type="button" class="export-card">
-          <strong data-text="copyEndgameUrl">Copy endgame link</strong>
-          <span data-text="copyEndgameUrlDesc">Link only — opens at this exact board</span>
-        </button>
-      </div>
-      <p class="export-group-title" data-text="exportGroupGame">Full game &amp; notation</p>
-      <div class="export-grid">
-        <div class="export-pair-card export-card-wide">
-          <div class="export-pair-btns">
-            <button id="copyPgnBtn" type="button" data-text="copyPgn">Copy PGN</button>
-            <button id="downloadPgnBtn" type="button" data-text="downloadPgn">Save as PGN</button>
-          </div>
-          <span class="export-pair-desc" data-text="pgnGroupDesc">Full standard PGN move list, works in any Xiangqi app</span>
+      <div id="exportShareGroup">
+        <p class="export-group-title" data-text="exportGroupPos">Current position (play from here)</p>
+        <div class="export-grid">
+          <button id="shareEndgameBtn" type="button" class="export-card export-card-wide">
+            <strong data-text="shareEndgame">Share endgame</strong>
+            <span data-text="shareEndgameDesc">Share board image + link for a friend to play</span>
+          </button>
+          <button id="showQrBtn" type="button" class="export-card">
+            <strong data-text="showQr">QR Code</strong>
+            <span data-text="showQrDesc">Scan face-to-face to open this position</span>
+          </button>
+          <button id="copyShareUrlBtn" type="button" class="export-card">
+            <strong data-text="copyEndgameUrl">Copy endgame link</strong>
+            <span data-text="copyEndgameUrlDesc">Link only — opens at this exact board</span>
+          </button>
+          <button id="copyStudyUrlBtn" type="button" class="export-card export-card-wide">
+            <strong data-text="copyStudyUrl">Copy study link</strong>
+            <span data-text="copyStudyUrlDesc">Opens a step-by-step replay from move 1</span>
+          </button>
         </div>
-        <button id="copyStudyUrlBtn" type="button" class="export-card">
-          <strong data-text="copyStudyUrl">Copy study link</strong>
-          <span data-text="copyStudyUrlDesc">Opens a step-by-step replay from move 1</span>
-        </button>
-        <button id="copyFenBtn" type="button" class="export-card">
-          <strong data-text="copyFen">Copy FEN</strong>
-          <span data-text="copyFenDesc">Single-line position code (no move history)</span>
-        </button>
+      </div>
+      <div id="exportNotationGroup">
+        <div class="export-grid">
+          <div class="export-pair-card export-card-wide">
+            <div class="export-pair-btns">
+              <button id="copyPgnBtn" type="button" data-text="copyPgn">Copy PGN</button>
+              <button id="downloadPgnBtn" type="button" data-text="downloadPgn">Save as PGN</button>
+            </div>
+            <span class="export-pair-desc" data-text="pgnGroupDesc">Full standard PGN move list, works in any Xiangqi app</span>
+          </div>
+          <button id="copyFenBtn" type="button" class="export-card export-card-wide">
+            <strong data-text="copyFen">Copy FEN</strong>
+            <span data-text="copyFenDesc">Single-line position code (no move history)</span>
+          </button>
+        </div>
       </div>
       <p id="exportStatus" class="inline-status" role="status"></p>
     </div>
@@ -2362,7 +2374,8 @@ const messages = {
     "pvpStartPosLabel": "Starting board",
     "pvpStartStandard": "Standard opening",
     "pvpStartCurrent": "Current board",
-    "pvpStartFen": "Paste FEN endgame"
+    "pvpStartFen": "Paste FEN endgame",
+    "shareExportTitle": "Share & Export"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -2669,7 +2682,8 @@ const messages = {
     "pvpStartPosLabel": "開局盤面",
     "pvpStartStandard": "標準開局",
     "pvpStartCurrent": "沿用目前盤面",
-    "pvpStartFen": "貼上 FEN 殘局"
+    "pvpStartFen": "貼上 FEN 殘局",
+    "shareExportTitle": "分享與匯出"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -2976,7 +2990,8 @@ const messages = {
     "pvpStartPosLabel": "开局盘面",
     "pvpStartStandard": "标准开局",
     "pvpStartCurrent": "沿用当前盘面",
-    "pvpStartFen": "粘贴 FEN 残局"
+    "pvpStartFen": "粘贴 FEN 残局",
+    "shareExportTitle": "分享与导出"
   },
   "ja": {
     "name": "日本語",
@@ -3283,7 +3298,8 @@ const messages = {
     "pvpStartPosLabel": "開始局面",
     "pvpStartStandard": "標準配置",
     "pvpStartCurrent": "現在の盤面から",
-    "pvpStartFen": "FEN局面を貼り付け"
+    "pvpStartFen": "FEN局面を貼り付け",
+    "shareExportTitle": "共有・書き出し"
   },
   "ko": {
     "name": "한국어",
@@ -3590,7 +3606,8 @@ const messages = {
     "pvpStartPosLabel": "시작 국면",
     "pvpStartStandard": "표준 배치",
     "pvpStartCurrent": "현재 반면에 이어서",
-    "pvpStartFen": "FEN 잔국 붙여넣기"
+    "pvpStartFen": "FEN 잔국 붙여넣기",
+    "shareExportTitle": "공유 및 내보내기"
   },
   "es": {
     "name": "Español",
@@ -3897,7 +3914,8 @@ const messages = {
     "pvpStartPosLabel": "Starting board",
     "pvpStartStandard": "Standard opening",
     "pvpStartCurrent": "Current board",
-    "pvpStartFen": "Paste FEN endgame"
+    "pvpStartFen": "Paste FEN endgame",
+    "shareExportTitle": "Share & Export"
   },
   "pt": {
     "name": "Português",
@@ -4204,7 +4222,8 @@ const messages = {
     "pvpStartPosLabel": "Starting board",
     "pvpStartStandard": "Standard opening",
     "pvpStartCurrent": "Current board",
-    "pvpStartFen": "Paste FEN endgame"
+    "pvpStartFen": "Paste FEN endgame",
+    "shareExportTitle": "Share & Export"
   },
   "fr": {
     "name": "Français",
@@ -4511,7 +4530,8 @@ const messages = {
     "pvpStartPosLabel": "Starting board",
     "pvpStartStandard": "Standard opening",
     "pvpStartCurrent": "Current board",
-    "pvpStartFen": "Paste FEN endgame"
+    "pvpStartFen": "Paste FEN endgame",
+    "shareExportTitle": "Share & Export"
   },
   "de": {
     "name": "Deutsch",
@@ -4818,7 +4838,8 @@ const messages = {
     "pvpStartPosLabel": "Starting board",
     "pvpStartStandard": "Standard opening",
     "pvpStartCurrent": "Current board",
-    "pvpStartFen": "Paste FEN endgame"
+    "pvpStartFen": "Paste FEN endgame",
+    "shareExportTitle": "Share & Export"
   },
   "it": {
     "name": "Italiano",
@@ -5125,7 +5146,8 @@ const messages = {
     "pvpStartPosLabel": "Starting board",
     "pvpStartStandard": "Standard opening",
     "pvpStartCurrent": "Current board",
-    "pvpStartFen": "Paste FEN endgame"
+    "pvpStartFen": "Paste FEN endgame",
+    "shareExportTitle": "Share & Export"
   },
   "ru": {
     "name": "Русский",
@@ -5432,7 +5454,8 @@ const messages = {
     "pvpStartPosLabel": "Starting board",
     "pvpStartStandard": "Standard opening",
     "pvpStartCurrent": "Current board",
-    "pvpStartFen": "Paste FEN endgame"
+    "pvpStartFen": "Paste FEN endgame",
+    "shareExportTitle": "Share & Export"
   },
   "tr": {
     "name": "Türkçe",
@@ -5739,7 +5762,8 @@ const messages = {
     "pvpStartPosLabel": "Starting board",
     "pvpStartStandard": "Standard opening",
     "pvpStartCurrent": "Current board",
-    "pvpStartFen": "Paste FEN endgame"
+    "pvpStartFen": "Paste FEN endgame",
+    "shareExportTitle": "Share & Export"
   },
   "ar": {
     "name": "العربية",
@@ -6046,7 +6070,8 @@ const messages = {
     "pvpStartPosLabel": "Starting board",
     "pvpStartStandard": "Standard opening",
     "pvpStartCurrent": "Current board",
-    "pvpStartFen": "Paste FEN endgame"
+    "pvpStartFen": "Paste FEN endgame",
+    "shareExportTitle": "Share & Export"
   },
   "hi": {
     "name": "हिन्दी",
@@ -6353,7 +6378,8 @@ const messages = {
     "pvpStartPosLabel": "Starting board",
     "pvpStartStandard": "Standard opening",
     "pvpStartCurrent": "Current board",
-    "pvpStartFen": "Paste FEN endgame"
+    "pvpStartFen": "Paste FEN endgame",
+    "shareExportTitle": "Share & Export"
   },
   "bn": {
     "name": "বাংলা",
@@ -6660,7 +6686,8 @@ const messages = {
     "pvpStartPosLabel": "Starting board",
     "pvpStartStandard": "Standard opening",
     "pvpStartCurrent": "Current board",
-    "pvpStartFen": "Paste FEN endgame"
+    "pvpStartFen": "Paste FEN endgame",
+    "shareExportTitle": "Share & Export"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -6967,7 +6994,8 @@ const messages = {
     "pvpStartPosLabel": "Starting board",
     "pvpStartStandard": "Standard opening",
     "pvpStartCurrent": "Current board",
-    "pvpStartFen": "Paste FEN endgame"
+    "pvpStartFen": "Paste FEN endgame",
+    "shareExportTitle": "Share & Export"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -7274,7 +7302,8 @@ const messages = {
     "pvpStartPosLabel": "Starting board",
     "pvpStartStandard": "Standard opening",
     "pvpStartCurrent": "Current board",
-    "pvpStartFen": "Paste FEN endgame"
+    "pvpStartFen": "Paste FEN endgame",
+    "shareExportTitle": "Share & Export"
   },
   "th": {
     "name": "ไทย",
@@ -7581,7 +7610,8 @@ const messages = {
     "pvpStartPosLabel": "Starting board",
     "pvpStartStandard": "Standard opening",
     "pvpStartCurrent": "Current board",
-    "pvpStartFen": "Paste FEN endgame"
+    "pvpStartFen": "Paste FEN endgame",
+    "shareExportTitle": "Share & Export"
   }
 };
 
@@ -8121,7 +8151,7 @@ const XiangqiEngine = (() => {
 
   function extractFenFromText(rawText) {
     if (typeof rawText !== 'string') return null;
-    const match = rawText.match(/([KABRNCPkabrncp1-9]{1,9}(?:\/[KABRNCPkabrncp1-9]{1,9}){9})(?:\s+([wbrWBR]))?(?:\s+-\s+-\s+(\d+)\s+(\d+))?/);
+    const match = rawText.match(/(?:^|[\s`"'(])([KABRNCPkabrncp1-9]{1,9}(?:\/[KABRNCPkabrncp1-9]{1,9}){9})(?:\s+([wbrWBR])(?:\s+-\s+-\s+(\d+)\s+(\d+))?)?(?=$|[\s`"',.)])/);
     if (!match) return null;
     const candidate = `${match[1]} ${(match[2] || 'w').toLowerCase()} - - ${match[3] || '0'} ${match[4] || '1'}`;
     return parseFen(candidate);
@@ -8148,7 +8178,10 @@ const XiangqiEngine = (() => {
     }
 
     // 1b. If pasted from an AI assistant reply without PGN headers, extract an embedded FEN line
-    if (!/^\s*\[/.test(text)) {
+    // (Skip if the whole text is already a direct FEN attempt that failed parseFen, e.g. invalid turn or 10 columns)
+    const firstTok = text.split(/\s+/)[0] || '';
+    const looksLikeDirectFen = firstTok.split('/').length === 10;
+    if (!/^\s*\[/.test(text) && !looksLikeDirectFen) {
       const embedded = extractFenFromText(text);
       if (embedded) {
         const check = validateSetup(embedded.board, embedded.turn);
@@ -8268,9 +8301,43 @@ if (typeof module !== 'undefined' && module.exports) {
 const XiangqiAI = (() => {
   const E = typeof XiangqiEngine !== 'undefined' ? XiangqiEngine : require('./engine.js');
 
-  const PIECE_VALUE = {
-    K: 10000, R: 920, C: 460, N: 410, A: 205, B: 205, P: 100
+  const DEFAULT_PARAMS = {
+    valR: 920,
+    valC: 460,
+    valN: 410,
+    valA: 205,
+    valB: 205,
+    valP: 100,
+    pstScale: 1.0,
+    defSynergy: 28,
+    noAdvisorPen: 35,
+    endgameKnight: 18,
+    endgameCannon: -14,
+    crossedPawnBonus: 0,
+    centralCannonBonus: 0,
+    rookRankBonus: 0
   };
+
+  function compileParams(raw) {
+    const p = raw ? { ...DEFAULT_PARAMS, ...raw } : { ...DEFAULT_PARAMS };
+    p._pv = { K: 10000, R: p.valR, C: p.valC, N: p.valN, A: p.valA, B: p.valB, P: p.valP };
+    return p;
+  }
+
+  let activeParams = compileParams(DEFAULT_PARAMS);
+
+  function setParams(next) {
+    if (next && typeof next === 'object') {
+      activeParams = compileParams(next);
+    }
+    return getParams();
+  }
+
+  function getParams() {
+    const out = {};
+    for (const k of Object.keys(DEFAULT_PARAMS)) out[k] = activeParams[k];
+    return out;
+  }
 
   // Piece-square tables from Red's perspective (row 0 = top/Black back rank, row 9 = bottom/Red back rank)
   const PST_PAWN = [
@@ -8394,7 +8461,7 @@ const XiangqiAI = (() => {
   // Six balanced levels with both quality/node caps (consistent on fast CPUs) and time caps (responsive on phones)
   const LEVELS = {
     1: { maxDepth: 1, maxNodes: 350, timeMs: 160, noise: 180, quiesce: false, blunderRate: 0.22, book: false, nmp: false, lmr: false },
-    2: { maxDepth: 2, maxNodes: 2400, timeMs: 320, noise: 75, quiesce: false, blunderRate: 0.05, book: false, nmp: false, lmr: false },
+    2: { maxDepth: 2, maxNodes: 2600, timeMs: 320, noise: 65, quiesce: true, blunderRate: 0.04, book: false, nmp: false, lmr: false },
     3: { maxDepth: 3, maxNodes: 18000, timeMs: 650, noise: 15, quiesce: true, blunderRate: 0, book: true, nmp: false, lmr: false },
     4: { maxDepth: 5, maxNodes: 70000, timeMs: 1200, noise: 0, quiesce: true, blunderRate: 0, book: true, nmp: true, lmr: true },
     5: { maxDepth: 6, maxNodes: 185000, timeMs: 2100, noise: 0, quiesce: true, blunderRate: 0, book: true, nmp: true, lmr: true },
@@ -8426,6 +8493,7 @@ const XiangqiAI = (() => {
   }
   const TURN_HI = nextRand(), TURN_LO = nextRand();
 
+  // Zero-allocation lossless 53-bit Zobrist hash (eliminates JS float-rounding & sign-bit collisions)
   function hashBoard(board, turn) {
     let hi = 0, lo = 0;
     for (let sq = 0; sq < 90; sq++) {
@@ -8436,10 +8504,25 @@ const XiangqiAI = (() => {
       lo ^= ZOBRIST_LO[idx];
     }
     if (turn === 'b') { hi ^= TURN_HI; lo ^= TURN_LO; }
-    return (hi * 4294967296) + lo;
+    return ((hi & 0x1fffff) * 4294967296) + (lo >>> 0);
   }
 
-  function evaluate(board, side) {
+  function makeRng(seedVal) {
+    if (seedVal === undefined || seedVal === null) return Math.random;
+    let s = (Number(seedVal) >>> 0) || 1;
+    return () => {
+      s ^= s << 13;
+      s ^= s >>> 17;
+      s ^= s << 5;
+      return (s >>> 0) / 4294967296;
+    };
+  }
+
+  function evaluate(board, side, params = activeParams) {
+    const P = (params && params._pv) ? params : activeParams;
+    const pv = P._pv;
+    const pstScale = P.pstScale;
+    const hasExtra = P.rookRankBonus !== 0 || P.crossedPawnBonus !== 0 || P.centralCannonBonus !== 0;
     let redScore = 0, blackScore = 0;
     let redA = 0, redB = 0, blackA = 0, blackB = 0;
     let redR = 0, blackR = 0, totalPieces = 0;
@@ -8450,28 +8533,40 @@ const XiangqiAI = (() => {
       totalPieces++;
       const t = p.toUpperCase();
       if (E.isRed(p)) {
-        redScore += PIECE_VALUE[t] + PST_MAP[t][sq];
+        redScore += pv[t] + (pstScale === 1 ? PST_MAP[t][sq] : PST_MAP[t][sq] * pstScale);
         if (t === 'A') redA++;
         else if (t === 'B') redB++;
-        else if (t === 'R') redR++;
+        else if (t === 'R') {
+          redR++;
+          if (hasExtra && sq < 45) redScore += P.rookRankBonus;
+        } else if (hasExtra) {
+          if (t === 'P' && sq < 45) redScore += P.crossedPawnBonus;
+          else if (t === 'C' && (sq % 9) === 4) redScore += P.centralCannonBonus;
+        }
       } else {
-        const r = E.rowOf(sq), c = E.colOf(sq);
+        const r = (sq / 9) | 0, c = sq - r * 9;
         const mirrored = (9 - r) * 9 + c;
-        blackScore += PIECE_VALUE[t] + PST_MAP[t][mirrored];
+        blackScore += pv[t] + (pstScale === 1 ? PST_MAP[t][mirrored] : PST_MAP[t][mirrored] * pstScale);
         if (t === 'A') blackA++;
         else if (t === 'B') blackB++;
-        else if (t === 'R') blackR++;
+        else if (t === 'R') {
+          blackR++;
+          if (hasExtra && r >= 5) blackScore += P.rookRankBonus;
+        } else if (hasExtra) {
+          if (t === 'P' && r >= 5) blackScore += P.crossedPawnBonus;
+          else if (t === 'C' && c === 4) blackScore += P.centralCannonBonus;
+        }
       }
     }
 
     // Defensive synergy: intact Advisors + Elephants protect well against Rooks
     if (blackR > 0) {
-      if (redA === 2 && redB === 2) redScore += 28;
-      else if (redA === 0) redScore -= 35;
+      if (redA === 2 && redB === 2) redScore += P.defSynergy;
+      else if (redA === 0) redScore -= P.noAdvisorPen;
     }
     if (redR > 0) {
-      if (blackA === 2 && blackB === 2) blackScore += 28;
-      else if (blackA === 0) blackScore -= 35;
+      if (blackA === 2 && blackB === 2) blackScore += P.defSynergy;
+      else if (blackA === 0) blackScore -= P.noAdvisorPen;
     }
 
     // Endgame adjustment: Knights grow slightly stronger as board clears, Cannons lose screens
@@ -8479,14 +8574,14 @@ const XiangqiAI = (() => {
       for (let sq = 0; sq < 90; sq++) {
         const p = board[sq];
         if (!p) continue;
-        if (p === 'N') redScore += 18;
-        else if (p === 'n') blackScore += 18;
-        else if (p === 'C') redScore -= 14;
-        else if (p === 'c') blackScore -= 14;
+        if (p === 'N') redScore += P.endgameKnight;
+        else if (p === 'n') blackScore += P.endgameKnight;
+        else if (p === 'C') redScore += P.endgameCannon;
+        else if (p === 'c') blackScore += P.endgameCannon;
       }
     }
 
-    const diff = redScore - blackScore;
+    const diff = Math.round(redScore - blackScore);
     return side === 'w' ? diff : -diff;
   }
 
@@ -8508,16 +8603,19 @@ const XiangqiAI = (() => {
   }
 
   const MATE_SCORE = 20000;
+  const MATE_BOUND = MATE_SCORE - 500;
   const TT_MAX = 65536;
 
-  function createSearchState(cfg, deadline, signal, historyCounts) {
+  function createSearchState(cfg, deadline, signal, historyCounts, params) {
     return {
       cfg,
       deadline,
       signal,
+      params: params || activeParams,
       historyCounts: historyCounts || null,
       nodes: 0,
       aborted: false,
+      allowAbort: true,
       tt: new Map(),
       killers: Array.from({ length: 32 }, () => [0, 0]),
       history: new Int32Array(90 * 90),
@@ -8529,12 +8627,13 @@ const XiangqiAI = (() => {
     const k1 = st && ply < 32 ? st.killers[ply][0] : 0;
     const k2 = st && ply < 32 ? st.killers[ply][1] : 0;
     const hist = st ? st.history : null;
+    const pv = ((st && st.params && st.params._pv) || activeParams._pv);
 
     const scoreOf = m => {
       const key = (m.from << 7) | m.to;
       if (key === ttBestKey) return 1000000;
       if (m.captured) {
-        return 100000 + PIECE_VALUE[m.captured.toUpperCase()] * 10 - PIECE_VALUE[m.piece.toUpperCase()];
+        return 100000 + pv[m.captured.toUpperCase()] * 10 - pv[m.piece.toUpperCase()];
       }
       if (key === k1) return 90000;
       if (key === k2) return 85000;
@@ -8547,6 +8646,7 @@ const XiangqiAI = (() => {
   function shouldStop(st) {
     if (st.aborted) return true;
     if (st.signal && st.signal.aborted) { st.aborted = true; return true; }
+    if (!st.allowAbort) return false;
     if (st.nodes >= st.cfg.maxNodes) { st.aborted = true; return true; }
     if ((st.nodes & 255) === 0 && Date.now() >= st.deadline) { st.aborted = true; return true; }
     return false;
@@ -8558,16 +8658,16 @@ const XiangqiAI = (() => {
 
     const inCheck = E.isInCheck(board, side);
     if (!inCheck) {
-      const standPat = evaluate(board, side);
+      const standPat = evaluate(board, side, st.params);
       if (standPat >= beta) return beta;
       if (standPat > alpha) alpha = standPat;
       if (qDepth >= 5) return alpha;
     } else if (qDepth >= 6) {
-      return evaluate(board, side);
+      return evaluate(board, side, st.params);
     }
 
     // When in check, must search all legal evasions (cannot stand pat while being checkmated!)
-    const moves = orderMoves(E.generateLegalMoves(board, side, !inCheck), 0, 31, null);
+    const moves = orderMoves(E.generateLegalMoves(board, side, !inCheck), 0, 31, st);
     if (inCheck && moves.length === 0) return -MATE_SCORE + 20 + qDepth;
 
     for (const m of moves) {
@@ -8581,25 +8681,38 @@ const XiangqiAI = (() => {
     return alpha;
   }
 
+  function toTtScore(score, ply) {
+    if (score > MATE_BOUND) return score + ply;
+    if (score < -MATE_BOUND) return score - ply;
+    return score;
+  }
+
+  function fromTtScore(score, ply) {
+    if (score > MATE_BOUND) return score - ply;
+    if (score < -MATE_BOUND) return score + ply;
+    return score;
+  }
+
   function negamax(board, side, depth, alpha, beta, ply, allowNull, st) {
     st.nodes++;
     if (shouldStop(st)) return 0;
 
-    const origAlpha = alpha;
     const hKey = hashBoard(board, side);
+    const origAlpha = alpha;
     const ttEntry = st.tt.get(hKey);
     if (ttEntry && ttEntry.depth >= depth) {
-      if (ttEntry.flag === 0) return ttEntry.score;
-      if (ttEntry.flag === 1 && ttEntry.score > alpha) alpha = ttEntry.score;
-      else if (ttEntry.flag === 2 && ttEntry.score < beta) beta = ttEntry.score;
-      if (alpha >= beta) return ttEntry.score;
+      const ttSc = fromTtScore(ttEntry.score, ply);
+      if (ttEntry.flag === 0) return ttSc;
+      if (ttEntry.flag === 1 && ttSc > alpha) alpha = ttSc;
+      else if (ttEntry.flag === 2 && ttSc < beta) beta = ttSc;
+      if (alpha >= beta) return ttSc;
     }
 
     const inCheck = E.isInCheck(board, side);
     if (inCheck && depth <= 0 && ply < 14) depth = 1; // Check extension
 
     if (depth <= 0) {
-      return st.cfg.quiesce ? quiesce(board, side, alpha, beta, 0, st) : evaluate(board, side);
+      return st.cfg.quiesce ? quiesce(board, side, alpha, beta, 0, st) : evaluate(board, side, st.params);
     }
 
     // Null-Move Pruning: only at depth >= 4 and ply >= 2 so immediate quiet tactical replies (like Cannon pins) are never pruned
@@ -8617,6 +8730,7 @@ const XiangqiAI = (() => {
 
     let bestScore = -Infinity;
     let bestKey = 0;
+    let sawRepetition = false;
 
     for (let i = 0; i < moves.length; i++) {
       const m = moves[i];
@@ -8625,6 +8739,7 @@ const XiangqiAI = (() => {
 
       if (ply > 0 && st.historyCounts && (st.historyCounts.get(E.positionKey(board, E.opposite(side))) || 0) >= 2) {
         score = 0;
+        sawRepetition = true;
       } else if (i === 0) {
         // Full window on Principal Variation move
         score = -negamax(board, E.opposite(side), depth - 1, -beta, -alpha, ply + 1, true, st);
@@ -8665,24 +8780,29 @@ const XiangqiAI = (() => {
       }
     }
 
-    if (st.tt.size >= TT_MAX) st.tt.clear();
-    const flag = bestScore <= origAlpha ? 2 : (bestScore >= beta ? 1 : 0);
-    st.tt.set(hKey, { depth, score: bestScore, flag, bestKey });
+    if (!sawRepetition) {
+      if (st.tt.size >= TT_MAX) st.tt.clear();
+      const flag = bestScore <= origAlpha ? 2 : (bestScore >= beta ? 1 : 0);
+      st.tt.set(hKey, { depth, score: toTtScore(bestScore, ply), flag, bestKey });
+    }
     return bestScore;
   }
 
   const yieldTick = () => new Promise(resolve => setTimeout(resolve, 0));
 
-  function probeBook(board, side) {
+  function probeBook(board, side, rng) {
     const fenPrefix = E.boardToFen(board, side, 0, 1).split(' ').slice(0, 2).join(' ');
     const list = OPENING_BOOK[fenPrefix];
     if (!list || list.length === 0) return null;
-    const pick = list[Math.floor(Math.random() * list.length)];
+    const pick = list[Math.floor(rng() * list.length)];
     return E.ucciToMove(board, side, pick);
   }
 
   async function chooseMoveAsync(board, side, level = 3, options = {}) {
-    const cfg = LEVELS[level] || LEVELS[3];
+    const baseCfg = LEVELS[level] || LEVELS[3];
+    const cfg = options.maxNodes ? { ...baseCfg, maxNodes: options.maxNodes } : baseCfg;
+    const params = options.params ? compileParams(options.params) : activeParams;
+    const rng = makeRng(options.seed);
     const start = Date.now();
     const deadline = start + (options.timeMs || cfg.timeMs);
     const signal = options.signal || null;
@@ -8691,24 +8811,27 @@ const XiangqiAI = (() => {
     const legal = E.generateLegalMoves(board, side);
     if (legal.length === 0) return null;
     if (legal.length === 1) {
-      return { move: legal[0], score: evaluate(board, side), winPct: scoreToWinPct(evaluate(board, side)), depth: 1, nodes: 1, elapsedMs: 0 };
+      const sc = evaluate(board, side, params);
+      return { move: legal[0], score: sc, winPct: scoreToWinPct(sc), depth: 1, nodes: 1, elapsedMs: 0 };
     }
 
-    // Opening book hit for Level 3..6
-    if (cfg.book) {
-      const bookMove = probeBook(board, side);
+    // Opening book hit for Level 3..6 (can be disabled in headless benchmarks)
+    if (cfg.book && !options.disableBook) {
+      const bookMove = probeBook(board, side, rng);
       if (bookMove) {
-        const sc = evaluate(board, side);
+        const sc = evaluate(board, side, params);
         return { move: bookMove, score: sc, winPct: scoreToWinPct(sc), depth: 1, nodes: 1, elapsedMs: Date.now() - start, fromBook: true };
       }
     }
 
     const workBoard = board.slice();
-    const st = createSearchState(cfg, deadline, signal, historyCounts);
+    const st = createSearchState(cfg, deadline, signal, historyCounts, params);
     let scoredMoves = legal.map(m => ({ move: m, score: 0 }));
     let completedDepth = 0;
 
     for (let depth = 1; depth <= cfg.maxDepth; depth++) {
+      // Guarantee depth 1 always finishes so timeout never leaves uninitialized 0-score moves
+      st.allowAbort = depth > 1;
       const iterScores = [];
       let alpha = -MATE_SCORE * 2;
       const beta = MATE_SCORE * 2;
@@ -8733,7 +8856,7 @@ const XiangqiAI = (() => {
         iterScores.push({ move: m, score });
         if (score > alpha) alpha = score;
 
-        if (Date.now() - st.lastYield >= 12) {
+        if (depth > 1 && Date.now() - st.lastYield >= 12) {
           await yieldTick();
           st.lastYield = Date.now();
           if (signal && signal.aborted) { st.aborted = true; break; }
@@ -8744,20 +8867,26 @@ const XiangqiAI = (() => {
       iterScores.sort((a, b) => b.score - a.score);
       scoredMoves = iterScores;
       completedDepth = depth;
-      if (scoredMoves[0].score > MATE_SCORE - 50) break;
+      if (scoredMoves[0].score > MATE_BOUND) break;
     }
 
     if (signal && signal.aborted) return null;
 
     let chosen = scoredMoves[0];
-    if (cfg.blunderRate > 0 && scoredMoves.length > 1 && Math.random() < cfg.blunderRate) {
-      const pool = scoredMoves.slice(0, Math.min(5, scoredMoves.length));
-      chosen = pool[Math.floor(Math.random() * pool.length)];
-    } else if (cfg.noise > 0 && scoredMoves.length > 1) {
-      let bestNoisy = -Infinity;
-      for (const item of scoredMoves) {
-        const noisy = item.score + (Math.random() * 2 - 1) * cfg.noise;
-        if (noisy > bestNoisy) { bestNoisy = noisy; chosen = item; }
+    const hasForcedMate = scoredMoves[0].score > MATE_BOUND;
+    if (!hasForcedMate) {
+      if (cfg.blunderRate > 0 && scoredMoves.length > 1 && rng() < cfg.blunderRate) {
+        // Controlled human-like inaccuracy: on Level 2, avoid throwing away a major piece (>= 300cp)
+        const maxDrop = level >= 2 ? 260 : 9999;
+        const pool = scoredMoves.slice(0, Math.min(5, scoredMoves.length))
+          .filter(x => scoredMoves[0].score - x.score <= maxDrop);
+        if (pool.length > 1) chosen = pool[Math.floor(rng() * pool.length)];
+      } else if (cfg.noise > 0 && scoredMoves.length > 1) {
+        let bestNoisy = -Infinity;
+        for (const item of scoredMoves) {
+          const noisy = item.score + (rng() * 2 - 1) * cfg.noise;
+          if (noisy > bestNoisy) { bestNoisy = noisy; chosen = item; }
+        }
       }
     }
 
@@ -8915,6 +9044,9 @@ const XiangqiAI = (() => {
   return {
     LEVELS,
     EVAL_PROFILES,
+    DEFAULT_PARAMS,
+    getParams,
+    setParams,
     evaluate,
     scoreToWinPct,
     chooseMoveAsync,
@@ -10151,6 +10283,9 @@ const BoardPvP = (() => {
     let closed = false;
     let connected = false;
     let heartbeatTimer = null;
+    let connectTimer = null;
+    let reconnectTimer = null;
+    let reconnectDelay = 3000;
     let pendingIce = [];
     let remoteDescSet = false;
     const spectators = new Map(); // peerId -> { pc, dc, remoteDescSet, pendingIce, connected }
@@ -10197,6 +10332,7 @@ const BoardPvP = (() => {
       dc = channel;
       const handleOpen = () => {
         if (closed || connected) return;
+        if (connectTimer) { clearTimeout(connectTimer); connectTimer = null; }
         connected = true;
         onStatus('connected', { roomCode: code });
       };
@@ -10255,6 +10391,14 @@ const BoardPvP = (() => {
     async function startGuestOffer() {
       try {
         onStatus('connecting', { roomCode: code });
+        if (connectTimer) clearTimeout(connectTimer);
+        connectTimer = setTimeout(() => {
+          connectTimer = null;
+          if (!closed && !connected) {
+            onStatus('error', 'networkError');
+            close();
+          }
+        }, 15000);
         const conn = createPeerConnection();
         wireDataChannel(conn.createDataChannel('board-pvp', { ordered: true }));
         const offer = await conn.createOffer();
@@ -10403,59 +10547,88 @@ const BoardPvP = (() => {
 
     onStatus('signaling', { roomCode: code });
     const url = `${SIGNAL_URL}?key=peerjs&id=${encodeURIComponent(myId)}&token=${encodeURIComponent(token)}`;
-    try {
-      ws = new WebSocket(url);
-    } catch {
-      onStatus('error', 'networkError');
-      return { role, roomCode: code, send: () => false, close: () => {}, isConnected: () => false };
+
+    function openSignalingWs(isReconnect = false) {
+      if (closed) return false;
+      if (ws) {
+        try { ws.onopen = ws.onmessage = ws.onerror = ws.onclose = null; ws.close(); } catch {}
+        ws = null;
+      }
+      try {
+        ws = new WebSocket(url);
+      } catch {
+        if (!isReconnect) onStatus('error', 'networkError');
+        return false;
+      }
+      ws.onopen = () => {
+        if (closed) return;
+        reconnectDelay = 3000;
+        if (heartbeatTimer) clearInterval(heartbeatTimer);
+        heartbeatTimer = setInterval(() => wsSend({ type: 'HEARTBEAT' }), 20000);
+      };
+      ws.onmessage = ev => {
+        if (closed) return;
+        let msg;
+        try { msg = JSON.parse(String(ev.data)); } catch { return; }
+        if (msg.type === 'OPEN') {
+          if (role === 'host') {
+            if (!connected) onStatus('waiting', { roomCode: code });
+          } else {
+            startGuestOffer();
+          }
+        } else if (msg.type === 'OFFER' && role === 'host') {
+          handleHostOffer(msg['src'], msg.payload);
+        } else if (msg.type === 'ANSWER' && role === 'guest') {
+          handleGuestAnswer(msg.payload);
+        } else if (msg.type === 'CANDIDATE') {
+          handleCandidate(msg['src'], msg.payload);
+        } else if (msg.type === 'ID-TAKEN') {
+          if (!isReconnect) {
+            onStatus('error', 'roomTaken');
+            close();
+          }
+        } else if (msg.type === 'EXPIRE') {
+          onStatus('error', 'roomNotFound');
+          close();
+        } else if (msg.type === 'ERROR') {
+          const m = String(msg.payload && msg.payload.msg || '');
+          if (/not exist|unavailable/i.test(m)) {
+            onStatus('error', 'roomNotFound');
+            close();
+          } else if (!connected) {
+            onStatus('error', 'signalError');
+          }
+        } else if (msg.type === 'LEAVE' && msg['src'] === remotePeerId) {
+          if (connected) {
+            connected = false;
+            onStatus('disconnected', 'peerLeft');
+          }
+        }
+      };
+      ws.onerror = () => {
+        if (!closed && !connected) onStatus('error', 'networkError');
+      };
+      ws.onclose = () => {
+        if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+        if (closed) return;
+        if (role === 'host' && connected) {
+          // Keep host reachable for opponent reconnects & new spectators
+          if (reconnectTimer) clearTimeout(reconnectTimer);
+          reconnectTimer = setTimeout(() => {
+            reconnectTimer = null;
+            openSignalingWs(true);
+          }, reconnectDelay);
+          reconnectDelay = Math.min(15000, reconnectDelay * 2);
+        } else if (!connected) {
+          onStatus('error', 'networkError');
+        }
+      };
+      return true;
     }
 
-    ws.onopen = () => {
-      if (closed) return;
-      heartbeatTimer = setInterval(() => wsSend({ type: 'HEARTBEAT' }), 20000);
-    };
-
-    ws.onmessage = ev => {
-      if (closed) return;
-      let msg;
-      try { msg = JSON.parse(String(ev.data)); } catch { return; }
-      if (msg.type === 'OPEN') {
-        if (role === 'host') {
-          onStatus('waiting', { roomCode: code });
-        } else {
-          startGuestOffer();
-        }
-      } else if (msg.type === 'OFFER' && role === 'host') {
-        handleHostOffer(msg['src'], msg.payload);
-      } else if (msg.type === 'ANSWER' && role === 'guest') {
-        handleGuestAnswer(msg.payload);
-      } else if (msg.type === 'CANDIDATE') {
-        handleCandidate(msg['src'], msg.payload);
-      } else if (msg.type === 'ID-TAKEN') {
-        onStatus('error', 'roomTaken');
-        close();
-      } else if (msg.type === 'EXPIRE') {
-        onStatus('error', 'roomNotFound');
-      } else if (msg.type === 'ERROR') {
-        const m = String(msg.payload && msg.payload.msg || '');
-        if (/not exist|unavailable/i.test(m)) onStatus('error', 'roomNotFound');
-        else onStatus('error', 'signalError');
-      } else if (msg.type === 'LEAVE' && msg['src'] === remotePeerId) {
-        if (connected) {
-          connected = false;
-          onStatus('disconnected', 'peerLeft');
-        }
-      }
-    };
-
-    ws.onerror = () => {
-      if (!closed && !connected) onStatus('error', 'networkError');
-    };
-
-    ws.onclose = () => {
-      if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
-      if (!closed && !connected) onStatus('error', 'networkError');
-    };
+    if (!openSignalingWs(false)) {
+      return { role, roomCode: code, send: () => false, broadcastSpectators: () => {}, sendToSpectator: () => false, spectatorCount: () => 0, close: () => {}, isConnected: () => false };
+    }
 
     function send(obj) {
       if (closed || !connected || !dc || dc.readyState !== 'open') return false;
@@ -10494,6 +10667,8 @@ const BoardPvP = (() => {
       closed = true;
       connected = false;
       if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+      if (connectTimer) { clearTimeout(connectTimer); connectTimer = null; }
+      if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
       for (const peerId of Array.from(spectators.keys())) cleanupSpectator(peerId, false);
       cleanupPc();
       if (ws) {
@@ -10672,8 +10847,10 @@ if (typeof module !== 'undefined' && module.exports) {
   let pvpSpectator = false;
   let pvpSpectatorCount = 0;
   let spectatorFlipped = false;
-  let pvpRules = PVP ? PVP.defaultRules() : { undo: 'consent', assist: 'off', assistCap: 3, handicapSide: 'b' };
-  let pvpIncomingReq = null; // { type, ... }
+  let pvpRules = PVP ? PVP.defaultRules() : { undo: 'consent', assist: 'off', assistCap: 3 };
+  let pvpIncomingReq = null; // { id, type, ... }
+  let pvpPendingOut = null;  // { id, type, ... } — prevents split-brain & forged res_* packets
+  let pvpReqSeq = 0;
   let pvpOppAssistActive = false;
   let pvpOutcome = null; // null | { reason: 'draw'|'resign', winner: null|'w'|'b' }
   let localOrient = 'face'; // 'face' | 'same' | 'flip'
@@ -10785,9 +10962,11 @@ if (typeof module !== 'undefined' && module.exports) {
       historyKeys.push(E.positionKey(board, turn));
     }
     gameStatus = E.getGameStatus(board, turn, halfmove, historyKeys);
+    if (pvpMode === 'online' || cursor >= moves.length) reviewingHistory = false;
   }
 
   function saveState() {
+    if (pvpMode !== 'ai') return;
     try {
       localStorage.setItem(STATE_KEY, JSON.stringify({
         startFen, moves, cursor, playerSide, level
@@ -11775,11 +11954,12 @@ if (typeof module !== 'undefined' && module.exports) {
 
     if (!gameStatus.over && !pvpOutcome) {
       if (pvpMode === 'online') {
+        const moveHash = E.positionKey(board, turn);
         if (isPlayer && pvpSession) {
-          pvpSession.send({ type: 'move', ucci, ply: cursor });
+          pvpSession.send({ type: 'move', ucci, ply: cursor, hash: moveHash });
         }
         if (pvpSession && pvpSession.role === 'host') {
-          pvpSession.broadcastSpectators({ type: 'move', ucci, ply: cursor });
+          pvpSession.broadcastSpectators({ type: 'move', ucci, ply: cursor, hash: moveHash });
         }
         if (evalEnabled && (pvpSpectator || turn === playerSide)) refreshEvaluation();
       } else if (pvpMode === 'local') {
@@ -11800,8 +11980,9 @@ if (typeof module !== 'undefined' && module.exports) {
         refreshEvaluation();
       }
     } else if (pvpMode === 'online' && pvpSession) {
-      if (isPlayer) pvpSession.send({ type: 'move', ucci, ply: cursor });
-      if (pvpSession.role === 'host') pvpSession.broadcastSpectators({ type: 'move', ucci, ply: cursor });
+      const moveHash = E.positionKey(board, turn);
+      if (isPlayer) pvpSession.send({ type: 'move', ucci, ply: cursor, hash: moveHash });
+      if (pvpSession.role === 'host') pvpSession.broadcastSpectators({ type: 'move', ucci, ply: cursor, hash: moveHash });
     }
   }
 
@@ -11904,7 +12085,7 @@ if (typeof module !== 'undefined' && module.exports) {
     if (mode !== 'play') return;
     if (pvpMode === 'online') {
       if (!pvpConnected || pvpSpectator || !pvpSession || cursor === 0 || pvpRules.undo === 'none') return;
-      pvpSession.send({ type: 'req_undo', targetPly: cursor - 1 });
+      sendPvpRequest('undo', { targetPly: cursor - 1 });
       statusText.textContent = T().pvpProposeSent;
       return;
     }
@@ -11990,11 +12171,12 @@ if (typeof module !== 'undefined' && module.exports) {
         return;
       }
       if (!pvpConnected || !pvpSession || gameStatus.over || pvpOutcome) return;
-      pvpSession.send({ type: 'req_swap' });
+      sendPvpRequest('swap');
       statusText.textContent = T().pvpProposeSent;
       return;
     }
     if (pvpMode === 'local') {
+      if (localFlipTimer) { clearTimeout(localFlipTimer); localFlipTimer = null; }
       localFlipped = !localFlipped;
       renderBoard();
       return;
@@ -12103,7 +12285,7 @@ if (typeof module !== 'undefined' && module.exports) {
       pvpOutcome = null;
       reviewingHistory = false;
       const parsed = E.parseFen(startFen) || E.parseFen(E.INITIAL_FEN);
-      const resetFen = E.boardToFen(parsed.board, newGameFirst, 0, 1);
+      const resetFen = E.boardToFen(parsed.board, newGameFirst, parsed.halfmove, parsed.fullmove);
       startFreshGame(resetFen, newGameSide, [], Boolean(studyReturnPoint));
       if (newGameDialog && newGameDialog.open) newGameDialog.close();
     };
@@ -12897,6 +13079,7 @@ if (typeof module !== 'undefined' && module.exports) {
     };
   }
 
+  let notationDialogMode = 'notation'; // 'share' | 'notation'
   function syncExportMomentUI() {
     const canBeforeAi = mode === 'play' && pvpMode === 'ai' && cursor > 0 && turn === playerSide;
     const row = el('exportMomentRow');
@@ -12906,7 +13089,7 @@ if (typeof module !== 'undefined' && module.exports) {
     el('momentBeforeAiBtn').setAttribute('aria-pressed', exportMoment === 'beforeAi' ? 'true' : 'false');
     const roomBox = el('exportRoomBox');
     if (roomBox) {
-      const showRoom = mode === 'play' && pvpMode === 'online' && Boolean(pvpRoomCode);
+      const showRoom = notationDialogMode === 'share' && mode === 'play' && pvpMode === 'online' && Boolean(pvpRoomCode);
       roomBox.hidden = !showRoom;
       if (showRoom && el('exportRoomLinkBtn')) {
         el('exportRoomLinkBtn').textContent = (pvpConnected || pvpSpectator) ? T().pvpCopySpectate : T().pvpCopyInvite;
@@ -12921,7 +13104,7 @@ if (typeof module !== 'undefined' && module.exports) {
   el('momentCurrentBtn').onclick = () => { exportMoment = 'current'; syncExportMomentUI(); };
   el('momentBeforeAiBtn').onclick = () => { exportMoment = 'beforeAi'; syncExportMomentUI(); };
 
-  function openNotationDialog() {
+  function openNotationDialog(viewMode = 'notation') {
     if (mode === 'setup') {
       const check = E.validateSetup(setupBoard, setupTurn);
       if (!check.ok) {
@@ -12937,8 +13120,19 @@ if (typeof module !== 'undefined' && module.exports) {
     }
     if (gameDialog && gameDialog.open) gameDialog.close();
     if (pvpDialog && pvpDialog.open) pvpDialog.close();
+    notationDialogMode = viewMode === 'share' ? 'share' : 'notation';
     exportMoment = 'current';
-    if (el('importSection')) el('importSection').hidden = (pvpMode === 'online');
+    const isShare = notationDialogMode === 'share';
+    const hideImport = isShare || pvpMode === 'online';
+    if (el('exportShareGroup')) el('exportShareGroup').hidden = !isShare;
+    if (el('exportNotationGroup')) el('exportNotationGroup').hidden = isShare;
+    if (el('importSection')) el('importSection').hidden = hideImport;
+    if (el('exportSectionHeading')) el('exportSectionHeading').hidden = hideImport;
+    if (el('notationDialogTitle')) {
+      el('notationDialogTitle').textContent = isShare
+        ? T().quickShare
+        : (pvpMode === 'online' ? T().exportTitle : T().notationTitle);
+    }
     el('exportStatus').textContent = '';
     el('photoPromptStatus').textContent = '';
     el('importStatus').textContent = '';
@@ -12947,7 +13141,7 @@ if (typeof module !== 'undefined' && module.exports) {
     notationDialog.showModal();
   }
 
-  el('notationBtn').onclick = openNotationDialog;
+  el('notationBtn').onclick = () => openNotationDialog('notation');
   if (el('exportRoomLinkBtn')) {
     el('exportRoomLinkBtn').onclick = () => {
       if (!pvpRoomCode) return;
@@ -13131,9 +13325,9 @@ if (typeof module !== 'undefined' && module.exports) {
     }
   }
 
-  // Top-bar universal Share / Export button (opens unified Export dialog in EVERY mode!)
+  // Top-bar universal Share button (opens pure Share view: endgame image/QR/link, study link, room link)
   if (el('quickShareBtn')) {
-    el('quickShareBtn').onclick = openNotationDialog;
+    el('quickShareBtn').onclick = () => openNotationDialog('share');
   }
 
   const PUBLIC_URL = CFG.publicUrl;
@@ -13847,6 +14041,39 @@ if (typeof module !== 'undefined' && module.exports) {
     });
   }
 
+  function setPvpLobbyBusy(busy) {
+    if (el('pvpCreateBtn')) el('pvpCreateBtn').disabled = busy;
+    if (el('pvpJoinBtn')) el('pvpJoinBtn').disabled = busy;
+  }
+
+  function sendPvpRequest(kind, extra = {}) {
+    if (!pvpConnected || !pvpSession || pvpSpectator) return false;
+    const id = `${pvpSession.role}-${++pvpReqSeq}`;
+    pvpPendingOut = { id, type: kind, ...extra };
+    return pvpSession.send({ type: 'req_' + kind, reqId: id, ...extra });
+  }
+
+  function handleIncomingPvpReq(reqObj, bannerText) {
+    if (!pvpSession || pvpSpectator) return;
+    // Split-brain tie-breaker: Host is authoritative when both sides send simultaneous requests
+    if (pvpPendingOut) {
+      if (pvpSession.role === 'host') {
+        pvpSession.send({ type: 'res_' + reqObj.type, reqId: reqObj.id, ok: false });
+        return;
+      }
+      // Guest yields its pending request to Host's incoming request
+      pvpPendingOut = null;
+    }
+    showConsentBanner(reqObj, bannerText);
+  }
+
+  function acceptMatchingRes(kind, reqId) {
+    if (!pvpPendingOut || pvpPendingOut.type !== kind) return false;
+    if (reqId && pvpPendingOut.id && reqId !== pvpPendingOut.id) return false;
+    pvpPendingOut = null;
+    return true;
+  }
+
   function leavePvpToAi() {
     if (pvpSession) { pvpSession.close(); pvpSession = null; }
     if (localFlipTimer) { clearTimeout(localFlipTimer); localFlipTimer = null; }
@@ -13858,6 +14085,8 @@ if (typeof module !== 'undefined' && module.exports) {
     pvpRoomCode = '';
     pvpOppAssistActive = false;
     pvpOutcome = null;
+    pvpPendingOut = null;
+    setPvpLobbyBusy(false);
     clearConsentBanner();
     if (pvpDialog && pvpDialog.open) pvpDialog.close();
     updateStatusAndButtons();
@@ -13868,16 +14097,19 @@ if (typeof module !== 'undefined' && module.exports) {
   function handlePvpMessage(msg) {
     if (!msg || typeof msg !== 'object') return;
     const t = T();
+    const isGuestRole = Boolean(pvpSession && pvpSession.role === 'guest');
     if (msg.type === 'hello') {
+      if (!isGuestRole) return;
       pvpRules = PVP.normalizeRules(msg.rules);
       pvpSpectator = msg.role === 'spectator';
       pvpSpectatorCount = Number(msg.spectators) || (pvpSpectator ? 1 : 0);
       spectatorFlipped = false;
       playerSide = pvpSpectator ? 'w' : (msg.hostSide === 'w' ? 'b' : 'w');
-      startFen = msg.startFen || E.INITIAL_FEN;
-      moves = Array.isArray(msg.moves) ? msg.moves.slice() : [];
-      cursor = Number.isInteger(msg.cursor) ? msg.cursor : moves.length;
+      startFen = (typeof msg.startFen === 'string' && E.parseFen(msg.startFen)) ? msg.startFen : E.INITIAL_FEN;
+      moves = Array.isArray(msg.moves) ? msg.moves.filter(x => typeof x === 'string') : [];
+      cursor = Number.isInteger(msg.cursor) ? Math.max(0, Math.min(moves.length, msg.cursor)) : moves.length;
       pvpOutcome = msg.outcome || null;
+      pvpPendingOut = null;
       pvpOppAssistActive = false;
       evalEnabled = false;
       evalArrows = [];
@@ -13888,9 +14120,10 @@ if (typeof module !== 'undefined' && module.exports) {
       renderBoard();
       if (pvpDialog && pvpDialog.open) pvpDialog.close();
     } else if (msg.type === 'sync') {
-      startFen = msg.startFen || E.INITIAL_FEN;
-      moves = Array.isArray(msg.moves) ? msg.moves.slice() : [];
-      cursor = Number.isInteger(msg.cursor) ? msg.cursor : moves.length;
+      if (!isGuestRole) return;
+      startFen = (typeof msg.startFen === 'string' && E.parseFen(msg.startFen)) ? msg.startFen : E.INITIAL_FEN;
+      moves = Array.isArray(msg.moves) ? msg.moves.filter(x => typeof x === 'string') : [];
+      cursor = Number.isInteger(msg.cursor) ? Math.max(0, Math.min(moves.length, msg.cursor)) : moves.length;
       pvpOutcome = msg.outcome || null;
       if (typeof msg.spectators === 'number') pvpSpectatorCount = msg.spectators;
       selectedSq = -1;
@@ -13899,19 +14132,37 @@ if (typeof module !== 'undefined' && module.exports) {
       updateStatusAndButtons();
       renderBoard();
       if (evalEnabled && pvpSpectator && !gameStatus.over && !pvpOutcome) refreshEvaluation();
+    } else if (msg.type === 'req_sync') {
+      if (pvpSession && pvpSession.role === 'host') {
+        pvpSession.send({ type: 'sync', startFen, moves, cursor, outcome: pvpOutcome, spectators: pvpSpectatorCount });
+      }
     } else if (msg.type === 'spectators') {
       pvpSpectatorCount = Math.max(0, Number(msg.count) || 0);
       updateStatusAndButtons();
     } else if (msg.type === 'move' && typeof msg.ucci === 'string') {
       if (pvpOutcome || gameStatus.over) return;
       if (!pvpSpectator && turn === playerSide) return;
-      if (Number.isInteger(msg.ply) && msg.ply !== cursor + 1) return;
+      if (Number.isInteger(msg.ply) && msg.ply !== cursor + 1) {
+        if (isGuestRole && pvpSession) pvpSession.send({ type: 'req_sync' });
+        return;
+      }
       const m = E.ucciToMove(board, turn, msg.ucci);
-      if (m) commitMove(m, false);
+      if (m) {
+        commitMove(m, false);
+        if (typeof msg.hash === 'string' && E.positionKey(board, turn) !== msg.hash) {
+          if (pvpSession && pvpSession.role === 'host') {
+            pvpSession.send({ type: 'sync', startFen, moves, cursor, outcome: pvpOutcome, spectators: pvpSpectatorCount });
+            broadcastSpectatorSync();
+          } else if (isGuestRole && pvpSession) {
+            pvpSession.send({ type: 'req_sync' });
+          }
+        }
+      }
     } else if (msg.type === 'req_undo') {
       const targetPly = Math.max(0, Math.min(cursor, Number(msg.targetPly) || 0));
-      showConsentBanner({ type: 'undo', targetPly }, t.pvpReqUndoIncoming.replace('{n}', String(targetPly)));
+      handleIncomingPvpReq({ id: msg.reqId || '', type: 'undo', targetPly }, t.pvpReqUndoIncoming.replace('{n}', String(targetPly)));
     } else if (msg.type === 'res_undo') {
+      if (!acceptMatchingRes('undo', msg.reqId)) return;
       if (msg.ok) {
         abortAllSearch();
         cursor = Math.max(0, Math.min(moves.length, Number(msg.targetPly) || 0));
@@ -13929,8 +14180,9 @@ if (typeof module !== 'undefined' && module.exports) {
         showToast(t.pvpDeclined);
       }
     } else if (msg.type === 'req_swap') {
-      showConsentBanner({ type: 'swap' }, t.pvpReqSwapIncoming);
+      handleIncomingPvpReq({ id: msg.reqId || '', type: 'swap' }, t.pvpReqSwapIncoming);
     } else if (msg.type === 'res_swap') {
+      if (!acceptMatchingRes('swap', msg.reqId)) return;
       if (msg.ok) {
         playerSide = E.opposite(playerSide);
         selectedSq = -1;
@@ -13944,8 +14196,9 @@ if (typeof module !== 'undefined' && module.exports) {
       }
     } else if (msg.type === 'req_rules' && msg.rules) {
       const proposed = PVP.normalizeRules(msg.rules);
-      showConsentBanner({ type: 'rules', rules: proposed }, t.pvpReqRulesIncoming.replace('{summary}', formatRulesSummary(proposed)));
+      handleIncomingPvpReq({ id: msg.reqId || '', type: 'rules', rules: proposed }, t.pvpReqRulesIncoming.replace('{summary}', formatRulesSummary(proposed)));
     } else if (msg.type === 'res_rules') {
+      if (!acceptMatchingRes('rules', msg.reqId)) return;
       if (msg.ok && msg.rules) {
         pvpRules = PVP.normalizeRules(msg.rules);
         if (!PVP.canUseAssist(pvpRules, playerSide)) {
@@ -13962,8 +14215,9 @@ if (typeof module !== 'undefined' && module.exports) {
         showToast(t.pvpDeclined);
       }
     } else if (msg.type === 'req_draw') {
-      showConsentBanner({ type: 'draw' }, t.pvpReqDrawIncoming);
+      handleIncomingPvpReq({ id: msg.reqId || '', type: 'draw' }, t.pvpReqDrawIncoming);
     } else if (msg.type === 'res_draw') {
+      if (!acceptMatchingRes('draw', msg.reqId)) return;
       if (msg.ok) {
         pvpOutcome = { reason: 'draw', winner: null };
         evalEnabled = false;
@@ -13979,8 +14233,9 @@ if (typeof module !== 'undefined' && module.exports) {
         showToast(t.pvpDeclined);
       }
     } else if (msg.type === 'req_rematch') {
-      showConsentBanner({ type: 'rematch' }, t.pvpReqRematchIncoming);
+      handleIncomingPvpReq({ id: msg.reqId || '', type: 'rematch' }, t.pvpReqRematchIncoming);
     } else if (msg.type === 'res_rematch') {
+      if (!acceptMatchingRes('rematch', msg.reqId)) return;
       if (msg.ok) {
         playerSide = E.opposite(playerSide);
         pvpOutcome = null;
@@ -14069,24 +14324,40 @@ if (typeof module !== 'undefined' && module.exports) {
     el('pvpCreatedBox').hidden = false;
     renderPvpQr(code);
 
+    setPvpLobbyBusy(true);
+    pvpPendingOut = null;
     pvpSession = PVP.createRoom('xiangqi', code, {
       onStatus(st, detail) {
         const t = T();
         if (st === 'signaling') el('pvpLobbyStatus').textContent = t.pvpStatusSignaling;
-        else if (st === 'waiting') el('pvpLobbyStatus').textContent = t.pvpStatusWaiting.replace('{code}', code);
-        else if (st === 'connecting') el('pvpLobbyStatus').textContent = t.pvpStatusConnecting;
+        else if (st === 'waiting') {
+          setPvpLobbyBusy(false);
+          el('pvpLobbyStatus').textContent = t.pvpStatusWaiting.replace('{code}', code);
+        } else if (st === 'connecting') el('pvpLobbyStatus').textContent = t.pvpStatusConnecting;
         else if (st === 'connected') {
+          setPvpLobbyBusy(false);
           pvpConnected = true;
-          pvpSession.send({ type: 'hello', hostSide: playerSide, startFen, moves, cursor, rules: pvpRules });
+          pvpSession.send({
+            type: 'hello',
+            hostSide: playerSide,
+            startFen,
+            moves,
+            cursor,
+            rules: pvpRules,
+            outcome: pvpOutcome,
+            spectators: pvpSpectatorCount
+          });
           if (pvpDialog && pvpDialog.open) pvpDialog.close();
           updateStatusAndButtons();
           renderBoard();
         } else if (st === 'disconnected') {
           pvpConnected = false;
           pvpOppAssistActive = false;
+          pvpPendingOut = null;
           updateStatusAndButtons();
           statusText.textContent = t.pvpStatusDisconnected;
         } else if (st === 'error') {
+          setPvpLobbyBusy(false);
           if (detail === 'roomTaken') {
             el('pvpLobbyStatus').textContent = t.pvpErrTaken;
             startOnlineHost(PVP.generateRoomCode(), chosenFen);
@@ -14141,21 +14412,31 @@ if (typeof module !== 'undefined' && module.exports) {
     pvpOppAssistActive = false;
     mode = 'play';
 
+    setPvpLobbyBusy(true);
+    pvpPendingOut = null;
     pvpSession = PVP.joinRoom('xiangqi', code, {
       onStatus(st, detail) {
         const t = T();
         if (st === 'signaling') el('pvpLobbyStatus').textContent = t.pvpStatusSignaling;
         else if (st === 'connecting') el('pvpLobbyStatus').textContent = t.pvpStatusConnecting;
         else if (st === 'connected') {
+          setPvpLobbyBusy(false);
           pvpConnected = true;
           el('pvpLobbyStatus').textContent = t.pvpStatusConnected.replace('{code}', code);
           updateStatusAndButtons();
         } else if (st === 'disconnected') {
           pvpConnected = false;
           pvpOppAssistActive = false;
+          pvpPendingOut = null;
           updateStatusAndButtons();
           statusText.textContent = t.pvpStatusDisconnected;
         } else if (st === 'error') {
+          setPvpLobbyBusy(false);
+          if (pvpSession) { pvpSession.close(); pvpSession = null; }
+          pvpMode = 'ai';
+          pvpRoomCode = '';
+          pvpConnected = false;
+          updateStatusAndButtons();
           el('pvpLobbyStatus').textContent = detail === 'roomNotFound' ? t.pvpErrNotFound
             : (detail === 'unsupported' ? t.pvpErrUnsupported : t.pvpErrNetwork);
         }
@@ -14235,6 +14516,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
   if (el('localOrientSelect')) {
     el('localOrientSelect').onchange = () => {
+      if (localFlipTimer) { clearTimeout(localFlipTimer); localFlipTimer = null; }
       localOrient = el('localOrientSelect').value;
       localFlipped = localOrient === 'flip' ? (turn === 'b') : false;
       renderBoard();
@@ -14248,26 +14530,27 @@ if (typeof module !== 'undefined' && module.exports) {
         undo: el('pvpMidUndo').value,
         assist: el('pvpMidAssist').value
       });
-      pvpSession.send({ type: 'req_rules', rules: proposed });
+      sendPvpRequest('rules', { rules: proposed });
       el('pvpActiveStatus').textContent = T().pvpProposeSent;
     };
   }
 
   const sendDrawOffer = () => {
     if (!pvpConnected || !pvpSession) return;
-    pvpSession.send({ type: 'req_draw' });
+    sendPvpRequest('draw');
     el('pvpDrawResignBar').hidden = true;
     if (pvpDialog && pvpDialog.open) pvpDialog.close();
     statusText.textContent = T().pvpProposeSent;
   };
   const sendResign = () => {
-    if (!pvpConnected || !pvpSession) return;
+    if (!pvpConnected || !pvpSession || pvpSpectator) return;
     pvpSession.send({ type: 'resign', side: playerSide });
     pvpOutcome = { reason: 'resign', winner: E.opposite(playerSide) };
     el('pvpDrawResignBar').hidden = true;
     if (pvpDialog && pvpDialog.open) pvpDialog.close();
     updateStatusAndButtons();
     renderBoard();
+    broadcastSpectatorSync();
   };
   if (el('pvpBarDrawBtn')) el('pvpBarDrawBtn').onclick = sendDrawOffer;
   if (el('pvpActiveDrawBtn')) el('pvpActiveDrawBtn').onclick = sendDrawOffer;
@@ -14277,15 +14560,12 @@ if (typeof module !== 'undefined' && module.exports) {
   if (el('pvpActiveRematchBtn')) {
     el('pvpActiveRematchBtn').onclick = () => {
       if (!pvpConnected || !pvpSession) return;
-      pvpSession.send({ type: 'req_rematch' });
+      sendPvpRequest('rematch');
       el('pvpActiveStatus').textContent = T().pvpProposeSent;
     };
   }
   if (el('pvpActiveNotationBtn')) {
-    el('pvpActiveNotationBtn').onclick = () => {
-      if (pvpDialog && pvpDialog.open) pvpDialog.close();
-      if (el('notationBtn')) el('notationBtn').onclick();
-    };
+    el('pvpActiveNotationBtn').onclick = () => openNotationDialog('notation');
   }
   if (el('pvpLeaveBtn')) el('pvpLeaveBtn').onclick = leavePvpToAi;
 
@@ -14295,7 +14575,7 @@ if (typeof module !== 'undefined' && module.exports) {
       clearConsentBanner();
       if (!req || !pvpSession) return;
       if (req.type === 'undo') {
-        pvpSession.send({ type: 'res_undo', ok: true, targetPly: req.targetPly });
+        pvpSession.send({ type: 'res_undo', reqId: req.id, ok: true, targetPly: req.targetPly });
         abortAllSearch();
         cursor = Math.max(0, Math.min(moves.length, req.targetPly));
         moves = moves.slice(0, cursor);
@@ -14307,20 +14587,20 @@ if (typeof module !== 'undefined' && module.exports) {
         renderBoard();
         broadcastSpectatorSync();
       } else if (req.type === 'swap') {
-        pvpSession.send({ type: 'res_swap', ok: true });
+        pvpSession.send({ type: 'res_swap', reqId: req.id, ok: true });
         playerSide = E.opposite(playerSide);
         selectedSq = -1;
         evalArrows = [];
         updateStatusAndButtons();
         renderBoard();
       } else if (req.type === 'rules') {
-        pvpSession.send({ type: 'res_rules', ok: true, rules: req.rules });
+        pvpSession.send({ type: 'res_rules', reqId: req.id, ok: true, rules: req.rules });
         pvpRules = PVP.normalizeRules(req.rules);
         if (!PVP.canUseAssist(pvpRules, playerSide)) { evalEnabled = false; evalArrows = []; }
         updateStatusAndButtons();
         renderBoard();
       } else if (req.type === 'draw') {
-        pvpSession.send({ type: 'res_draw', ok: true });
+        pvpSession.send({ type: 'res_draw', reqId: req.id, ok: true });
         pvpOutcome = { reason: 'draw', winner: null };
         evalEnabled = false;
         evalArrows = [];
@@ -14328,7 +14608,7 @@ if (typeof module !== 'undefined' && module.exports) {
         renderBoard();
         broadcastSpectatorSync();
       } else if (req.type === 'rematch') {
-        pvpSession.send({ type: 'res_rematch', ok: true });
+        pvpSession.send({ type: 'res_rematch', reqId: req.id, ok: true });
         playerSide = E.opposite(playerSide);
         pvpOutcome = null;
         pvpOppAssistActive = false;
@@ -14348,7 +14628,7 @@ if (typeof module !== 'undefined' && module.exports) {
       const req = pvpIncomingReq;
       clearConsentBanner();
       if (!req || !pvpSession) return;
-      pvpSession.send({ type: 'res_' + req.type, ok: false });
+      pvpSession.send({ type: 'res_' + req.type, reqId: req.id, ok: false });
     };
   }
 

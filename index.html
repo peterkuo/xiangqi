@@ -341,7 +341,7 @@
       <button type="submit" class="icon-close" aria-label="Close">×</button>
     </form>
     <div class="notation-section">
-      <h3 data-text="exportTitle">Export current game</h3>
+      <h3 id="exportSectionHeading" data-text="exportTitle">Export current game</h3>
       <div id="exportRoomBox" class="export-pair-card" hidden style="margin-bottom:8px">
         <div class="export-pair-btns">
           <button id="exportRoomLinkBtn" type="button" data-text="pvpCopyInvite">Copy invite link</button>
@@ -355,38 +355,41 @@
           <button id="momentBeforeAiBtn" type="button" class="seg-btn" aria-pressed="false" data-text="momentBeforeAi">Before AI reply</button>
         </div>
       </div>
-      <p class="export-group-title" data-text="exportGroupPos">Current position (play from here)</p>
-      <div class="export-grid">
-        <button id="shareEndgameBtn" type="button" class="export-card export-card-wide">
-          <strong data-text="shareEndgame">Share endgame</strong>
-          <span data-text="shareEndgameDesc">Share board image + link for a friend to play</span>
-        </button>
-        <button id="showQrBtn" type="button" class="export-card">
-          <strong data-text="showQr">QR Code</strong>
-          <span data-text="showQrDesc">Scan face-to-face to open this position</span>
-        </button>
-        <button id="copyShareUrlBtn" type="button" class="export-card">
-          <strong data-text="copyEndgameUrl">Copy endgame link</strong>
-          <span data-text="copyEndgameUrlDesc">Link only — opens at this exact board</span>
-        </button>
-      </div>
-      <p class="export-group-title" data-text="exportGroupGame">Full game &amp; notation</p>
-      <div class="export-grid">
-        <div class="export-pair-card export-card-wide">
-          <div class="export-pair-btns">
-            <button id="copyPgnBtn" type="button" data-text="copyPgn">Copy PGN</button>
-            <button id="downloadPgnBtn" type="button" data-text="downloadPgn">Save as PGN</button>
-          </div>
-          <span class="export-pair-desc" data-text="pgnGroupDesc">Full standard PGN move list, works in any Xiangqi app</span>
+      <div id="exportShareGroup">
+        <p class="export-group-title" data-text="exportGroupPos">Current position (play from here)</p>
+        <div class="export-grid">
+          <button id="shareEndgameBtn" type="button" class="export-card export-card-wide">
+            <strong data-text="shareEndgame">Share endgame</strong>
+            <span data-text="shareEndgameDesc">Share board image + link for a friend to play</span>
+          </button>
+          <button id="showQrBtn" type="button" class="export-card">
+            <strong data-text="showQr">QR Code</strong>
+            <span data-text="showQrDesc">Scan face-to-face to open this position</span>
+          </button>
+          <button id="copyShareUrlBtn" type="button" class="export-card">
+            <strong data-text="copyEndgameUrl">Copy endgame link</strong>
+            <span data-text="copyEndgameUrlDesc">Link only — opens at this exact board</span>
+          </button>
+          <button id="copyStudyUrlBtn" type="button" class="export-card export-card-wide">
+            <strong data-text="copyStudyUrl">Copy study link</strong>
+            <span data-text="copyStudyUrlDesc">Opens a step-by-step replay from move 1</span>
+          </button>
         </div>
-        <button id="copyStudyUrlBtn" type="button" class="export-card">
-          <strong data-text="copyStudyUrl">Copy study link</strong>
-          <span data-text="copyStudyUrlDesc">Opens a step-by-step replay from move 1</span>
-        </button>
-        <button id="copyFenBtn" type="button" class="export-card">
-          <strong data-text="copyFen">Copy FEN</strong>
-          <span data-text="copyFenDesc">Single-line position code (no move history)</span>
-        </button>
+      </div>
+      <div id="exportNotationGroup">
+        <div class="export-grid">
+          <div class="export-pair-card export-card-wide">
+            <div class="export-pair-btns">
+              <button id="copyPgnBtn" type="button" data-text="copyPgn">Copy PGN</button>
+              <button id="downloadPgnBtn" type="button" data-text="downloadPgn">Save as PGN</button>
+            </div>
+            <span class="export-pair-desc" data-text="pgnGroupDesc">Full standard PGN move list, works in any Xiangqi app</span>
+          </div>
+          <button id="copyFenBtn" type="button" class="export-card export-card-wide">
+            <strong data-text="copyFen">Copy FEN</strong>
+            <span data-text="copyFenDesc">Single-line position code (no move history)</span>
+          </button>
+        </div>
       </div>
       <p id="exportStatus" class="inline-status" role="status"></p>
     </div>

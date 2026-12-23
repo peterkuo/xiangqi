@@ -7,9 +7,43 @@
 const XiangqiAI = (() => {
   const E = typeof XiangqiEngine !== 'undefined' ? XiangqiEngine : require('./engine.js');
 
-  const PIECE_VALUE = {
-    K: 10000, R: 920, C: 460, N: 410, A: 205, B: 205, P: 100
+  const DEFAULT_PARAMS = {
+    valR: 920,
+    valC: 460,
+    valN: 410,
+    valA: 205,
+    valB: 205,
+    valP: 100,
+    pstScale: 1.0,
+    defSynergy: 28,
+    noAdvisorPen: 35,
+    endgameKnight: 18,
+    endgameCannon: -14,
+    crossedPawnBonus: 0,
+    centralCannonBonus: 0,
+    rookRankBonus: 0
   };
+
+  function compileParams(raw) {
+    const p = raw ? { ...DEFAULT_PARAMS, ...raw } : { ...DEFAULT_PARAMS };
+    p._pv = { K: 10000, R: p.valR, C: p.valC, N: p.valN, A: p.valA, B: p.valB, P: p.valP };
+    return p;
+  }
+
+  let activeParams = compileParams(DEFAULT_PARAMS);
+
+  function setParams(next) {
+    if (next && typeof next === 'object') {
+      activeParams = compileParams(next);
+    }
+    return getParams();
+  }
+
+  function getParams() {
+    const out = {};
+    for (const k of Object.keys(DEFAULT_PARAMS)) out[k] = activeParams[k];
+    return out;
+  }
 
   // Piece-square tables from Red's perspective (row 0 = top/Black back rank, row 9 = bottom/Red back rank)
   const PST_PAWN = [
@@ -133,7 +167,7 @@ const XiangqiAI = (() => {
   // Six balanced levels with both quality/node caps (consistent on fast CPUs) and time caps (responsive on phones)
   const LEVELS = {
     1: { maxDepth: 1, maxNodes: 350, timeMs: 160, noise: 180, quiesce: false, blunderRate: 0.22, book: false, nmp: false, lmr: false },
-    2: { maxDepth: 2, maxNodes: 2400, timeMs: 320, noise: 75, quiesce: false, blunderRate: 0.05, book: false, nmp: false, lmr: false },
+    2: { maxDepth: 2, maxNodes: 2600, timeMs: 320, noise: 65, quiesce: true, blunderRate: 0.04, book: false, nmp: false, lmr: false },
     3: { maxDepth: 3, maxNodes: 18000, timeMs: 650, noise: 15, quiesce: true, blunderRate: 0, book: true, nmp: false, lmr: false },
     4: { maxDepth: 5, maxNodes: 70000, timeMs: 1200, noise: 0, quiesce: true, blunderRate: 0, book: true, nmp: true, lmr: true },
     5: { maxDepth: 6, maxNodes: 185000, timeMs: 2100, noise: 0, quiesce: true, blunderRate: 0, book: true, nmp: true, lmr: true },
@@ -165,6 +199,7 @@ const XiangqiAI = (() => {
   }
   const TURN_HI = nextRand(), TURN_LO = nextRand();
 
+  // Zero-allocation lossless 53-bit Zobrist hash (eliminates JS float-rounding & sign-bit collisions)
   function hashBoard(board, turn) {
     let hi = 0, lo = 0;
     for (let sq = 0; sq < 90; sq++) {
@@ -175,10 +210,25 @@ const XiangqiAI = (() => {
       lo ^= ZOBRIST_LO[idx];
     }
     if (turn === 'b') { hi ^= TURN_HI; lo ^= TURN_LO; }
-    return (hi * 4294967296) + lo;
+    return ((hi & 0x1fffff) * 4294967296) + (lo >>> 0);
   }
 
-  function evaluate(board, side) {
+  function makeRng(seedVal) {
+    if (seedVal === undefined || seedVal === null) return Math.random;
+    let s = (Number(seedVal) >>> 0) || 1;
+    return () => {
+      s ^= s << 13;
+      s ^= s >>> 17;
+      s ^= s << 5;
+      return (s >>> 0) / 4294967296;
+    };
+  }
+
+  function evaluate(board, side, params = activeParams) {
+    const P = (params && params._pv) ? params : activeParams;
+    const pv = P._pv;
+    const pstScale = P.pstScale;
+    const hasExtra = P.rookRankBonus !== 0 || P.crossedPawnBonus !== 0 || P.centralCannonBonus !== 0;
     let redScore = 0, blackScore = 0;
     let redA = 0, redB = 0, blackA = 0, blackB = 0;
     let redR = 0, blackR = 0, totalPieces = 0;
@@ -189,28 +239,40 @@ const XiangqiAI = (() => {
       totalPieces++;
       const t = p.toUpperCase();
       if (E.isRed(p)) {
-        redScore += PIECE_VALUE[t] + PST_MAP[t][sq];
+        redScore += pv[t] + (pstScale === 1 ? PST_MAP[t][sq] : PST_MAP[t][sq] * pstScale);
         if (t === 'A') redA++;
         else if (t === 'B') redB++;
-        else if (t === 'R') redR++;
+        else if (t === 'R') {
+          redR++;
+          if (hasExtra && sq < 45) redScore += P.rookRankBonus;
+        } else if (hasExtra) {
+          if (t === 'P' && sq < 45) redScore += P.crossedPawnBonus;
+          else if (t === 'C' && (sq % 9) === 4) redScore += P.centralCannonBonus;
+        }
       } else {
-        const r = E.rowOf(sq), c = E.colOf(sq);
+        const r = (sq / 9) | 0, c = sq - r * 9;
         const mirrored = (9 - r) * 9 + c;
-        blackScore += PIECE_VALUE[t] + PST_MAP[t][mirrored];
+        blackScore += pv[t] + (pstScale === 1 ? PST_MAP[t][mirrored] : PST_MAP[t][mirrored] * pstScale);
         if (t === 'A') blackA++;
         else if (t === 'B') blackB++;
-        else if (t === 'R') blackR++;
+        else if (t === 'R') {
+          blackR++;
+          if (hasExtra && r >= 5) blackScore += P.rookRankBonus;
+        } else if (hasExtra) {
+          if (t === 'P' && r >= 5) blackScore += P.crossedPawnBonus;
+          else if (t === 'C' && c === 4) blackScore += P.centralCannonBonus;
+        }
       }
     }
 
     // Defensive synergy: intact Advisors + Elephants protect well against Rooks
     if (blackR > 0) {
-      if (redA === 2 && redB === 2) redScore += 28;
-      else if (redA === 0) redScore -= 35;
+      if (redA === 2 && redB === 2) redScore += P.defSynergy;
+      else if (redA === 0) redScore -= P.noAdvisorPen;
     }
     if (redR > 0) {
-      if (blackA === 2 && blackB === 2) blackScore += 28;
-      else if (blackA === 0) blackScore -= 35;
+      if (blackA === 2 && blackB === 2) blackScore += P.defSynergy;
+      else if (blackA === 0) blackScore -= P.noAdvisorPen;
     }
 
     // Endgame adjustment: Knights grow slightly stronger as board clears, Cannons lose screens
@@ -218,14 +280,14 @@ const XiangqiAI = (() => {
       for (let sq = 0; sq < 90; sq++) {
         const p = board[sq];
         if (!p) continue;
-        if (p === 'N') redScore += 18;
-        else if (p === 'n') blackScore += 18;
-        else if (p === 'C') redScore -= 14;
-        else if (p === 'c') blackScore -= 14;
+        if (p === 'N') redScore += P.endgameKnight;
+        else if (p === 'n') blackScore += P.endgameKnight;
+        else if (p === 'C') redScore += P.endgameCannon;
+        else if (p === 'c') blackScore += P.endgameCannon;
       }
     }
 
-    const diff = redScore - blackScore;
+    const diff = Math.round(redScore - blackScore);
     return side === 'w' ? diff : -diff;
   }
 
@@ -247,16 +309,19 @@ const XiangqiAI = (() => {
   }
 
   const MATE_SCORE = 20000;
+  const MATE_BOUND = MATE_SCORE - 500;
   const TT_MAX = 65536;
 
-  function createSearchState(cfg, deadline, signal, historyCounts) {
+  function createSearchState(cfg, deadline, signal, historyCounts, params) {
     return {
       cfg,
       deadline,
       signal,
+      params: params || activeParams,
       historyCounts: historyCounts || null,
       nodes: 0,
       aborted: false,
+      allowAbort: true,
       tt: new Map(),
       killers: Array.from({ length: 32 }, () => [0, 0]),
       history: new Int32Array(90 * 90),
@@ -268,12 +333,13 @@ const XiangqiAI = (() => {
     const k1 = st && ply < 32 ? st.killers[ply][0] : 0;
     const k2 = st && ply < 32 ? st.killers[ply][1] : 0;
     const hist = st ? st.history : null;
+    const pv = ((st && st.params && st.params._pv) || activeParams._pv);
 
     const scoreOf = m => {
       const key = (m.from << 7) | m.to;
       if (key === ttBestKey) return 1000000;
       if (m.captured) {
-        return 100000 + PIECE_VALUE[m.captured.toUpperCase()] * 10 - PIECE_VALUE[m.piece.toUpperCase()];
+        return 100000 + pv[m.captured.toUpperCase()] * 10 - pv[m.piece.toUpperCase()];
       }
       if (key === k1) return 90000;
       if (key === k2) return 85000;
@@ -286,6 +352,7 @@ const XiangqiAI = (() => {
   function shouldStop(st) {
     if (st.aborted) return true;
     if (st.signal && st.signal.aborted) { st.aborted = true; return true; }
+    if (!st.allowAbort) return false;
     if (st.nodes >= st.cfg.maxNodes) { st.aborted = true; return true; }
     if ((st.nodes & 255) === 0 && Date.now() >= st.deadline) { st.aborted = true; return true; }
     return false;
@@ -297,16 +364,16 @@ const XiangqiAI = (() => {
 
     const inCheck = E.isInCheck(board, side);
     if (!inCheck) {
-      const standPat = evaluate(board, side);
+      const standPat = evaluate(board, side, st.params);
       if (standPat >= beta) return beta;
       if (standPat > alpha) alpha = standPat;
       if (qDepth >= 5) return alpha;
     } else if (qDepth >= 6) {
-      return evaluate(board, side);
+      return evaluate(board, side, st.params);
     }
 
     // When in check, must search all legal evasions (cannot stand pat while being checkmated!)
-    const moves = orderMoves(E.generateLegalMoves(board, side, !inCheck), 0, 31, null);
+    const moves = orderMoves(E.generateLegalMoves(board, side, !inCheck), 0, 31, st);
     if (inCheck && moves.length === 0) return -MATE_SCORE + 20 + qDepth;
 
     for (const m of moves) {
@@ -320,25 +387,38 @@ const XiangqiAI = (() => {
     return alpha;
   }
 
+  function toTtScore(score, ply) {
+    if (score > MATE_BOUND) return score + ply;
+    if (score < -MATE_BOUND) return score - ply;
+    return score;
+  }
+
+  function fromTtScore(score, ply) {
+    if (score > MATE_BOUND) return score - ply;
+    if (score < -MATE_BOUND) return score + ply;
+    return score;
+  }
+
   function negamax(board, side, depth, alpha, beta, ply, allowNull, st) {
     st.nodes++;
     if (shouldStop(st)) return 0;
 
-    const origAlpha = alpha;
     const hKey = hashBoard(board, side);
+    const origAlpha = alpha;
     const ttEntry = st.tt.get(hKey);
     if (ttEntry && ttEntry.depth >= depth) {
-      if (ttEntry.flag === 0) return ttEntry.score;
-      if (ttEntry.flag === 1 && ttEntry.score > alpha) alpha = ttEntry.score;
-      else if (ttEntry.flag === 2 && ttEntry.score < beta) beta = ttEntry.score;
-      if (alpha >= beta) return ttEntry.score;
+      const ttSc = fromTtScore(ttEntry.score, ply);
+      if (ttEntry.flag === 0) return ttSc;
+      if (ttEntry.flag === 1 && ttSc > alpha) alpha = ttSc;
+      else if (ttEntry.flag === 2 && ttSc < beta) beta = ttSc;
+      if (alpha >= beta) return ttSc;
     }
 
     const inCheck = E.isInCheck(board, side);
     if (inCheck && depth <= 0 && ply < 14) depth = 1; // Check extension
 
     if (depth <= 0) {
-      return st.cfg.quiesce ? quiesce(board, side, alpha, beta, 0, st) : evaluate(board, side);
+      return st.cfg.quiesce ? quiesce(board, side, alpha, beta, 0, st) : evaluate(board, side, st.params);
     }
 
     // Null-Move Pruning: only at depth >= 4 and ply >= 2 so immediate quiet tactical replies (like Cannon pins) are never pruned
@@ -356,6 +436,7 @@ const XiangqiAI = (() => {
 
     let bestScore = -Infinity;
     let bestKey = 0;
+    let sawRepetition = false;
 
     for (let i = 0; i < moves.length; i++) {
       const m = moves[i];
@@ -364,6 +445,7 @@ const XiangqiAI = (() => {
 
       if (ply > 0 && st.historyCounts && (st.historyCounts.get(E.positionKey(board, E.opposite(side))) || 0) >= 2) {
         score = 0;
+        sawRepetition = true;
       } else if (i === 0) {
         // Full window on Principal Variation move
         score = -negamax(board, E.opposite(side), depth - 1, -beta, -alpha, ply + 1, true, st);
@@ -404,24 +486,29 @@ const XiangqiAI = (() => {
       }
     }
 
-    if (st.tt.size >= TT_MAX) st.tt.clear();
-    const flag = bestScore <= origAlpha ? 2 : (bestScore >= beta ? 1 : 0);
-    st.tt.set(hKey, { depth, score: bestScore, flag, bestKey });
+    if (!sawRepetition) {
+      if (st.tt.size >= TT_MAX) st.tt.clear();
+      const flag = bestScore <= origAlpha ? 2 : (bestScore >= beta ? 1 : 0);
+      st.tt.set(hKey, { depth, score: toTtScore(bestScore, ply), flag, bestKey });
+    }
     return bestScore;
   }
 
   const yieldTick = () => new Promise(resolve => setTimeout(resolve, 0));
 
-  function probeBook(board, side) {
+  function probeBook(board, side, rng) {
     const fenPrefix = E.boardToFen(board, side, 0, 1).split(' ').slice(0, 2).join(' ');
     const list = OPENING_BOOK[fenPrefix];
     if (!list || list.length === 0) return null;
-    const pick = list[Math.floor(Math.random() * list.length)];
+    const pick = list[Math.floor(rng() * list.length)];
     return E.ucciToMove(board, side, pick);
   }
 
   async function chooseMoveAsync(board, side, level = 3, options = {}) {
-    const cfg = LEVELS[level] || LEVELS[3];
+    const baseCfg = LEVELS[level] || LEVELS[3];
+    const cfg = options.maxNodes ? { ...baseCfg, maxNodes: options.maxNodes } : baseCfg;
+    const params = options.params ? compileParams(options.params) : activeParams;
+    const rng = makeRng(options.seed);
     const start = Date.now();
     const deadline = start + (options.timeMs || cfg.timeMs);
     const signal = options.signal || null;
@@ -430,24 +517,27 @@ const XiangqiAI = (() => {
     const legal = E.generateLegalMoves(board, side);
     if (legal.length === 0) return null;
     if (legal.length === 1) {
-      return { move: legal[0], score: evaluate(board, side), winPct: scoreToWinPct(evaluate(board, side)), depth: 1, nodes: 1, elapsedMs: 0 };
+      const sc = evaluate(board, side, params);
+      return { move: legal[0], score: sc, winPct: scoreToWinPct(sc), depth: 1, nodes: 1, elapsedMs: 0 };
     }
 
-    // Opening book hit for Level 3..6
-    if (cfg.book) {
-      const bookMove = probeBook(board, side);
+    // Opening book hit for Level 3..6 (can be disabled in headless benchmarks)
+    if (cfg.book && !options.disableBook) {
+      const bookMove = probeBook(board, side, rng);
       if (bookMove) {
-        const sc = evaluate(board, side);
+        const sc = evaluate(board, side, params);
         return { move: bookMove, score: sc, winPct: scoreToWinPct(sc), depth: 1, nodes: 1, elapsedMs: Date.now() - start, fromBook: true };
       }
     }
 
     const workBoard = board.slice();
-    const st = createSearchState(cfg, deadline, signal, historyCounts);
+    const st = createSearchState(cfg, deadline, signal, historyCounts, params);
     let scoredMoves = legal.map(m => ({ move: m, score: 0 }));
     let completedDepth = 0;
 
     for (let depth = 1; depth <= cfg.maxDepth; depth++) {
+      // Guarantee depth 1 always finishes so timeout never leaves uninitialized 0-score moves
+      st.allowAbort = depth > 1;
       const iterScores = [];
       let alpha = -MATE_SCORE * 2;
       const beta = MATE_SCORE * 2;
@@ -472,7 +562,7 @@ const XiangqiAI = (() => {
         iterScores.push({ move: m, score });
         if (score > alpha) alpha = score;
 
-        if (Date.now() - st.lastYield >= 12) {
+        if (depth > 1 && Date.now() - st.lastYield >= 12) {
           await yieldTick();
           st.lastYield = Date.now();
           if (signal && signal.aborted) { st.aborted = true; break; }
@@ -483,20 +573,26 @@ const XiangqiAI = (() => {
       iterScores.sort((a, b) => b.score - a.score);
       scoredMoves = iterScores;
       completedDepth = depth;
-      if (scoredMoves[0].score > MATE_SCORE - 50) break;
+      if (scoredMoves[0].score > MATE_BOUND) break;
     }
 
     if (signal && signal.aborted) return null;
 
     let chosen = scoredMoves[0];
-    if (cfg.blunderRate > 0 && scoredMoves.length > 1 && Math.random() < cfg.blunderRate) {
-      const pool = scoredMoves.slice(0, Math.min(5, scoredMoves.length));
-      chosen = pool[Math.floor(Math.random() * pool.length)];
-    } else if (cfg.noise > 0 && scoredMoves.length > 1) {
-      let bestNoisy = -Infinity;
-      for (const item of scoredMoves) {
-        const noisy = item.score + (Math.random() * 2 - 1) * cfg.noise;
-        if (noisy > bestNoisy) { bestNoisy = noisy; chosen = item; }
+    const hasForcedMate = scoredMoves[0].score > MATE_BOUND;
+    if (!hasForcedMate) {
+      if (cfg.blunderRate > 0 && scoredMoves.length > 1 && rng() < cfg.blunderRate) {
+        // Controlled human-like inaccuracy: on Level 2, avoid throwing away a major piece (>= 300cp)
+        const maxDrop = level >= 2 ? 260 : 9999;
+        const pool = scoredMoves.slice(0, Math.min(5, scoredMoves.length))
+          .filter(x => scoredMoves[0].score - x.score <= maxDrop);
+        if (pool.length > 1) chosen = pool[Math.floor(rng() * pool.length)];
+      } else if (cfg.noise > 0 && scoredMoves.length > 1) {
+        let bestNoisy = -Infinity;
+        for (const item of scoredMoves) {
+          const noisy = item.score + (rng() * 2 - 1) * cfg.noise;
+          if (noisy > bestNoisy) { bestNoisy = noisy; chosen = item; }
+        }
       }
     }
 
@@ -654,6 +750,9 @@ const XiangqiAI = (() => {
   return {
     LEVELS,
     EVAL_PROFILES,
+    DEFAULT_PARAMS,
+    getParams,
+    setParams,
     evaluate,
     scoreToWinPct,
     chooseMoveAsync,

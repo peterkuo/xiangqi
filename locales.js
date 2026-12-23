@@ -306,7 +306,8 @@ const messages = {
     "pvpStartPosLabel": "Starting board",
     "pvpStartStandard": "Standard opening",
     "pvpStartCurrent": "Current board",
-    "pvpStartFen": "Paste FEN endgame"
+    "pvpStartFen": "Paste FEN endgame",
+    "shareExportTitle": "Share & Export"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -613,7 +614,8 @@ const messages = {
     "pvpStartPosLabel": "開局盤面",
     "pvpStartStandard": "標準開局",
     "pvpStartCurrent": "沿用目前盤面",
-    "pvpStartFen": "貼上 FEN 殘局"
+    "pvpStartFen": "貼上 FEN 殘局",
+    "shareExportTitle": "分享與匯出"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -920,7 +922,8 @@ const messages = {
     "pvpStartPosLabel": "开局盘面",
     "pvpStartStandard": "标准开局",
     "pvpStartCurrent": "沿用当前盘面",
-    "pvpStartFen": "粘贴 FEN 残局"
+    "pvpStartFen": "粘贴 FEN 残局",
+    "shareExportTitle": "分享与导出"
   },
   "ja": {
     "name": "日本語",
@@ -1227,7 +1230,8 @@ const messages = {
     "pvpStartPosLabel": "開始局面",
     "pvpStartStandard": "標準配置",
     "pvpStartCurrent": "現在の盤面から",
-    "pvpStartFen": "FEN局面を貼り付け"
+    "pvpStartFen": "FEN局面を貼り付け",
+    "shareExportTitle": "共有・書き出し"
   },
   "ko": {
     "name": "한국어",
@@ -1534,7 +1538,8 @@ const messages = {
     "pvpStartPosLabel": "시작 국면",
     "pvpStartStandard": "표준 배치",
     "pvpStartCurrent": "현재 반면에 이어서",
-    "pvpStartFen": "FEN 잔국 붙여넣기"
+    "pvpStartFen": "FEN 잔국 붙여넣기",
+    "shareExportTitle": "공유 및 내보내기"
   },
   "es": {
     "name": "Español",
@@ -1841,7 +1846,8 @@ const messages = {
     "pvpStartPosLabel": "Starting board",
     "pvpStartStandard": "Standard opening",
     "pvpStartCurrent": "Current board",
-    "pvpStartFen": "Paste FEN endgame"
+    "pvpStartFen": "Paste FEN endgame",
+    "shareExportTitle": "Share & Export"
   },
   "pt": {
     "name": "Português",
@@ -2148,7 +2154,8 @@ const messages = {
     "pvpStartPosLabel": "Starting board",
     "pvpStartStandard": "Standard opening",
     "pvpStartCurrent": "Current board",
-    "pvpStartFen": "Paste FEN endgame"
+    "pvpStartFen": "Paste FEN endgame",
+    "shareExportTitle": "Share & Export"
   },
   "fr": {
     "name": "Français",
@@ -2455,7 +2462,8 @@ const messages = {
     "pvpStartPosLabel": "Starting board",
     "pvpStartStandard": "Standard opening",
     "pvpStartCurrent": "Current board",
-    "pvpStartFen": "Paste FEN endgame"
+    "pvpStartFen": "Paste FEN endgame",
+    "shareExportTitle": "Share & Export"
   },
   "de": {
     "name": "Deutsch",
@@ -2762,7 +2770,8 @@ const messages = {
     "pvpStartPosLabel": "Starting board",
     "pvpStartStandard": "Standard opening",
     "pvpStartCurrent": "Current board",
-    "pvpStartFen": "Paste FEN endgame"
+    "pvpStartFen": "Paste FEN endgame",
+    "shareExportTitle": "Share & Export"
   },
   "it": {
     "name": "Italiano",
@@ -3069,7 +3078,8 @@ const messages = {
     "pvpStartPosLabel": "Starting board",
     "pvpStartStandard": "Standard opening",
     "pvpStartCurrent": "Current board",
-    "pvpStartFen": "Paste FEN endgame"
+    "pvpStartFen": "Paste FEN endgame",
+    "shareExportTitle": "Share & Export"
   },
   "ru": {
     "name": "Русский",
@@ -3376,7 +3386,8 @@ const messages = {
     "pvpStartPosLabel": "Starting board",
     "pvpStartStandard": "Standard opening",
     "pvpStartCurrent": "Current board",
-    "pvpStartFen": "Paste FEN endgame"
+    "pvpStartFen": "Paste FEN endgame",
+    "shareExportTitle": "Share & Export"
   },
   "tr": {
     "name": "Türkçe",
@@ -3683,7 +3694,8 @@ const messages = {
     "pvpStartPosLabel": "Starting board",
     "pvpStartStandard": "Standard opening",
     "pvpStartCurrent": "Current board",
-    "pvpStartFen": "Paste FEN endgame"
+    "pvpStartFen": "Paste FEN endgame",
+    "shareExportTitle": "Share & Export"
   },
   "ar": {
     "name": "العربية",
@@ -3990,7 +4002,8 @@ const messages = {
     "pvpStartPosLabel": "Starting board",
     "pvpStartStandard": "Standard opening",
     "pvpStartCurrent": "Current board",
-    "pvpStartFen": "Paste FEN endgame"
+    "pvpStartFen": "Paste FEN endgame",
+    "shareExportTitle": "Share & Export"
   },
   "hi": {
     "name": "हिन्दी",
@@ -4297,7 +4310,8 @@ const messages = {
     "pvpStartPosLabel": "Starting board",
     "pvpStartStandard": "Standard opening",
     "pvpStartCurrent": "Current board",
-    "pvpStartFen": "Paste FEN endgame"
+    "pvpStartFen": "Paste FEN endgame",
+    "shareExportTitle": "Share & Export"
   },
   "bn": {
     "name": "বাংলা",
@@ -4604,7 +4618,8 @@ const messages = {
     "pvpStartPosLabel": "Starting board",
     "pvpStartStandard": "Standard opening",
     "pvpStartCurrent": "Current board",
-    "pvpStartFen": "Paste FEN endgame"
+    "pvpStartFen": "Paste FEN endgame",
+    "shareExportTitle": "Share & Export"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -4911,7 +4926,8 @@ const messages = {
     "pvpStartPosLabel": "Starting board",
     "pvpStartStandard": "Standard opening",
     "pvpStartCurrent": "Current board",
-    "pvpStartFen": "Paste FEN endgame"
+    "pvpStartFen": "Paste FEN endgame",
+    "shareExportTitle": "Share & Export"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -5218,7 +5234,8 @@ const messages = {
     "pvpStartPosLabel": "Starting board",
     "pvpStartStandard": "Standard opening",
     "pvpStartCurrent": "Current board",
-    "pvpStartFen": "Paste FEN endgame"
+    "pvpStartFen": "Paste FEN endgame",
+    "shareExportTitle": "Share & Export"
   },
   "th": {
     "name": "ไทย",
@@ -5525,7 +5542,8 @@ const messages = {
     "pvpStartPosLabel": "Starting board",
     "pvpStartStandard": "Standard opening",
     "pvpStartCurrent": "Current board",
-    "pvpStartFen": "Paste FEN endgame"
+    "pvpStartFen": "Paste FEN endgame",
+    "shareExportTitle": "Share & Export"
   }
 };
 

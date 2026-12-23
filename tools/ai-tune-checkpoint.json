@@ -1,0 +1,139 @@
+{
+  "startedAt": "2026-12-23T16:43:06.969Z",
+  "round": 6,
+  "bestParams": {
+    "valR": 920,
+    "valC": 460,
+    "valN": 410,
+    "valA": 205,
+    "valB": 205,
+    "valP": 100,
+    "pstScale": 1,
+    "defSynergy": 28,
+    "noAdvisorPen": 35,
+    "endgameKnight": 18,
+    "endgameCannon": -14,
+    "crossedPawnBonus": 12,
+    "centralCannonBonus": 10,
+    "rookRankBonus": 10
+  },
+  "bestValReport": {
+    "games": 12,
+    "winsA": 4,
+    "draws": 3,
+    "lossesA": 5,
+    "scorePct": 45.8,
+    "elo": -29,
+    "ci95": 187,
+    "blunderRateA": 2.1,
+    "blunderRateB": 2.9,
+    "avgNodesA": 28715,
+    "avgNodesB": 28382,
+    "latencyA": {
+      "avg": 216.4,
+      "p95": 303.8,
+      "p99": 311.5
+    },
+    "latencyB": {
+      "avg": 211.8,
+      "p95": 302.8,
+      "p99": 311.2
+    },
+    "peakHeapMb": 60.8
+  },
+  "history": [
+    {
+      "round": 1,
+      "stage1": {
+        "w": 1,
+        "d": 1,
+        "l": 4,
+        "scorePct": 25,
+        "elo": -191,
+        "blunderA": 1.4,
+        "blunderB": 1.4
+      },
+      "accepted": false,
+      "rejectedAt": "stage1"
+    },
+    {
+      "round": 2,
+      "stage1": {
+        "w": 2,
+        "d": 0,
+        "l": 4,
+        "scorePct": 33.3,
+        "elo": -120,
+        "blunderA": 1.8,
+        "blunderB": 2.3
+      },
+      "accepted": false,
+      "rejectedAt": "stage1"
+    },
+    {
+      "round": 3,
+      "stage1": {
+        "w": 2,
+        "d": 1,
+        "l": 3,
+        "scorePct": 41.7,
+        "elo": -58,
+        "blunderA": 1.6,
+        "blunderB": 1.1
+      },
+      "accepted": false,
+      "rejectedAt": "stage1"
+    },
+    {
+      "round": 4,
+      "stage1": {
+        "w": 2,
+        "d": 1,
+        "l": 3,
+        "scorePct": 41.7,
+        "elo": -58,
+        "blunderA": 0.9,
+        "blunderB": 1.3
+      },
+      "accepted": false,
+      "rejectedAt": "stage1"
+    },
+    {
+      "round": 5,
+      "stage1": {
+        "w": 2,
+        "d": 1,
+        "l": 3,
+        "scorePct": 41.7,
+        "elo": -58,
+        "blunderA": 1.5,
+        "blunderB": 2.4
+      },
+      "accepted": false,
+      "rejectedAt": "stage1"
+    },
+    {
+      "round": 6,
+      "stage1": {
+        "w": 4,
+        "d": 0,
+        "l": 2,
+        "scorePct": 66.7,
+        "elo": 120,
+        "blunderA": 1.3,
+        "blunderB": 1.8
+      },
+      "accepted": false,
+      "stage2": {
+        "w": 5,
+        "d": 2,
+        "l": 5,
+        "scorePct": 50,
+        "elo": 0,
+        "blunderA": 3.1,
+        "blunderB": 3.8
+      },
+      "rejectedAt": "stage2"
+    }
+  ]
+}

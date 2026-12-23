@@ -90,6 +90,9 @@ const BoardPvP = (() => {
     let closed = false;
     let connected = false;
     let heartbeatTimer = null;
+    let connectTimer = null;
+    let reconnectTimer = null;
+    let reconnectDelay = 3000;
     let pendingIce = [];
     let remoteDescSet = false;
     const spectators = new Map(); // peerId -> { pc, dc, remoteDescSet, pendingIce, connected }
@@ -136,6 +139,7 @@ const BoardPvP = (() => {
       dc = channel;
       const handleOpen = () => {
         if (closed || connected) return;
+        if (connectTimer) { clearTimeout(connectTimer); connectTimer = null; }
         connected = true;
         onStatus('connected', { roomCode: code });
       };
@@ -194,6 +198,14 @@ const BoardPvP = (() => {
     async function startGuestOffer() {
       try {
         onStatus('connecting', { roomCode: code });
+        if (connectTimer) clearTimeout(connectTimer);
+        connectTimer = setTimeout(() => {
+          connectTimer = null;
+          if (!closed && !connected) {
+            onStatus('error', 'networkError');
+            close();
+          }
+        }, 15000);
         const conn = createPeerConnection();
         wireDataChannel(conn.createDataChannel('board-pvp', { ordered: true }));
         const offer = await conn.createOffer();
@@ -342,59 +354,88 @@ const BoardPvP = (() => {
 
     onStatus('signaling', { roomCode: code });
     const url = `${SIGNAL_URL}?key=peerjs&id=${encodeURIComponent(myId)}&token=${encodeURIComponent(token)}`;
-    try {
-      ws = new WebSocket(url);
-    } catch {
-      onStatus('error', 'networkError');
-      return { role, roomCode: code, send: () => false, close: () => {}, isConnected: () => false };
+
+    function openSignalingWs(isReconnect = false) {
+      if (closed) return false;
+      if (ws) {
+        try { ws.onopen = ws.onmessage = ws.onerror = ws.onclose = null; ws.close(); } catch {}
+        ws = null;
+      }
+      try {
+        ws = new WebSocket(url);
+      } catch {
+        if (!isReconnect) onStatus('error', 'networkError');
+        return false;
+      }
+      ws.onopen = () => {
+        if (closed) return;
+        reconnectDelay = 3000;
+        if (heartbeatTimer) clearInterval(heartbeatTimer);
+        heartbeatTimer = setInterval(() => wsSend({ type: 'HEARTBEAT' }), 20000);
+      };
+      ws.onmessage = ev => {
+        if (closed) return;
+        let msg;
+        try { msg = JSON.parse(String(ev.data)); } catch { return; }
+        if (msg.type === 'OPEN') {
+          if (role === 'host') {
+            if (!connected) onStatus('waiting', { roomCode: code });
+          } else {
+            startGuestOffer();
+          }
+        } else if (msg.type === 'OFFER' && role === 'host') {
+          handleHostOffer(msg['src'], msg.payload);
+        } else if (msg.type === 'ANSWER' && role === 'guest') {
+          handleGuestAnswer(msg.payload);
+        } else if (msg.type === 'CANDIDATE') {
+          handleCandidate(msg['src'], msg.payload);
+        } else if (msg.type === 'ID-TAKEN') {
+          if (!isReconnect) {
+            onStatus('error', 'roomTaken');
+            close();
+          }
+        } else if (msg.type === 'EXPIRE') {
+          onStatus('error', 'roomNotFound');
+          close();
+        } else if (msg.type === 'ERROR') {
+          const m = String(msg.payload && msg.payload.msg || '');
+          if (/not exist|unavailable/i.test(m)) {
+            onStatus('error', 'roomNotFound');
+            close();
+          } else if (!connected) {
+            onStatus('error', 'signalError');
+          }
+        } else if (msg.type === 'LEAVE' && msg['src'] === remotePeerId) {
+          if (connected) {
+            connected = false;
+            onStatus('disconnected', 'peerLeft');
+          }
+        }
+      };
+      ws.onerror = () => {
+        if (!closed && !connected) onStatus('error', 'networkError');
+      };
+      ws.onclose = () => {
+        if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+        if (closed) return;
+        if (role === 'host' && connected) {
+          // Keep host reachable for opponent reconnects & new spectators
+          if (reconnectTimer) clearTimeout(reconnectTimer);
+          reconnectTimer = setTimeout(() => {
+            reconnectTimer = null;
+            openSignalingWs(true);
+          }, reconnectDelay);
+          reconnectDelay = Math.min(15000, reconnectDelay * 2);
+        } else if (!connected) {
+          onStatus('error', 'networkError');
+        }
+      };
+      return true;
     }
 
-    ws.onopen = () => {
-      if (closed) return;
-      heartbeatTimer = setInterval(() => wsSend({ type: 'HEARTBEAT' }), 20000);
-    };
-
-    ws.onmessage = ev => {
-      if (closed) return;
-      let msg;
-      try { msg = JSON.parse(String(ev.data)); } catch { return; }
-      if (msg.type === 'OPEN') {
-        if (role === 'host') {
-          onStatus('waiting', { roomCode: code });
-        } else {
-          startGuestOffer();
-        }
-      } else if (msg.type === 'OFFER' && role === 'host') {
-        handleHostOffer(msg['src'], msg.payload);
-      } else if (msg.type === 'ANSWER' && role === 'guest') {
-        handleGuestAnswer(msg.payload);
-      } else if (msg.type === 'CANDIDATE') {
-        handleCandidate(msg['src'], msg.payload);
-      } else if (msg.type === 'ID-TAKEN') {
-        onStatus('error', 'roomTaken');
-        close();
-      } else if (msg.type === 'EXPIRE') {
-        onStatus('error', 'roomNotFound');
-      } else if (msg.type === 'ERROR') {
-        const m = String(msg.payload && msg.payload.msg || '');
-        if (/not exist|unavailable/i.test(m)) onStatus('error', 'roomNotFound');
-        else onStatus('error', 'signalError');
-      } else if (msg.type === 'LEAVE' && msg['src'] === remotePeerId) {
-        if (connected) {
-          connected = false;
-          onStatus('disconnected', 'peerLeft');
-        }
-      }
-    };
-
-    ws.onerror = () => {
-      if (!closed && !connected) onStatus('error', 'networkError');
-    };
-
-    ws.onclose = () => {
-      if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
-      if (!closed && !connected) onStatus('error', 'networkError');
-    };
+    if (!openSignalingWs(false)) {
+      return { role, roomCode: code, send: () => false, broadcastSpectators: () => {}, sendToSpectator: () => false, spectatorCount: () => 0, close: () => {}, isConnected: () => false };
+    }
 
     function send(obj) {
       if (closed || !connected || !dc || dc.readyState !== 'open') return false;
@@ -433,6 +474,8 @@ const BoardPvP = (() => {
       closed = true;
       connected = false;
       if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+      if (connectTimer) { clearTimeout(connectTimer); connectTimer = null; }
+      if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
       for (const peerId of Array.from(spectators.keys())) cleanupSpectator(peerId, false);
       cleanupPc();
       if (ws) {

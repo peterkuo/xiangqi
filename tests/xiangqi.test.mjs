@@ -176,3 +176,14 @@ test('all 100 built-in classic studies have valid FENs, legal moves, and verifie
     }
   }
 });
+
+test('importGameOrFen rejects malformed FENs with invalid turn or 10 columns (regression)', () => {
+  const badTurn = E.importGameOrFen('rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR x - - 0 1');
+  assert.equal(badTurn.ok, false);
+  const badCols = E.importGameOrFen('rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNRR w - - 0 1');
+  assert.equal(badCols.ok, false);
+  // Still extracts valid FEN embedded inside AI assistant prose
+  const prose = E.importGameOrFen('Here is the FEN:\n3k5/9/9/9/9/9/9/9/R8/4K4 w - - 0 1\nEnjoy!');
+  assert.equal(prose.ok, true);
+  assert.equal(prose.kind, 'fen');
+});

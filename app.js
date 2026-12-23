@@ -138,8 +138,10 @@
   let pvpSpectator = false;
   let pvpSpectatorCount = 0;
   let spectatorFlipped = false;
-  let pvpRules = PVP ? PVP.defaultRules() : { undo: 'consent', assist: 'off', assistCap: 3, handicapSide: 'b' };
-  let pvpIncomingReq = null; // { type, ... }
+  let pvpRules = PVP ? PVP.defaultRules() : { undo: 'consent', assist: 'off', assistCap: 3 };
+  let pvpIncomingReq = null; // { id, type, ... }
+  let pvpPendingOut = null;  // { id, type, ... } — prevents split-brain & forged res_* packets
+  let pvpReqSeq = 0;
   let pvpOppAssistActive = false;
   let pvpOutcome = null; // null | { reason: 'draw'|'resign', winner: null|'w'|'b' }
   let localOrient = 'face'; // 'face' | 'same' | 'flip'
@@ -251,9 +253,11 @@
       historyKeys.push(E.positionKey(board, turn));
     }
     gameStatus = E.getGameStatus(board, turn, halfmove, historyKeys);
+    if (pvpMode === 'online' || cursor >= moves.length) reviewingHistory = false;
   }
 
   function saveState() {
+    if (pvpMode !== 'ai') return;
     try {
       localStorage.setItem(STATE_KEY, JSON.stringify({
         startFen, moves, cursor, playerSide, level
@@ -1241,11 +1245,12 @@
 
     if (!gameStatus.over && !pvpOutcome) {
       if (pvpMode === 'online') {
+        const moveHash = E.positionKey(board, turn);
         if (isPlayer && pvpSession) {
-          pvpSession.send({ type: 'move', ucci, ply: cursor });
+          pvpSession.send({ type: 'move', ucci, ply: cursor, hash: moveHash });
         }
         if (pvpSession && pvpSession.role === 'host') {
-          pvpSession.broadcastSpectators({ type: 'move', ucci, ply: cursor });
+          pvpSession.broadcastSpectators({ type: 'move', ucci, ply: cursor, hash: moveHash });
         }
         if (evalEnabled && (pvpSpectator || turn === playerSide)) refreshEvaluation();
       } else if (pvpMode === 'local') {
@@ -1266,8 +1271,9 @@
         refreshEvaluation();
       }
     } else if (pvpMode === 'online' && pvpSession) {
-      if (isPlayer) pvpSession.send({ type: 'move', ucci, ply: cursor });
-      if (pvpSession.role === 'host') pvpSession.broadcastSpectators({ type: 'move', ucci, ply: cursor });
+      const moveHash = E.positionKey(board, turn);
+      if (isPlayer) pvpSession.send({ type: 'move', ucci, ply: cursor, hash: moveHash });
+      if (pvpSession.role === 'host') pvpSession.broadcastSpectators({ type: 'move', ucci, ply: cursor, hash: moveHash });
     }
   }
 
@@ -1370,7 +1376,7 @@
     if (mode !== 'play') return;
     if (pvpMode === 'online') {
       if (!pvpConnected || pvpSpectator || !pvpSession || cursor === 0 || pvpRules.undo === 'none') return;
-      pvpSession.send({ type: 'req_undo', targetPly: cursor - 1 });
+      sendPvpRequest('undo', { targetPly: cursor - 1 });
       statusText.textContent = T().pvpProposeSent;
       return;
     }
@@ -1456,11 +1462,12 @@
         return;
       }
       if (!pvpConnected || !pvpSession || gameStatus.over || pvpOutcome) return;
-      pvpSession.send({ type: 'req_swap' });
+      sendPvpRequest('swap');
       statusText.textContent = T().pvpProposeSent;
       return;
     }
     if (pvpMode === 'local') {
+      if (localFlipTimer) { clearTimeout(localFlipTimer); localFlipTimer = null; }
       localFlipped = !localFlipped;
       renderBoard();
       return;
@@ -1569,7 +1576,7 @@
       pvpOutcome = null;
       reviewingHistory = false;
       const parsed = E.parseFen(startFen) || E.parseFen(E.INITIAL_FEN);
-      const resetFen = E.boardToFen(parsed.board, newGameFirst, 0, 1);
+      const resetFen = E.boardToFen(parsed.board, newGameFirst, parsed.halfmove, parsed.fullmove);
       startFreshGame(resetFen, newGameSide, [], Boolean(studyReturnPoint));
       if (newGameDialog && newGameDialog.open) newGameDialog.close();
     };
@@ -2363,6 +2370,7 @@
     };
   }
 
+  let notationDialogMode = 'notation'; // 'share' | 'notation'
   function syncExportMomentUI() {
     const canBeforeAi = mode === 'play' && pvpMode === 'ai' && cursor > 0 && turn === playerSide;
     const row = el('exportMomentRow');
@@ -2372,7 +2380,7 @@
     el('momentBeforeAiBtn').setAttribute('aria-pressed', exportMoment === 'beforeAi' ? 'true' : 'false');
     const roomBox = el('exportRoomBox');
     if (roomBox) {
-      const showRoom = mode === 'play' && pvpMode === 'online' && Boolean(pvpRoomCode);
+      const showRoom = notationDialogMode === 'share' && mode === 'play' && pvpMode === 'online' && Boolean(pvpRoomCode);
       roomBox.hidden = !showRoom;
       if (showRoom && el('exportRoomLinkBtn')) {
         el('exportRoomLinkBtn').textContent = (pvpConnected || pvpSpectator) ? T().pvpCopySpectate : T().pvpCopyInvite;
@@ -2387,7 +2395,7 @@
   el('momentCurrentBtn').onclick = () => { exportMoment = 'current'; syncExportMomentUI(); };
   el('momentBeforeAiBtn').onclick = () => { exportMoment = 'beforeAi'; syncExportMomentUI(); };
 
-  function openNotationDialog() {
+  function openNotationDialog(viewMode = 'notation') {
     if (mode === 'setup') {
       const check = E.validateSetup(setupBoard, setupTurn);
       if (!check.ok) {
@@ -2403,8 +2411,19 @@
     }
     if (gameDialog && gameDialog.open) gameDialog.close();
     if (pvpDialog && pvpDialog.open) pvpDialog.close();
+    notationDialogMode = viewMode === 'share' ? 'share' : 'notation';
     exportMoment = 'current';
-    if (el('importSection')) el('importSection').hidden = (pvpMode === 'online');
+    const isShare = notationDialogMode === 'share';
+    const hideImport = isShare || pvpMode === 'online';
+    if (el('exportShareGroup')) el('exportShareGroup').hidden = !isShare;
+    if (el('exportNotationGroup')) el('exportNotationGroup').hidden = isShare;
+    if (el('importSection')) el('importSection').hidden = hideImport;
+    if (el('exportSectionHeading')) el('exportSectionHeading').hidden = hideImport;
+    if (el('notationDialogTitle')) {
+      el('notationDialogTitle').textContent = isShare
+        ? T().quickShare
+        : (pvpMode === 'online' ? T().exportTitle : T().notationTitle);
+    }
     el('exportStatus').textContent = '';
     el('photoPromptStatus').textContent = '';
     el('importStatus').textContent = '';
@@ -2413,7 +2432,7 @@
     notationDialog.showModal();
   }
 
-  el('notationBtn').onclick = openNotationDialog;
+  el('notationBtn').onclick = () => openNotationDialog('notation');
   if (el('exportRoomLinkBtn')) {
     el('exportRoomLinkBtn').onclick = () => {
       if (!pvpRoomCode) return;
@@ -2597,9 +2616,9 @@
     }
   }
 
-  // Top-bar universal Share / Export button (opens unified Export dialog in EVERY mode!)
+  // Top-bar universal Share button (opens pure Share view: endgame image/QR/link, study link, room link)
   if (el('quickShareBtn')) {
-    el('quickShareBtn').onclick = openNotationDialog;
+    el('quickShareBtn').onclick = () => openNotationDialog('share');
   }
 
   const PUBLIC_URL = CFG.publicUrl;
@@ -3313,6 +3332,39 @@
     });
   }
 
+  function setPvpLobbyBusy(busy) {
+    if (el('pvpCreateBtn')) el('pvpCreateBtn').disabled = busy;
+    if (el('pvpJoinBtn')) el('pvpJoinBtn').disabled = busy;
+  }
+
+  function sendPvpRequest(kind, extra = {}) {
+    if (!pvpConnected || !pvpSession || pvpSpectator) return false;
+    const id = `${pvpSession.role}-${++pvpReqSeq}`;
+    pvpPendingOut = { id, type: kind, ...extra };
+    return pvpSession.send({ type: 'req_' + kind, reqId: id, ...extra });
+  }
+
+  function handleIncomingPvpReq(reqObj, bannerText) {
+    if (!pvpSession || pvpSpectator) return;
+    // Split-brain tie-breaker: Host is authoritative when both sides send simultaneous requests
+    if (pvpPendingOut) {
+      if (pvpSession.role === 'host') {
+        pvpSession.send({ type: 'res_' + reqObj.type, reqId: reqObj.id, ok: false });
+        return;
+      }
+      // Guest yields its pending request to Host's incoming request
+      pvpPendingOut = null;
+    }
+    showConsentBanner(reqObj, bannerText);
+  }
+
+  function acceptMatchingRes(kind, reqId) {
+    if (!pvpPendingOut || pvpPendingOut.type !== kind) return false;
+    if (reqId && pvpPendingOut.id && reqId !== pvpPendingOut.id) return false;
+    pvpPendingOut = null;
+    return true;
+  }
+
   function leavePvpToAi() {
     if (pvpSession) { pvpSession.close(); pvpSession = null; }
     if (localFlipTimer) { clearTimeout(localFlipTimer); localFlipTimer = null; }
@@ -3324,6 +3376,8 @@
     pvpRoomCode = '';
     pvpOppAssistActive = false;
     pvpOutcome = null;
+    pvpPendingOut = null;
+    setPvpLobbyBusy(false);
     clearConsentBanner();
     if (pvpDialog && pvpDialog.open) pvpDialog.close();
     updateStatusAndButtons();
@@ -3334,16 +3388,19 @@
   function handlePvpMessage(msg) {
     if (!msg || typeof msg !== 'object') return;
     const t = T();
+    const isGuestRole = Boolean(pvpSession && pvpSession.role === 'guest');
     if (msg.type === 'hello') {
+      if (!isGuestRole) return;
       pvpRules = PVP.normalizeRules(msg.rules);
       pvpSpectator = msg.role === 'spectator';
       pvpSpectatorCount = Number(msg.spectators) || (pvpSpectator ? 1 : 0);
       spectatorFlipped = false;
       playerSide = pvpSpectator ? 'w' : (msg.hostSide === 'w' ? 'b' : 'w');
-      startFen = msg.startFen || E.INITIAL_FEN;
-      moves = Array.isArray(msg.moves) ? msg.moves.slice() : [];
-      cursor = Number.isInteger(msg.cursor) ? msg.cursor : moves.length;
+      startFen = (typeof msg.startFen === 'string' && E.parseFen(msg.startFen)) ? msg.startFen : E.INITIAL_FEN;
+      moves = Array.isArray(msg.moves) ? msg.moves.filter(x => typeof x === 'string') : [];
+      cursor = Number.isInteger(msg.cursor) ? Math.max(0, Math.min(moves.length, msg.cursor)) : moves.length;
       pvpOutcome = msg.outcome || null;
+      pvpPendingOut = null;
       pvpOppAssistActive = false;
       evalEnabled = false;
       evalArrows = [];
@@ -3354,9 +3411,10 @@
       renderBoard();
       if (pvpDialog && pvpDialog.open) pvpDialog.close();
     } else if (msg.type === 'sync') {
-      startFen = msg.startFen || E.INITIAL_FEN;
-      moves = Array.isArray(msg.moves) ? msg.moves.slice() : [];
-      cursor = Number.isInteger(msg.cursor) ? msg.cursor : moves.length;
+      if (!isGuestRole) return;
+      startFen = (typeof msg.startFen === 'string' && E.parseFen(msg.startFen)) ? msg.startFen : E.INITIAL_FEN;
+      moves = Array.isArray(msg.moves) ? msg.moves.filter(x => typeof x === 'string') : [];
+      cursor = Number.isInteger(msg.cursor) ? Math.max(0, Math.min(moves.length, msg.cursor)) : moves.length;
       pvpOutcome = msg.outcome || null;
       if (typeof msg.spectators === 'number') pvpSpectatorCount = msg.spectators;
       selectedSq = -1;
@@ -3365,19 +3423,37 @@
       updateStatusAndButtons();
       renderBoard();
       if (evalEnabled && pvpSpectator && !gameStatus.over && !pvpOutcome) refreshEvaluation();
+    } else if (msg.type === 'req_sync') {
+      if (pvpSession && pvpSession.role === 'host') {
+        pvpSession.send({ type: 'sync', startFen, moves, cursor, outcome: pvpOutcome, spectators: pvpSpectatorCount });
+      }
     } else if (msg.type === 'spectators') {
       pvpSpectatorCount = Math.max(0, Number(msg.count) || 0);
       updateStatusAndButtons();
     } else if (msg.type === 'move' && typeof msg.ucci === 'string') {
       if (pvpOutcome || gameStatus.over) return;
       if (!pvpSpectator && turn === playerSide) return;
-      if (Number.isInteger(msg.ply) && msg.ply !== cursor + 1) return;
+      if (Number.isInteger(msg.ply) && msg.ply !== cursor + 1) {
+        if (isGuestRole && pvpSession) pvpSession.send({ type: 'req_sync' });
+        return;
+      }
       const m = E.ucciToMove(board, turn, msg.ucci);
-      if (m) commitMove(m, false);
+      if (m) {
+        commitMove(m, false);
+        if (typeof msg.hash === 'string' && E.positionKey(board, turn) !== msg.hash) {
+          if (pvpSession && pvpSession.role === 'host') {
+            pvpSession.send({ type: 'sync', startFen, moves, cursor, outcome: pvpOutcome, spectators: pvpSpectatorCount });
+            broadcastSpectatorSync();
+          } else if (isGuestRole && pvpSession) {
+            pvpSession.send({ type: 'req_sync' });
+          }
+        }
+      }
     } else if (msg.type === 'req_undo') {
       const targetPly = Math.max(0, Math.min(cursor, Number(msg.targetPly) || 0));
-      showConsentBanner({ type: 'undo', targetPly }, t.pvpReqUndoIncoming.replace('{n}', String(targetPly)));
+      handleIncomingPvpReq({ id: msg.reqId || '', type: 'undo', targetPly }, t.pvpReqUndoIncoming.replace('{n}', String(targetPly)));
     } else if (msg.type === 'res_undo') {
+      if (!acceptMatchingRes('undo', msg.reqId)) return;
       if (msg.ok) {
         abortAllSearch();
         cursor = Math.max(0, Math.min(moves.length, Number(msg.targetPly) || 0));
@@ -3395,8 +3471,9 @@
         showToast(t.pvpDeclined);
       }
     } else if (msg.type === 'req_swap') {
-      showConsentBanner({ type: 'swap' }, t.pvpReqSwapIncoming);
+      handleIncomingPvpReq({ id: msg.reqId || '', type: 'swap' }, t.pvpReqSwapIncoming);
     } else if (msg.type === 'res_swap') {
+      if (!acceptMatchingRes('swap', msg.reqId)) return;
       if (msg.ok) {
         playerSide = E.opposite(playerSide);
         selectedSq = -1;
@@ -3410,8 +3487,9 @@
       }
     } else if (msg.type === 'req_rules' && msg.rules) {
       const proposed = PVP.normalizeRules(msg.rules);
-      showConsentBanner({ type: 'rules', rules: proposed }, t.pvpReqRulesIncoming.replace('{summary}', formatRulesSummary(proposed)));
+      handleIncomingPvpReq({ id: msg.reqId || '', type: 'rules', rules: proposed }, t.pvpReqRulesIncoming.replace('{summary}', formatRulesSummary(proposed)));
     } else if (msg.type === 'res_rules') {
+      if (!acceptMatchingRes('rules', msg.reqId)) return;
       if (msg.ok && msg.rules) {
         pvpRules = PVP.normalizeRules(msg.rules);
         if (!PVP.canUseAssist(pvpRules, playerSide)) {
@@ -3428,8 +3506,9 @@
         showToast(t.pvpDeclined);
       }
     } else if (msg.type === 'req_draw') {
-      showConsentBanner({ type: 'draw' }, t.pvpReqDrawIncoming);
+      handleIncomingPvpReq({ id: msg.reqId || '', type: 'draw' }, t.pvpReqDrawIncoming);
     } else if (msg.type === 'res_draw') {
+      if (!acceptMatchingRes('draw', msg.reqId)) return;
       if (msg.ok) {
         pvpOutcome = { reason: 'draw', winner: null };
         evalEnabled = false;
@@ -3445,8 +3524,9 @@
         showToast(t.pvpDeclined);
       }
     } else if (msg.type === 'req_rematch') {
-      showConsentBanner({ type: 'rematch' }, t.pvpReqRematchIncoming);
+      handleIncomingPvpReq({ id: msg.reqId || '', type: 'rematch' }, t.pvpReqRematchIncoming);
     } else if (msg.type === 'res_rematch') {
+      if (!acceptMatchingRes('rematch', msg.reqId)) return;
       if (msg.ok) {
         playerSide = E.opposite(playerSide);
         pvpOutcome = null;
@@ -3535,24 +3615,40 @@
     el('pvpCreatedBox').hidden = false;
     renderPvpQr(code);
 
+    setPvpLobbyBusy(true);
+    pvpPendingOut = null;
     pvpSession = PVP.createRoom('xiangqi', code, {
       onStatus(st, detail) {
         const t = T();
         if (st === 'signaling') el('pvpLobbyStatus').textContent = t.pvpStatusSignaling;
-        else if (st === 'waiting') el('pvpLobbyStatus').textContent = t.pvpStatusWaiting.replace('{code}', code);
-        else if (st === 'connecting') el('pvpLobbyStatus').textContent = t.pvpStatusConnecting;
+        else if (st === 'waiting') {
+          setPvpLobbyBusy(false);
+          el('pvpLobbyStatus').textContent = t.pvpStatusWaiting.replace('{code}', code);
+        } else if (st === 'connecting') el('pvpLobbyStatus').textContent = t.pvpStatusConnecting;
         else if (st === 'connected') {
+          setPvpLobbyBusy(false);
           pvpConnected = true;
-          pvpSession.send({ type: 'hello', hostSide: playerSide, startFen, moves, cursor, rules: pvpRules });
+          pvpSession.send({
+            type: 'hello',
+            hostSide: playerSide,
+            startFen,
+            moves,
+            cursor,
+            rules: pvpRules,
+            outcome: pvpOutcome,
+            spectators: pvpSpectatorCount
+          });
           if (pvpDialog && pvpDialog.open) pvpDialog.close();
           updateStatusAndButtons();
           renderBoard();
         } else if (st === 'disconnected') {
           pvpConnected = false;
           pvpOppAssistActive = false;
+          pvpPendingOut = null;
           updateStatusAndButtons();
           statusText.textContent = t.pvpStatusDisconnected;
         } else if (st === 'error') {
+          setPvpLobbyBusy(false);
           if (detail === 'roomTaken') {
             el('pvpLobbyStatus').textContent = t.pvpErrTaken;
             startOnlineHost(PVP.generateRoomCode(), chosenFen);
@@ -3607,21 +3703,31 @@
     pvpOppAssistActive = false;
     mode = 'play';
 
+    setPvpLobbyBusy(true);
+    pvpPendingOut = null;
     pvpSession = PVP.joinRoom('xiangqi', code, {
       onStatus(st, detail) {
         const t = T();
         if (st === 'signaling') el('pvpLobbyStatus').textContent = t.pvpStatusSignaling;
         else if (st === 'connecting') el('pvpLobbyStatus').textContent = t.pvpStatusConnecting;
         else if (st === 'connected') {
+          setPvpLobbyBusy(false);
           pvpConnected = true;
           el('pvpLobbyStatus').textContent = t.pvpStatusConnected.replace('{code}', code);
           updateStatusAndButtons();
         } else if (st === 'disconnected') {
           pvpConnected = false;
           pvpOppAssistActive = false;
+          pvpPendingOut = null;
           updateStatusAndButtons();
           statusText.textContent = t.pvpStatusDisconnected;
         } else if (st === 'error') {
+          setPvpLobbyBusy(false);
+          if (pvpSession) { pvpSession.close(); pvpSession = null; }
+          pvpMode = 'ai';
+          pvpRoomCode = '';
+          pvpConnected = false;
+          updateStatusAndButtons();
           el('pvpLobbyStatus').textContent = detail === 'roomNotFound' ? t.pvpErrNotFound
             : (detail === 'unsupported' ? t.pvpErrUnsupported : t.pvpErrNetwork);
         }
@@ -3701,6 +3807,7 @@
 
   if (el('localOrientSelect')) {
     el('localOrientSelect').onchange = () => {
+      if (localFlipTimer) { clearTimeout(localFlipTimer); localFlipTimer = null; }
       localOrient = el('localOrientSelect').value;
       localFlipped = localOrient === 'flip' ? (turn === 'b') : false;
       renderBoard();
@@ -3714,26 +3821,27 @@
         undo: el('pvpMidUndo').value,
         assist: el('pvpMidAssist').value
       });
-      pvpSession.send({ type: 'req_rules', rules: proposed });
+      sendPvpRequest('rules', { rules: proposed });
       el('pvpActiveStatus').textContent = T().pvpProposeSent;
     };
   }
 
   const sendDrawOffer = () => {
     if (!pvpConnected || !pvpSession) return;
-    pvpSession.send({ type: 'req_draw' });
+    sendPvpRequest('draw');
     el('pvpDrawResignBar').hidden = true;
     if (pvpDialog && pvpDialog.open) pvpDialog.close();
     statusText.textContent = T().pvpProposeSent;
   };
   const sendResign = () => {
-    if (!pvpConnected || !pvpSession) return;
+    if (!pvpConnected || !pvpSession || pvpSpectator) return;
     pvpSession.send({ type: 'resign', side: playerSide });
     pvpOutcome = { reason: 'resign', winner: E.opposite(playerSide) };
     el('pvpDrawResignBar').hidden = true;
     if (pvpDialog && pvpDialog.open) pvpDialog.close();
     updateStatusAndButtons();
     renderBoard();
+    broadcastSpectatorSync();
   };
   if (el('pvpBarDrawBtn')) el('pvpBarDrawBtn').onclick = sendDrawOffer;
   if (el('pvpActiveDrawBtn')) el('pvpActiveDrawBtn').onclick = sendDrawOffer;
@@ -3743,15 +3851,12 @@
   if (el('pvpActiveRematchBtn')) {
     el('pvpActiveRematchBtn').onclick = () => {
       if (!pvpConnected || !pvpSession) return;
-      pvpSession.send({ type: 'req_rematch' });
+      sendPvpRequest('rematch');
       el('pvpActiveStatus').textContent = T().pvpProposeSent;
     };
   }
   if (el('pvpActiveNotationBtn')) {
-    el('pvpActiveNotationBtn').onclick = () => {
-      if (pvpDialog && pvpDialog.open) pvpDialog.close();
-      if (el('notationBtn')) el('notationBtn').onclick();
-    };
+    el('pvpActiveNotationBtn').onclick = () => openNotationDialog('notation');
   }
   if (el('pvpLeaveBtn')) el('pvpLeaveBtn').onclick = leavePvpToAi;
 
@@ -3761,7 +3866,7 @@
       clearConsentBanner();
       if (!req || !pvpSession) return;
       if (req.type === 'undo') {
-        pvpSession.send({ type: 'res_undo', ok: true, targetPly: req.targetPly });
+        pvpSession.send({ type: 'res_undo', reqId: req.id, ok: true, targetPly: req.targetPly });
         abortAllSearch();
         cursor = Math.max(0, Math.min(moves.length, req.targetPly));
         moves = moves.slice(0, cursor);
@@ -3773,20 +3878,20 @@
         renderBoard();
         broadcastSpectatorSync();
       } else if (req.type === 'swap') {
-        pvpSession.send({ type: 'res_swap', ok: true });
+        pvpSession.send({ type: 'res_swap', reqId: req.id, ok: true });
         playerSide = E.opposite(playerSide);
         selectedSq = -1;
         evalArrows = [];
         updateStatusAndButtons();
         renderBoard();
       } else if (req.type === 'rules') {
-        pvpSession.send({ type: 'res_rules', ok: true, rules: req.rules });
+        pvpSession.send({ type: 'res_rules', reqId: req.id, ok: true, rules: req.rules });
         pvpRules = PVP.normalizeRules(req.rules);
         if (!PVP.canUseAssist(pvpRules, playerSide)) { evalEnabled = false; evalArrows = []; }
         updateStatusAndButtons();
         renderBoard();
       } else if (req.type === 'draw') {
-        pvpSession.send({ type: 'res_draw', ok: true });
+        pvpSession.send({ type: 'res_draw', reqId: req.id, ok: true });
         pvpOutcome = { reason: 'draw', winner: null };
         evalEnabled = false;
         evalArrows = [];
@@ -3794,7 +3899,7 @@
         renderBoard();
         broadcastSpectatorSync();
       } else if (req.type === 'rematch') {
-        pvpSession.send({ type: 'res_rematch', ok: true });
+        pvpSession.send({ type: 'res_rematch', reqId: req.id, ok: true });
         playerSide = E.opposite(playerSide);
         pvpOutcome = null;
         pvpOppAssistActive = false;
@@ -3814,7 +3919,7 @@
       const req = pvpIncomingReq;
       clearConsentBanner();
       if (!req || !pvpSession) return;
-      pvpSession.send({ type: 'res_' + req.type, ok: false });
+      pvpSession.send({ type: 'res_' + req.type, reqId: req.id, ok: false });
     };
   }
 
