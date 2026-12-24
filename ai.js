@@ -164,14 +164,14 @@ const XiangqiAI = (() => {
     'rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C2B2C1/9/RN1AKABNR b': ['h7e7', 'b7e7', 'h9g7', 'c6c5']
   };
 
-  // Six balanced levels with both quality/node caps (consistent on fast CPUs) and time caps (responsive on phones)
+  // Six calibrated levels with node caps (deterministic on L4-L6) and time caps (responsive on phones)
   const LEVELS = {
-    1: { maxDepth: 1, maxNodes: 350, timeMs: 160, noise: 180, quiesce: false, blunderRate: 0.22, book: false, nmp: false, lmr: false },
-    2: { maxDepth: 2, maxNodes: 2600, timeMs: 320, noise: 65, quiesce: true, blunderRate: 0.04, book: false, nmp: false, lmr: false },
-    3: { maxDepth: 3, maxNodes: 18000, timeMs: 650, noise: 15, quiesce: true, blunderRate: 0, book: true, nmp: false, lmr: false },
-    4: { maxDepth: 5, maxNodes: 70000, timeMs: 1200, noise: 0, quiesce: true, blunderRate: 0, book: true, nmp: true, lmr: true },
-    5: { maxDepth: 6, maxNodes: 185000, timeMs: 2100, noise: 0, quiesce: true, blunderRate: 0, book: true, nmp: true, lmr: true },
-    6: { maxDepth: 9, maxNodes: 580000, timeMs: 4200, noise: 0, quiesce: true, blunderRate: 0, book: true, nmp: true, lmr: true }
+    1: { maxDepth: 1, maxNodes: 420, timeMs: 120, noise: 165, quiesce: true, blunderRate: 0.14, book: false, nmp: false, lmr: false },
+    2: { maxDepth: 2, maxNodes: 2600, timeMs: 180, noise: 38, quiesce: true, blunderRate: 0.02, book: false, nmp: false, lmr: false },
+    3: { maxDepth: 3, maxNodes: 6400, timeMs: 280, noise: 12, quiesce: true, blunderRate: 0, book: true, nmp: false, lmr: true },
+    4: { maxDepth: 4, maxNodes: 8500, timeMs: 360, noise: 0, quiesce: true, blunderRate: 0, book: true, nmp: true, lmr: true },
+    5: { maxDepth: 5, maxNodes: 26000, timeMs: 450, noise: 0, quiesce: true, blunderRate: 0, book: true, nmp: true, lmr: true },
+    6: { maxDepth: 8, maxNodes: 100000, timeMs: 950, noise: 0, quiesce: true, blunderRate: 0, book: true, nmp: true, lmr: true }
   };
 
   // Three evaluation strength presets for progressive background refinement
