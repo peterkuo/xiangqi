@@ -5,7 +5,7 @@
   --btn: #e7e2d5;
   --btn-active: #dcd5c4;
   --ink: #2c2a26;
-  --muted: #6c655a;
+  --muted: #5c554b;
   --line: #d6cfc0;
   --accent: #3d5a4c;
   --accent-ink: #ffffff;
@@ -15,6 +15,8 @@
   --wood-mid: #e0c796;
   --wood-edge: #c3a168;
   --wood-line: #5b432c;
+  --radius: 12px;
+  --tap-min: 44px;
   --top-gap: 24px;
   background: var(--bg);
   color: var(--ink);
@@ -67,8 +69,14 @@ main {
 }
 
 .topbar button, .topbar select {
-  min-height: 36px;
+  min-height: 40px;
   padding: 4px 8px;
+}
+#quickShareBtn, #help {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  padding: 0;
+  border-radius: 10px;
 }
 
 .title-group {
@@ -134,8 +142,8 @@ main {
 }
 
 button, select, #offline, .file-btn {
-  min-width: 40px;
-  min-height: 40px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   font: inherit;
   border: 0;
   border-radius: 10px;
@@ -149,6 +157,29 @@ button, select, #offline, .file-btn {
   align-items: center;
   justify-content: center;
   gap: 4px;
+  transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+}
+
+@media (hover: hover) {
+  button:not(:disabled):hover,
+  select:not(:disabled):hover,
+  #offline:hover,
+  .file-btn:hover {
+    background: var(--btn-active);
+  }
+  .action-bar button:not(:disabled):not([aria-pressed="true"]):hover,
+  .study-controls button:not(:disabled):not([aria-pressed="true"]):hover,
+  .menu-item:hover,
+  .study-item:hover,
+  .seg-btn:not([aria-pressed="true"]):hover,
+  .move-chip:not(.active):hover {
+    border-color: var(--accent);
+    background: var(--bg);
+  }
+  .primary-btn:not(:disabled):hover {
+    background: var(--accent);
+    filter: brightness(0.94);
+  }
 }
 
 select {
@@ -545,7 +576,7 @@ button:disabled {
 .setup-actions button {
   font-size: 0.82rem;
   padding: 6px 4px;
-  min-height: 42px;
+  min-height: var(--tap-min);
 }
 
 .primary-btn {
@@ -572,10 +603,19 @@ dialog {
   max-height: 86dvh;
   overflow: auto;
   border: 0;
-  border-radius: 18px;
+  border-radius: calc(var(--radius) + 6px);
   background: #fffef9;
   padding: 18px;
   box-shadow: 0 18px 40px rgba(34, 28, 18, 0.24);
+}
+
+dialog[open] {
+  animation: dialogFadeIn 0.14s ease-out;
+}
+
+@keyframes dialogFadeIn {
+  from { opacity: 0; transform: translateY(4px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 dialog::backdrop {
@@ -595,8 +635,8 @@ h3 { margin: 0.9rem 0 0.35rem; font-size: 0.96rem; }
 p { margin: 0.35rem 0; }
 
 .icon-close {
-  width: 40px;
-  height: 40px;
+  width: var(--tap-min);
+  height: var(--tap-min);
   font-size: 1.3rem;
   padding: 0;
 }
@@ -846,8 +886,8 @@ p { margin: 0.35rem 0; }
 }
 
 #quickShareBtn {
-  min-width: 36px;
-  min-height: 36px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   padding: 0;
   border-radius: 10px;
   font-weight: 700;
@@ -1383,7 +1423,7 @@ pre {
     padding-right: 2px;
   }
   .study-controls button {
-    min-height: 42px;
+    min-height: var(--tap-min);
   }
   .piece-tray {
     grid-template-columns: repeat(4, 1fr);
@@ -1424,8 +1464,8 @@ pre {
   justify-content: space-between;
   gap: 8px;
   padding: 8px 12px;
-  border-radius: 12px;
-  background: var(--panel);
+  border-radius: var(--radius);
+  background: var(--surface);
   border: 2px solid var(--accent);
   font-size: 0.84rem;
   margin-bottom: 4px;
@@ -1479,7 +1519,7 @@ pre {
   padding: 6px 8px;
   border-radius: 8px;
   border: 1px solid var(--line);
-  background: var(--panel);
+  background: var(--surface);
   color: var(--ink);
 }
 
@@ -1499,4 +1539,50 @@ pre {
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink);
+}
+
+/* Error recovery escape bar (hidden unless an uncaught runtime error occurs) */
+.error-escape-bar {
+  position: fixed;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom, 0px) + 8px);
+  transform: translateX(-50%);
+  width: min(94vw, 460px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--red);
+  box-shadow: 0 10px 28px rgba(34, 28, 18, 0.22);
+  font-size: 0.84rem;
+  z-index: 9998;
+}
+.error-escape-bar span {
+  flex: 1 1 180px;
+  line-height: 1.35;
+}
+.error-escape-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.error-escape-actions button {
+  min-height: 36px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

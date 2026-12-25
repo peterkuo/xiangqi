@@ -19,6 +19,70 @@
   const LANG_KEY = CFG.id + '.language';
   const STATE_KEY = CFG.id + '.state';
   const PREFS_KEY = CFG.id + '.prefs';
+  const SCHEMA_VERSION = 1;
+
+  // Global uncaught error escape hatch (stays hidden during normal operation)
+  const ERROR_LABELS = {
+    en: ['Unexpected error. Your game may recover after reloading.', 'Reload', 'Reset settings'],
+    'zh-TW': ['發生未預期錯誤，重新載入可嘗試恢復。', '重新載入', '重設設定'],
+    'zh-CN': ['发生未预期错误，重新加载可尝试恢复。', '重新加载', '重设设置'],
+    ja: ['予期しないエラーが発生しました。再読み込みしてください。', '再読み込み', '設定をリセット'],
+    ko: ['예기치 않은 오류가 발생했습니다. 새로 고침해 보세요.', '새로 고침', '설정 초기화'],
+    es: ['Error inesperado. Recargar puede recuperar la partida.', 'Recargar', 'Restablecer'],
+    pt: ['Erro inesperado. Recarregar pode recuperar a partida.', 'Recarregar', 'Redefinir'],
+    fr: ['Erreur inattendue. Rechargez la page pour récupérer.', 'Recharger', 'Réinitialiser'],
+    de: ['Unerwarteter Fehler. Neu laden kann helfen.', 'Neu laden', 'Zurücksetzen'],
+    it: ['Errore imprevisto. Ricarica la pagina per recuperare.', 'Ricarica', 'Ripristina'],
+    ru: ['Непредвиденная ошибка. Перезагрузите страницу.', 'Перезагрузить', 'Сбросить'],
+    tr: ['Beklenmeyen hata. Yeniden yüklemek yardımcı olabilir.', 'Yeniden yükle', 'Sıfırla'],
+    ar: ['حدث خطأ غير متوقع. قد يساعد إعادة التحميل.', 'إعادة التحميل', 'إعادة ضبط'],
+    hi: ['अनपेक्षित त्रुटि। पुनः लोड करने से समस्या ठीक हो सकती है।', 'पुनः लोड', 'सेटिंग रीसेट'],
+    bn: ['অপ্রত্যাশিত ত্রুটি। রিলোড করলে ঠিক হতে পারে।', 'রিলোড', 'সেটিংস রিসেট'],
+    id: ['Terjadi kesalahan tak terduga. Muat ulang halaman.', 'Muat ulang', 'Reset pengaturan'],
+    vi: ['Đã xảy ra lỗi ngoài ý muốn. Hãy tải lại trang.', 'Tải lại', 'Đặt lại'],
+    th: ['เกิดข้อผิดพลาดที่ไม่คาดคิด ลองโหลดหน้าใหม่', 'โหลดใหม่', 'รีเซ็ตการตั้งค่า']
+  };
+  let errorEscapeShown = false;
+  function showErrorEscape() {
+    if (errorEscapeShown) return;
+    const bar = el('errorEscapeBar');
+    if (!bar) return;
+    errorEscapeShown = true;
+    const lang = (document.documentElement.lang || 'en').replace(/^zh-Hant.*$/, 'zh-TW').replace(/^zh-Hans.*$/, 'zh-CN');
+    const [msg, reloadLabel, resetLabel] = ERROR_LABELS[lang] || ERROR_LABELS.en;
+    bar.innerHTML = '';
+    const span = document.createElement('span');
+    span.textContent = msg;
+    const actions = document.createElement('div');
+    actions.className = 'error-escape-actions';
+    const reloadBtn = document.createElement('button');
+    reloadBtn.type = 'button';
+    reloadBtn.textContent = reloadLabel;
+    reloadBtn.onclick = () => { location.replace(location.href); };
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'danger-btn';
+    resetBtn.textContent = resetLabel;
+    resetBtn.onclick = () => {
+      try { localStorage.removeItem(LANG_KEY); } catch {}
+      try { localStorage.removeItem(STATE_KEY); } catch {}
+      try { localStorage.removeItem(PREFS_KEY); } catch {}
+      location.replace(location.href.split('#')[0]);
+    };
+    actions.append(reloadBtn, resetBtn);
+    bar.append(span, actions);
+    bar.hidden = false;
+  }
+  window.addEventListener('error', ev => {
+    if (!ev || (ev.message === 'Script error.' && !ev.error)) return;
+    showErrorEscape();
+  });
+  window.addEventListener('unhandledrejection', ev => {
+    const r = ev && ev.reason;
+    const msg = r && (r.name || r.message || String(r));
+    if (!msg || /AbortError|Clipboard|NotAllowedError|NetworkError|peer|WebRTC|signal/i.test(String(msg))) return;
+    showErrorEscape();
+  });
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const PAD_X = 34;
@@ -56,27 +120,32 @@
 
   const prefs = { sound: true, startupMode: 'last', fixedLevel: CFG.defaultLevel, evalProfile: 'deep', evalSelf: MAX_LEVEL, evalOpponent: 'auto' };
   try {
-    const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
-    if (saved && typeof saved === 'object') {
-      if (typeof saved.sound === 'boolean') prefs.sound = saved.sound;
-      if (saved.startupMode === 'fixed' || saved.startupMode === 'last') prefs.startupMode = saved.startupMode;
-      if (Number.isInteger(saved.fixedLevel) && saved.fixedLevel >= 1 && saved.fixedLevel <= MAX_LEVEL) {
-        prefs.fixedLevel = saved.fixedLevel;
-      }
-      if (saved.evalProfile === 'fast' || saved.evalProfile === 'deep' || saved.evalProfile === 'ultra') {
-        prefs.evalProfile = saved.evalProfile;
-      }
-      if (saved.evalOpponent === 'auto' || (Number.isInteger(saved.evalOpponent) && saved.evalOpponent >= 1 && saved.evalOpponent <= MAX_LEVEL)) {
-        prefs.evalOpponent = saved.evalOpponent;
-      }
-      if (Number.isInteger(saved.evalSelf) && saved.evalSelf >= 1 && saved.evalSelf <= MAX_LEVEL) {
-        prefs.evalSelf = saved.evalSelf;
+    const savedRaw = localStorage.getItem(PREFS_KEY);
+    if (savedRaw) {
+      const saved = JSON.parse(savedRaw);
+      if (saved && typeof saved === 'object' && (!('schemaVersion' in saved) || saved.schemaVersion === SCHEMA_VERSION)) {
+        if (typeof saved.sound === 'boolean') prefs.sound = saved.sound;
+        if (saved.startupMode === 'fixed' || saved.startupMode === 'last') prefs.startupMode = saved.startupMode;
+        if (Number.isInteger(saved.fixedLevel) && saved.fixedLevel >= 1 && saved.fixedLevel <= MAX_LEVEL) {
+          prefs.fixedLevel = saved.fixedLevel;
+        }
+        if (saved.evalProfile === 'fast' || saved.evalProfile === 'deep' || saved.evalProfile === 'ultra') {
+          prefs.evalProfile = saved.evalProfile;
+        }
+        if (saved.evalOpponent === 'auto' || (Number.isInteger(saved.evalOpponent) && saved.evalOpponent >= 1 && saved.evalOpponent <= MAX_LEVEL)) {
+          prefs.evalOpponent = saved.evalOpponent;
+        }
+        if (Number.isInteger(saved.evalSelf) && saved.evalSelf >= 1 && saved.evalSelf <= MAX_LEVEL) {
+          prefs.evalSelf = saved.evalSelf;
+        }
       }
     }
-  } catch {}
+  } catch {
+    try { localStorage.removeItem(PREFS_KEY); } catch {}
+  }
 
   function savePrefs() {
-    try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch {}
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify({ schemaVersion: SCHEMA_VERSION, ...prefs })); } catch {}
   }
 
   function effectiveEvalOpponent() {
@@ -260,6 +329,7 @@
     if (pvpMode !== 'ai') return;
     try {
       localStorage.setItem(STATE_KEY, JSON.stringify({
+        schemaVersion: SCHEMA_VERSION,
         startFen, moves, cursor, playerSide, level
       }));
     } catch {}
@@ -267,8 +337,11 @@
 
   function loadState() {
     try {
-      const raw = JSON.parse(localStorage.getItem(STATE_KEY) || 'null');
+      const savedRaw = localStorage.getItem(STATE_KEY);
+      if (!savedRaw) return false;
+      const raw = JSON.parse(savedRaw);
       if (!raw || typeof raw !== 'object') return false;
+      if ('schemaVersion' in raw && raw.schemaVersion !== SCHEMA_VERSION) return false;
       if (typeof raw.startFen === 'string' && E.parseFen(raw.startFen)) startFen = raw.startFen;
       if (Array.isArray(raw.moves)) moves = raw.moves.filter(m => typeof m === 'string');
       if (Number.isInteger(raw.cursor)) cursor = Math.max(0, Math.min(moves.length, raw.cursor));
@@ -278,6 +351,7 @@
       }
       return true;
     } catch {
+      try { localStorage.removeItem(STATE_KEY); } catch {}
       return false;
     }
   }
@@ -2281,12 +2355,26 @@
     renderStudyLibrary();
   };
 
-  // Keyboard navigation in Study Mode
+  // Global keyboard shortcuts ('?' opens Help, 'Esc' dismisses inline bars) & Study Mode navigation
   document.addEventListener('keydown', ev => {
-    if (mode !== 'study' || !studyData) return;
-    if (document.querySelector('dialog[open]')) return;
+    if (ev.defaultPrevented) return;
     const tag = ev.target && ev.target.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (ev.target && ev.target.isContentEditable);
+    if (ev.key === 'Escape' && !document.querySelector('dialog[open]')) {
+      if (el('copyFallbackRow') && !el('copyFallbackRow').hidden) el('copyFallbackRow').hidden = true;
+      if (el('pvpDrawResignBar') && !el('pvpDrawResignBar').hidden) el('pvpDrawResignBar').hidden = true;
+      if (el('errorEscapeBar') && !el('errorEscapeBar').hidden) el('errorEscapeBar').hidden = true;
+      return;
+    }
+    if (inField || document.querySelector('dialog[open]')) return;
+    if (!ev.ctrlKey && !ev.metaKey && !ev.altKey && (ev.key === '?' || (ev.shiftKey && ev.code === 'Slash'))) {
+      ev.preventDefault();
+      if (el('copyUrlStatus')) el('copyUrlStatus').textContent = '';
+      updateStartupStatus();
+      if (helpDialog) helpDialog.showModal();
+      return;
+    }
+    if (mode !== 'study' || !studyData) return;
     if (ev.key === 'ArrowLeft') { ev.preventDefault(); stepStudy(-1); }
     else if (ev.key === 'ArrowRight') { ev.preventDefault(); stepStudy(1); }
     else if (ev.key === 'Home') { ev.preventDefault(); jumpStudy(0); }
@@ -2566,7 +2654,7 @@
       }
       toast.classList.remove('is-open');
       toastTimer = null;
-    }, 2600);
+    }, 1800);
   }
 
   function tryCopySync(str) {

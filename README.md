@@ -8,7 +8,7 @@ A calm, minimal offline Chinese Chess (Xiangqi) web app built for phones, tablet
 
 ## Features
 
-- **Play vs. 5-level AI**: Beginner, Park Player, Club Amateur, Strong Player, and Expert. The pure JavaScript engine adapts its search time and node budget to your device speed without freezing the UI.
+- **Play vs. 6-level AI**: Beginner, Park Player, Club Amateur, Strong Player, Expert, and Master. The pure JavaScript engine adapts its search time and node budget to your device speed without freezing the UI.
 - **Full Chinese Chess rules**: Horse leg blocking, elephant eye blocking, cannon screen capture, facing generals, checkmate, stalemate, insufficient material, 60-move draw, and threefold repetition.
 - **Tactile wood board & controls**: Undo (full round, continuous), Redo (continuous), Swap sides (flips board 180°), and toggleable **Evaluate** mode that overlays win-rate percentages and arrows for the top 3 moves—or for a single selected piece.
 - **Endgame setup**: Place pieces freely from a wooden tray with legal-square highlighting and automatic board validation.
