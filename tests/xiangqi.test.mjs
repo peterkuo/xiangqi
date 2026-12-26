@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { runInNewContext } from 'node:vm';
 
 const req = createRequire(import.meta.url);
 const E = req('../engine.js');
@@ -186,4 +188,73 @@ test('importGameOrFen rejects malformed FENs with invalid turn or 10 columns (re
   const prose = E.importGameOrFen('Here is the FEN:\n3k5/9/9/9/9/9/9/9/R8/4K4 w - - 0 1\nEnjoy!');
   assert.equal(prose.ok, true);
   assert.equal(prose.kind, 'fen');
+});
+
+test('R106: default AI difficulty is beginner-friendly Lv.2 while saved level is respected', () => {
+  const cfgCode = readFileSync('config.js', 'utf8');
+  const ctx = {};
+  runInNewContext(cfgCode + '\nthis.XiangqiConfig = XiangqiConfig;', ctx);
+  assert.equal(ctx.XiangqiConfig.defaultLevel, 2);
+  const appSrc = readFileSync('app.js', 'utf8');
+  assert.match(appSrc, /defaultLevel:\s*2/);
+  assert.doesNotMatch(appSrc, /defaultLevel:\s*3/);
+});
+
+test('R106: ancient manual excerpts mark Highlight/精彩片段 and trap-02 is full 25-ply checkmate', () => {
+  const C = req('../classics.js');
+  for (const g of C.GAMES) {
+    if (g.cat === 'ancient') {
+      assert.match(g.sub['zh-TW'], /精彩片段/, g.id + ' missing 精彩片段 in zh-TW');
+      assert.match(g.sub['zh-CN'], /精彩片段/, g.id + ' missing 精彩片段 in zh-CN');
+      assert.match(g.sub.en, /Highlight/i, g.id + ' missing Highlight in en');
+    }
+  }
+  const qima = C.byId('trap-02-qima13');
+  assert.ok(qima);
+  assert.equal(qima.moves.length, 25);
+  assert.equal(qima.mate, true);
+});
+
+test('R106: 18-locale honest engine claims, consistent move wording, and zero cross-game residue', () => {
+  const { messages } = req('../locales.js');
+  const readme = readFileSync('README.md', 'utf8');
+  assert.doesNotMatch(readme, /\belo\b/i);
+  assert.match(readme, /Alpha-Beta/i);
+  assert.match(readme, /#level=1\.\.6/);
+
+  const requiredKeys = [
+    'level6', 'helpLevels', 'studyPliesUnit', 'studyReturnMain', 'studyBranchBanner',
+    'studyGuessMode', 'studyGuessHint', 'studyGuessHintPiece', 'studyGuessHintMove',
+    'studyGuessAssisted', 'studyGuessPrompt', 'studyGuessHit', 'studyGuessMiss', 'studyGuessDone'
+  ];
+  const crossGameRe = /詰将棋|\b(elo|shogi|othello|reversi|gomoku|backgammon|checkers|grandmaster max)\b/i;
+
+  for (const [lang, t] of Object.entries(messages)) {
+    for (const k of requiredKeys) {
+      assert.ok(t[k]?.trim(), `${lang}.${k} must be non-empty`);
+    }
+    assert.match(t.helpLevels, /Alpha-Beta/i, `${lang}.helpLevels should state Alpha-Beta engine`);
+    if (lang !== 'en') {
+      assert.notEqual(t.helpLevels, messages.en.helpLevels, `${lang}.helpLevels must be translated`);
+      assert.notEqual(t.level6, messages.en.level6, `${lang}.level6 must be translated`);
+      assert.notEqual(t.studyPliesUnit, messages.en.studyPliesUnit, `${lang}.studyPliesUnit must be translated`);
+      assert.notEqual(t.studyGuessHint, messages.en.studyGuessHint, `${lang}.studyGuessHint must be translated`);
+    }
+    for (const [k, v] of Object.entries(t)) {
+      assert.doesNotMatch(v, crossGameRe, `Cross-game/ELO residue in ${lang}.${k}: ${v}`);
+    }
+  }
+  assert.doesNotMatch(messages.en.studyReturnMain, /\bply\b/i);
+  assert.doesNotMatch(messages.en.studyBranchBanner, /\bply\b/i);
+});
+
+test('R106: index.html and app.js implement anti-spoiler eval suspension and 2-stage guess hints', () => {
+  const html = readFileSync('index.html', 'utf8');
+  assert.match(html, /id="studyGuessHintBtn"[^>]*hidden[^>]*data-text="studyGuessHint"/);
+  const appSrc = readFileSync('app.js', 'utf8');
+  assert.match(appSrc, /let studyEvalSuspended = false;/);
+  assert.match(appSrc, /let studyGuessHintStage = 0;/);
+  assert.match(appSrc, /let studyGuessHints = 0;/);
+  assert.match(appSrc, /function exitStudyGuessMode/);
+  assert.match(appSrc, /el\('studyEvalBtn'\)\.disabled = studyGuessMode;/);
 });
