@@ -895,20 +895,13 @@
   function renderMoveLog() {
     const logEl = el('moveLog');
     if (!logEl) return;
-    if (mode !== 'play') {
+    if (mode !== 'play' || moves.length === 0) {
       logEl.hidden = true;
+      logEl.innerHTML = '';
       return;
     }
     logEl.hidden = false;
     logEl.innerHTML = '';
-    const t = T();
-    if (moves.length === 0) {
-      const empty = document.createElement('span');
-      empty.className = 'move-log-empty';
-      empty.textContent = t.moveLogEmpty;
-      logEl.appendChild(empty);
-      return;
-    }
     const entries = describeMoveList(startFen, moves);
     let activeEl = null;
     for (const entry of entries) {
@@ -929,23 +922,29 @@
     const mb = el('modeBadge');
     if (mb) {
       if (mode === 'setup') {
+        mb.hidden = false;
         mb.className = 'mode-badge is-endgame';
         mb.textContent = t.modeTagSetup;
       } else if (mode === 'study') {
+        mb.hidden = false;
         mb.className = 'mode-badge is-study';
         mb.textContent = studyGuessMode ? t.modeTagGuess : t.modeTagStudy;
       } else if (pvpMode === 'online') {
+        mb.hidden = false;
         mb.className = 'mode-badge is-pvp';
         mb.textContent = pvpSpectator ? t.modeTagSpectator : t.modeTagOnline;
       } else if (pvpMode === 'local') {
+        mb.hidden = false;
         mb.className = 'mode-badge is-pvp';
         mb.textContent = t.modeTagLocal;
       } else if (startFen !== E.INITIAL_FEN) {
+        mb.hidden = false;
         mb.className = 'mode-badge is-endgame';
         mb.textContent = t.modeTagEndgame;
       } else {
+        mb.hidden = true;
         mb.className = 'mode-badge';
-        mb.textContent = t.modeTagAi;
+        mb.textContent = '';
       }
     }
     if (mode === 'study' || mode === 'setup') {
@@ -973,6 +972,7 @@
       setupBar.hidden = false;
       studyBar.hidden = true;
       if (el('moveLog')) el('moveLog').hidden = true;
+      if (el('evalAssumePill')) el('evalAssumePill').hidden = true;
       if (el('resumeAiBtn')) el('resumeAiBtn').hidden = true;
       el('backToStudyBtn').hidden = true;
       el('setupSideBtn').textContent = setupPlayerSide === 'w' ? t.youPlayRed : t.youPlayBlack;
@@ -986,6 +986,7 @@
       setupBar.hidden = true;
       studyBar.hidden = false;
       if (el('moveLog')) el('moveLog').hidden = true;
+      if (el('evalAssumePill')) el('evalAssumePill').hidden = true;
       if (el('resumeAiBtn')) el('resumeAiBtn').hidden = true;
       el('backToStudyBtn').hidden = true;
       statusText.className = gameStatus.inCheck ? 'check-alert' : '';
@@ -1037,6 +1038,25 @@
         selfSel.hidden = false;
         oppSel.hidden = true;
         selfSel.className = 'eval-mini-sel ' + (playerSide === 'w' ? 'is-red' : 'is-black');
+      }
+    }
+    const assumePill = el('evalAssumePill');
+    if (assumePill) {
+      const showAssume = evalEnabled && pvpMode !== 'online';
+      assumePill.hidden = !showAssume;
+      if (showAssume) {
+        const oppLv = prefs.evalOpponent === 'auto' ? MAX_LEVEL : prefs.evalOpponent;
+        if (pvpMode === 'local') {
+          assumePill.textContent = `◎ L${prefs.evalSelf}/L${oppLv}`;
+          const tip = `${t.evalSelfLabel}: ${t['level' + prefs.evalSelf]} · ${t.evalOppLabel}: ${t['level' + oppLv]}`;
+          assumePill.title = tip;
+          assumePill.setAttribute('aria-label', tip);
+        } else {
+          assumePill.textContent = `◎ ${t.evalSelfShort} L${prefs.evalSelf}`;
+          const tip = `${t.evalSelfLabel}: ${t['level' + prefs.evalSelf]}`;
+          assumePill.title = tip;
+          assumePill.setAttribute('aria-label', tip);
+        }
       }
     }
     el('backToStudyBtn').hidden = !studyReturnPoint || pvpMode !== 'ai';
@@ -1589,7 +1609,6 @@
   levelSelect.onchange = () => {
     level = Number(levelSelect.value) || 3;
     saveState();
-    updateStartupStatus();
     if (evalEnabled && mode === 'play' && pvpMode === 'ai') refreshEvaluation();
   };
 
@@ -1627,6 +1646,73 @@
     };
   }
 
+  function bindHoldConfirm(btn, needsHoldFn, onConfirm) {
+    if (!btn) return;
+    let holdTimer = null;
+    let holdDone = false;
+    let pointerActive = false;
+
+    const cancelHold = (notifyShort = false) => {
+      const wasHolding = holdTimer !== null;
+      if (holdTimer !== null) {
+        clearTimeout(holdTimer);
+        holdTimer = null;
+      }
+      pointerActive = false;
+      btn.classList.remove('is-holding');
+      if (notifyShort && wasHolding && !holdDone) {
+        showToast(T().holdNewGame, btn);
+      }
+    };
+
+    const startHold = () => {
+      if (!needsHoldFn()) return;
+      cancelHold(false);
+      holdDone = false;
+      pointerActive = true;
+      btn.classList.add('is-holding');
+      holdTimer = setTimeout(() => {
+        holdTimer = null;
+        pointerActive = false;
+        holdDone = true;
+        btn.classList.remove('is-holding');
+        onConfirm();
+        setTimeout(() => { holdDone = false; }, 350);
+      }, 650);
+    };
+
+    btn.addEventListener('pointerdown', ev => {
+      if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+      if (!needsHoldFn()) return;
+      ev.preventDefault();
+      startHold();
+    });
+    btn.addEventListener('pointerup', () => cancelHold(true));
+    btn.addEventListener('pointerleave', () => cancelHold(false));
+    btn.addEventListener('pointercancel', () => cancelHold(false));
+    btn.addEventListener('keydown', ev => {
+      if (ev.repeat || (ev.key !== 'Enter' && ev.key !== ' ')) return;
+      if (!needsHoldFn()) return;
+      ev.preventDefault();
+      startHold();
+    });
+    btn.addEventListener('keyup', ev => {
+      if (ev.key === 'Enter' || ev.key === ' ') cancelHold(true);
+    });
+    btn.addEventListener('blur', () => cancelHold(false));
+    btn.onclick = ev => {
+      if (holdDone || pointerActive) { ev.preventDefault(); return; }
+      if (needsHoldFn()) {
+        ev.preventDefault();
+        showToast(T().holdNewGame, btn);
+        return;
+      }
+      onConfirm();
+    };
+  }
+
+  const needsHoldNewGame = () => cursor > 0 && !gameStatus.over && !pvpOutcome;
+
   if (el('newGameQuickBtn')) {
     el('newGameQuickBtn').onclick = () => {
       const parsedStart = E.parseFen(startFen) || E.parseFen(E.INITIAL_FEN);
@@ -1636,23 +1722,37 @@
       syncNewGameOptionButtons();
       const restartBtn = el('restartEndgameBtn');
       const stdBtn = el('newGameBtn');
-      if (restartBtn) restartBtn.hidden = !isCustomStart;
+      const editBtn = el('editEndgameBtn');
+      if (restartBtn) {
+        restartBtn.hidden = !isCustomStart;
+        restartBtn.classList.remove('is-holding');
+      }
+      if (editBtn) editBtn.hidden = !isCustomStart;
       if (stdBtn) {
-        stdBtn.className = isCustomStart ? '' : 'primary-btn';
-        stdBtn.textContent = isCustomStart ? T().editEndgameAgain : T().newGame;
+        stdBtn.className = isCustomStart ? 'hold-confirm-btn' : 'primary-btn hold-confirm-btn';
+        const labelEl = stdBtn.querySelector('.hold-label');
+        const txt = isCustomStart ? T().newStandardGame : T().newGame;
+        if (labelEl) labelEl.textContent = txt;
+        else stdBtn.textContent = txt;
       }
       newGameDialog.showModal();
     };
   }
 
-  if (el('restartEndgameBtn')) {
-    el('restartEndgameBtn').onclick = () => {
-      pvpOutcome = null;
-      reviewingHistory = false;
+  bindHoldConfirm(el('restartEndgameBtn'), needsHoldNewGame, () => {
+    pvpOutcome = null;
+    reviewingHistory = false;
+    const parsed = E.parseFen(startFen) || E.parseFen(E.INITIAL_FEN);
+    const resetFen = E.boardToFen(parsed.board, newGameFirst, parsed.halfmove, parsed.fullmove);
+    startFreshGame(resetFen, newGameSide, [], Boolean(studyReturnPoint));
+    if (newGameDialog && newGameDialog.open) newGameDialog.close();
+  });
+
+  if (el('editEndgameBtn')) {
+    el('editEndgameBtn').onclick = () => {
       const parsed = E.parseFen(startFen) || E.parseFen(E.INITIAL_FEN);
-      const resetFen = E.boardToFen(parsed.board, newGameFirst, parsed.halfmove, parsed.fullmove);
-      startFreshGame(resetFen, newGameSide, [], Boolean(studyReturnPoint));
       if (newGameDialog && newGameDialog.open) newGameDialog.close();
+      enterSetupMode(parsed.board, newGameFirst);
     };
   }
 
@@ -1682,24 +1782,16 @@
     gameDialog.showModal();
   };
 
-  if (el('newGameBtn')) {
-    el('newGameBtn').onclick = () => {
-      if (startFen !== E.INITIAL_FEN) {
-        const parsed = E.parseFen(startFen) || E.parseFen(E.INITIAL_FEN);
-        if (newGameDialog && newGameDialog.open) newGameDialog.close();
-        enterSetupMode(parsed.board, newGameFirst);
-        return;
-      }
-      pvpOutcome = null;
-      reviewingHistory = false;
-      if (pvpMode === 'local') {
-        if (localFlipTimer) { clearTimeout(localFlipTimer); localFlipTimer = null; }
-        localFlipped = (localOrient === 'flip' && newGameFirst === 'b');
-      }
-      startFreshGame(makeStandardFen(newGameFirst), newGameSide, []);
-      if (newGameDialog && newGameDialog.open) newGameDialog.close();
-    };
-  }
+  bindHoldConfirm(el('newGameBtn'), needsHoldNewGame, () => {
+    pvpOutcome = null;
+    reviewingHistory = false;
+    if (pvpMode === 'local') {
+      if (localFlipTimer) { clearTimeout(localFlipTimer); localFlipTimer = null; }
+      localFlipped = (localOrient === 'flip' && newGameFirst === 'b');
+    }
+    startFreshGame(makeStandardFen(newGameFirst), newGameSide, []);
+    if (newGameDialog && newGameDialog.open) newGameDialog.close();
+  });
 
   function disconnectPvpIfActive(forceAi = false) {
     if (pvpSession) { pvpSession.close(); pvpSession = null; }
@@ -2370,9 +2462,15 @@
     if (!ev.ctrlKey && !ev.metaKey && !ev.altKey && (ev.key === '?' || (ev.shiftKey && ev.code === 'Slash'))) {
       ev.preventDefault();
       if (el('copyUrlStatus')) el('copyUrlStatus').textContent = '';
-      updateStartupStatus();
       if (helpDialog) helpDialog.showModal();
       return;
+    }
+    if (mode === 'play' && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+      const k = ev.key.toLowerCase();
+      if (k === 'z' && !undoBtn.hidden && !undoBtn.disabled) { ev.preventDefault(); undoBtn.click(); return; }
+      if (k === 'y' && !redoBtn.hidden && !redoBtn.disabled) { ev.preventDefault(); redoBtn.click(); return; }
+      if (k === 'f' && !swapBtn.hidden && !swapBtn.disabled) { ev.preventDefault(); swapBtn.click(); return; }
+      if (k === 'e' && !evalBtn.hidden && !evalBtn.disabled) { ev.preventDefault(); evalBtn.click(); return; }
     }
     if (mode !== 'study' || !studyData) return;
     if (ev.key === 'ArrowLeft') { ev.preventDefault(); stepStudy(-1); }
@@ -2459,13 +2557,26 @@
   }
 
   let notationDialogMode = 'notation'; // 'share' | 'notation'
+  function currentShareUrl(snap) {
+    const includeMoves = Boolean(el('shareIncludeMovesCheck') && el('shareIncludeMovesCheck').checked);
+    if (includeMoves) {
+      const ucciMoves = snap.moves.map(m => E.moveToUcci(m));
+      const classicId = (mode === 'study' && studyData && !studyBranch) ? (studyData.id || '') : '';
+      const ply = mode === 'study' ? (studyBranch ? ucciMoves.length : studyCursor) : ucciMoves.length;
+      return buildStudyShareUrl(snap.startFen, ucciMoves, ply, classicId);
+    }
+    return buildShareUrl(true, snap.fen, snap.shareSide);
+  }
+
   function syncExportMomentUI() {
     const canBeforeAi = mode === 'play' && pvpMode === 'ai' && cursor > 0 && turn === playerSide;
     const row = el('exportMomentRow');
-    row.hidden = !canBeforeAi;
+    if (row) row.hidden = !canBeforeAi;
     if (!canBeforeAi) exportMoment = 'current';
-    el('momentCurrentBtn').setAttribute('aria-pressed', exportMoment === 'current' ? 'true' : 'false');
-    el('momentBeforeAiBtn').setAttribute('aria-pressed', exportMoment === 'beforeAi' ? 'true' : 'false');
+    if (el('momentBeforeAiCheck')) el('momentBeforeAiCheck').checked = exportMoment === 'beforeAi';
+    const hasMoves = (mode === 'study' && studyData && studyData.moves.length > 0) || (mode === 'play' && cursor > 0);
+    if (el('shareStudyRow')) el('shareStudyRow').hidden = !hasMoves;
+    if (!hasMoves && el('shareIncludeMovesCheck')) el('shareIncludeMovesCheck').checked = false;
     const roomBox = el('exportRoomBox');
     if (roomBox) {
       const showRoom = notationDialogMode === 'share' && mode === 'play' && pvpMode === 'online' && Boolean(pvpRoomCode);
@@ -2476,12 +2587,19 @@
     }
     if (qrDialog && qrDialog.open) {
       const snap = getExportSnapshot();
-      el('qrBox').innerHTML = renderEndgameQrSvg(buildShareUrl(true, snap.fen, snap.shareSide));
+      el('qrBox').innerHTML = renderEndgameQrSvg(currentShareUrl(snap));
     }
   }
 
-  el('momentCurrentBtn').onclick = () => { exportMoment = 'current'; syncExportMomentUI(); };
-  el('momentBeforeAiBtn').onclick = () => { exportMoment = 'beforeAi'; syncExportMomentUI(); };
+  if (el('momentBeforeAiCheck')) {
+    el('momentBeforeAiCheck').onchange = () => {
+      exportMoment = el('momentBeforeAiCheck').checked ? 'beforeAi' : 'current';
+      syncExportMomentUI();
+    };
+  }
+  if (el('shareIncludeMovesCheck')) {
+    el('shareIncludeMovesCheck').onchange = () => syncExportMomentUI();
+  }
 
   function openNotationDialog(viewMode = 'notation') {
     if (mode === 'setup') {
@@ -2501,6 +2619,7 @@
     if (pvpDialog && pvpDialog.open) pvpDialog.close();
     notationDialogMode = viewMode === 'share' ? 'share' : 'notation';
     exportMoment = 'current';
+    if (el('shareIncludeMovesCheck')) el('shareIncludeMovesCheck').checked = false;
     const isShare = notationDialogMode === 'share';
     const hideImport = isShare || pvpMode === 'online';
     if (el('exportShareGroup')) el('exportShareGroup').hidden = !isShare;
@@ -2550,7 +2669,7 @@
 
   el('showQrBtn').onclick = () => {
     const snap = getExportSnapshot();
-    el('qrBox').innerHTML = renderEndgameQrSvg(buildShareUrl(true, snap.fen, snap.shareSide));
+    el('qrBox').innerHTML = renderEndgameQrSvg(currentShareUrl(snap));
     if (qrDialog) qrDialog.showModal();
   };
   if (qrDialog) {
@@ -2877,15 +2996,8 @@
   el('copyFenBtn').onclick = () => copyText(currentFenText(), el('exportStatus'), T().copiedFen);
   el('copyShareUrlBtn').onclick = () => {
     const snap = getExportSnapshot();
-    copyText(buildShareUrl(true, snap.fen, snap.shareSide), el('exportStatus'), T().copiedUrl);
-  };
-
-  el('copyStudyUrlBtn').onclick = () => {
-    const snap = getExportSnapshot();
-    const ucciMoves = snap.moves.map(m => E.moveToUcci(m));
-    const classicId = (mode === 'study' && studyData && !studyBranch) ? (studyData.id || '') : '';
-    const ply = mode === 'study' ? (studyBranch ? ucciMoves.length : studyCursor) : ucciMoves.length;
-    copyText(buildStudyShareUrl(snap.startFen, ucciMoves, ply, classicId), el('exportStatus'), T().copiedStudyUrl);
+    const includeMoves = Boolean(el('shareIncludeMovesCheck') && el('shareIncludeMovesCheck').checked);
+    copyText(currentShareUrl(snap), el('exportStatus'), includeMoves ? T().copiedStudyUrl : T().copiedUrl);
   };
 
   el('importFile').onchange = async ev => {
@@ -3144,11 +3256,17 @@
   const soundToggle = el('soundToggle');
   const evalProfileSelect = el('evalProfileSelect');
   const evalSelfSelect = el('evalSelfSelect');
-  const evalToggleBtn = el('evalToggleBtn');
+  const evalSelfPrefSelect = el('evalSelfPrefSelect');
   const evalOpponentSelect = el('evalOpponentSelect');
-  const evalOpponentPrefSelect = el('evalOpponentPrefSelect');
-  const startupModeSelect = el('startupModeSelect');
-  const saveStartupBtn = el('saveStartupBtn');
+  const evalOppPrefSelect = el('evalOppPrefSelect');
+
+  if (el('evalAssumePill')) {
+    el('evalAssumePill').onclick = () => {
+      if (el('copyUrlStatus')) el('copyUrlStatus').textContent = '';
+      helpDialog.showModal();
+      if (evalSelfPrefSelect) evalSelfPrefSelect.focus();
+    };
+  }
 
   soundToggle.checked = prefs.sound;
   soundToggle.onchange = () => { prefs.sound = soundToggle.checked; savePrefs(); };
@@ -3159,59 +3277,29 @@
     savePrefs();
     if (evalEnabled && (mode === 'play' || mode === 'study')) refreshEvaluation();
   };
-  if (evalToggleBtn) {
-    evalToggleBtn.onclick = () => {
-      if (mode === 'play') evalBtn.onclick();
-      else if (mode === 'study' && el('studyEvalBtn')) el('studyEvalBtn').onclick();
-    };
-  }
-  if (evalSelfSelect) {
-    evalSelfSelect.onchange = () => {
-      prefs.evalSelf = Math.max(1, Math.min(MAX_LEVEL, Number(evalSelfSelect.value) || MAX_LEVEL));
-      savePrefs();
-      if (evalEnabled && (mode === 'play' || mode === 'study')) refreshEvaluation();
-    };
-  }
+  const onEvalSelfChange = sourceSel => {
+    prefs.evalSelf = Math.max(1, Math.min(MAX_LEVEL, Number(sourceSel.value) || MAX_LEVEL));
+    if (evalSelfSelect) evalSelfSelect.value = String(prefs.evalSelf);
+    if (evalSelfPrefSelect) evalSelfPrefSelect.value = String(prefs.evalSelf);
+    savePrefs();
+    updateStatusAndButtons();
+    if (evalEnabled && (mode === 'play' || mode === 'study')) refreshEvaluation();
+  };
+  if (evalSelfSelect) evalSelfSelect.onchange = () => onEvalSelfChange(evalSelfSelect);
+  if (evalSelfPrefSelect) evalSelfPrefSelect.onchange = () => onEvalSelfChange(evalSelfPrefSelect);
+
   const onEvalOpponentChange = sourceSel => {
     const v = sourceSel.value;
     prefs.evalOpponent = v === 'auto' ? 'auto' : Math.max(1, Math.min(MAX_LEVEL, Number(v) || MAX_LEVEL));
-    if (evalOpponentSelect) evalOpponentSelect.value = String(prefs.evalOpponent);
-    if (evalOpponentPrefSelect) evalOpponentPrefSelect.value = String(prefs.evalOpponent);
+    const oppVal = prefs.evalOpponent === 'auto' ? String(MAX_LEVEL) : String(prefs.evalOpponent);
+    if (evalOpponentSelect) evalOpponentSelect.value = oppVal;
+    if (evalOppPrefSelect) evalOppPrefSelect.value = oppVal;
     savePrefs();
+    updateStatusAndButtons();
     if (evalEnabled && (mode === 'play' || mode === 'study')) refreshEvaluation();
   };
   if (evalOpponentSelect) evalOpponentSelect.onchange = () => onEvalOpponentChange(evalOpponentSelect);
-  if (evalOpponentPrefSelect) evalOpponentPrefSelect.onchange = () => onEvalOpponentChange(evalOpponentPrefSelect);
-  if (startupModeSelect) {
-    startupModeSelect.value = prefs.startupMode;
-    startupModeSelect.onchange = () => {
-      prefs.startupMode = startupModeSelect.value === 'fixed' ? 'fixed' : 'last';
-      savePrefs();
-      updateStartupStatus();
-    };
-  }
-  if (saveStartupBtn) {
-    saveStartupBtn.onclick = () => {
-      prefs.startupMode = 'fixed';
-      prefs.fixedLevel = level;
-      if (startupModeSelect) startupModeSelect.value = 'fixed';
-      savePrefs();
-      updateStartupStatus(true);
-    };
-  }
-
-  function updateStartupStatus(justSaved = false) {
-    if (!el('startupStatus')) return;
-    const t = T();
-    const lvName = t['level' + prefs.fixedLevel];
-    if (justSaved) {
-      el('startupStatus').textContent = t.startupSaved.replace('{level}', lvName);
-    } else if (prefs.startupMode === 'fixed') {
-      el('startupStatus').textContent = t.startupFixedInfo.replace('{level}', lvName);
-    } else {
-      el('startupStatus').textContent = t.startupLastInfo;
-    }
-  }
+  if (evalOppPrefSelect) evalOppPrefSelect.onchange = () => onEvalOpponentChange(evalOppPrefSelect);
 
   // --- Translation ---
   el('version').textContent = RELEASE;
@@ -3227,30 +3315,24 @@
       levelSelect.add(new Option(`${i}. ${t['level' + i]}`, String(i)));
     }
     levelSelect.value = String(level);
-    if (evalSelfSelect) {
-      evalSelfSelect.innerHTML = '';
-      for (const i of CFG.levels) {
-        evalSelfSelect.add(new Option(t['level' + i], String(i)));
-      }
-      evalSelfSelect.value = String(prefs.evalSelf);
-      evalSelfSelect.title = t.evalSelfLabel;
-    }
-    if (evalOpponentSelect) {
-      evalOpponentSelect.innerHTML = '';
-      for (const i of CFG.levels) {
-        evalOpponentSelect.add(new Option(t['level' + i], String(i)));
-      }
-      const oppVal = prefs.evalOpponent === 'auto' ? String(MAX_LEVEL) : String(prefs.evalOpponent);
-      evalOpponentSelect.value = oppVal;
-      evalOpponentSelect.title = t.evalOppLabel;
-    }
-    for (const selId of ['pvpAssistCapSelect', 'pvpMidCap']) {
-      const sel = el(selId);
+    for (const sel of [evalSelfSelect, evalSelfPrefSelect]) {
       if (!sel) continue;
-      const cur = sel.value || String(pvpRules.assistCap || 3);
       sel.innerHTML = '';
-      for (const i of CFG.levels) sel.add(new Option(`${i}. ${t['level' + i]}`, String(i)));
-      sel.value = cur;
+      for (const i of CFG.levels) {
+        sel.add(new Option(t['level' + i], String(i)));
+      }
+      sel.value = String(prefs.evalSelf);
+      sel.title = t.evalSelfLabel;
+    }
+    const oppVal = prefs.evalOpponent === 'auto' ? String(MAX_LEVEL) : String(prefs.evalOpponent);
+    for (const sel of [evalOpponentSelect, evalOppPrefSelect]) {
+      if (!sel) continue;
+      sel.innerHTML = '';
+      for (const i of CFG.levels) {
+        sel.add(new Option(t['level' + i], String(i)));
+      }
+      sel.value = oppVal;
+      sel.title = t.evalOppLabel;
     }
   }
 
@@ -3280,7 +3362,6 @@
       if (val !== undefined) node.innerHTML = val;
     }
     populateLevels();
-    updateStartupStatus();
     updateStatusAndButtons();
     renderBoard();
   }
@@ -3303,7 +3384,6 @@
   window.addEventListener('hashchange', checkHashLaunch);
   el('help').onclick = () => {
     el('copyUrlStatus').textContent = '';
-    updateStartupStatus();
     helpDialog.showModal();
   };
 

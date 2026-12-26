@@ -65,11 +65,11 @@ main {
   justify-content: space-between;
   gap: 6px;
   padding: 0 4px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .topbar button, .topbar select {
-  min-height: 40px;
+  min-height: var(--tap-min);
   padding: 4px 8px;
 }
 #quickShareBtn, #help {
@@ -138,7 +138,8 @@ main {
   margin-inline-start: auto;
   min-width: 0;
   max-width: 100%;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex-shrink: 1;
 }
 
 button, select, #offline, .file-btn {
@@ -185,11 +186,11 @@ button, select, #offline, .file-btn {
 select {
   font-size: 0.88rem;
   padding-inline: 8px;
-  max-width: 9.5rem;
+  max-width: 9.2rem;
 }
 
 #language {
-  max-width: 6.4rem;
+  max-width: 11.5rem;
 }
 
 button:active, .file-btn:active {
@@ -252,6 +253,12 @@ button:disabled {
   background: var(--accent);
   color: var(--accent-ink);
   white-space: nowrap;
+}
+
+.eval-assume-pill {
+  background: var(--btn);
+  color: var(--ink);
+  border: 1px solid var(--line);
 }
 
 .board-stage {
@@ -730,24 +737,7 @@ p { margin: 0.35rem 0; }
   border-color: rgba(34, 37, 40, 0.3);
 }
 
-@media (max-width: 719px), (orientation: portrait) {
-  .action-bar.eval-open .eval-mini-sel:not([hidden]) {
-    display: block;
-    order: 10;
-  }
-
-  .action-bar.eval-open .eval-slot.is-pair #evalSelfSelect {
-    grid-column: 1 / -1;
-  }
-
-  .action-bar.eval-open .eval-slot.is-triple #evalSelfSelect {
-    grid-column: 1 / span 3;
-  }
-
-  .action-bar.eval-open .eval-slot.is-triple #evalOpponentSelect {
-    grid-column: 4 / span 3;
-  }
-}
+/* Portrait keeps eval assumptions in Help preferences (accessed via #evalAssumePill) so toggling Eval never shifts the board */
 
 /* Move history log (portrait: single-row horizontal scroll; landscape: vertical scroll) */
 .move-log {
@@ -985,6 +975,52 @@ p { margin: 0.35rem 0; }
   grid-column: 1 / -1;
 }
 
+.export-card-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.export-card-primary strong {
+  color: var(--accent-ink);
+}
+
+.export-card-primary span {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.export-card-primary:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  filter: brightness(0.94);
+}
+
+.share-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 6px;
+}
+
+.share-opt-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  font-size: 0.84rem;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+  margin-top: 4px;
+}
+
+.share-opt-row input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+  margin: 0;
+}
+
 .export-pair-card {
   display: flex;
   flex-direction: column;
@@ -1216,6 +1252,24 @@ pre {
 #update:disabled { opacity: 0.6; }
 #updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.92rem; }
 
+.help-details {
+  margin-block: 0.75rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.help-details summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 11px;
+  min-height: var(--tap-min);
+  font-weight: 600;
+  cursor: pointer;
+}
+.help-details[open] {
+  padding-bottom: 8px;
+}
+
 #versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
 #versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
 #versions[open] { padding-bottom: 10px; }
@@ -1282,10 +1336,8 @@ pre {
     min-width: 0;
     max-width: none;
   }
-  #language {
-    flex: 0.85 1 0;
-    min-width: 0;
-    max-width: 92px;
+  .eval-assume-pill {
+    display: none !important;
   }
   .status-bar {
     grid-column: 2;

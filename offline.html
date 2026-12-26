@@ -81,11 +81,11 @@ main {
   justify-content: space-between;
   gap: 6px;
   padding: 0 4px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .topbar button, .topbar select {
-  min-height: 40px;
+  min-height: var(--tap-min);
   padding: 4px 8px;
 }
 #quickShareBtn, #help {
@@ -154,7 +154,8 @@ main {
   margin-inline-start: auto;
   min-width: 0;
   max-width: 100%;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex-shrink: 1;
 }
 
 button, select, #offline, .file-btn {
@@ -201,11 +202,11 @@ button, select, #offline, .file-btn {
 select {
   font-size: 0.88rem;
   padding-inline: 8px;
-  max-width: 9.5rem;
+  max-width: 9.2rem;
 }
 
 #language {
-  max-width: 6.4rem;
+  max-width: 11.5rem;
 }
 
 button:active, .file-btn:active {
@@ -268,6 +269,12 @@ button:disabled {
   background: var(--accent);
   color: var(--accent-ink);
   white-space: nowrap;
+}
+
+.eval-assume-pill {
+  background: var(--btn);
+  color: var(--ink);
+  border: 1px solid var(--line);
 }
 
 .board-stage {
@@ -746,24 +753,7 @@ p { margin: 0.35rem 0; }
   border-color: rgba(34, 37, 40, 0.3);
 }
 
-@media (max-width: 719px), (orientation: portrait) {
-  .action-bar.eval-open .eval-mini-sel:not([hidden]) {
-    display: block;
-    order: 10;
-  }
-
-  .action-bar.eval-open .eval-slot.is-pair #evalSelfSelect {
-    grid-column: 1 / -1;
-  }
-
-  .action-bar.eval-open .eval-slot.is-triple #evalSelfSelect {
-    grid-column: 1 / span 3;
-  }
-
-  .action-bar.eval-open .eval-slot.is-triple #evalOpponentSelect {
-    grid-column: 4 / span 3;
-  }
-}
+/* Portrait keeps eval assumptions in Help preferences (accessed via #evalAssumePill) so toggling Eval never shifts the board */
 
 /* Move history log (portrait: single-row horizontal scroll; landscape: vertical scroll) */
 .move-log {
@@ -1001,6 +991,52 @@ p { margin: 0.35rem 0; }
   grid-column: 1 / -1;
 }
 
+.export-card-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.export-card-primary strong {
+  color: var(--accent-ink);
+}
+
+.export-card-primary span {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.export-card-primary:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  filter: brightness(0.94);
+}
+
+.share-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 6px;
+}
+
+.share-opt-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  font-size: 0.84rem;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+  margin-top: 4px;
+}
+
+.share-opt-row input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+  margin: 0;
+}
+
 .export-pair-card {
   display: flex;
   flex-direction: column;
@@ -1232,6 +1268,24 @@ pre {
 #update:disabled { opacity: 0.6; }
 #updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.92rem; }
 
+.help-details {
+  margin-block: 0.75rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.help-details summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 11px;
+  min-height: var(--tap-min);
+  font-weight: 600;
+  cursor: pointer;
+}
+.help-details[open] {
+  padding-bottom: 8px;
+}
+
 #versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
 #versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
 #versions[open] { padding-bottom: 10px; }
@@ -1298,10 +1352,8 @@ pre {
     min-width: 0;
     max-width: none;
   }
-  #language {
-    flex: 0.85 1 0;
-    min-width: 0;
-    max-width: 92px;
+  .eval-assume-pill {
+    display: none !important;
   }
   .status-bar {
     grid-column: 2;
@@ -1609,7 +1661,7 @@ pre {
     <header class="topbar">
       <div class="title-group">
         <strong id="appTitle" data-text="appTitle">Xiangqi</strong>
-        <span id="modeBadge" class="mode-badge"></span>
+        <span id="modeBadge" class="mode-badge" hidden></span>
         <span class="version-line" dir="ltr"><small id="version"></small> <small class="author-tag">by TaiOne</small></span>
       </div>
       <div class="top-controls">
@@ -1621,7 +1673,6 @@ pre {
           <option value="flip" data-text="pvpOrientFlip">Auto-flip (phone)</option>
         </select>
         <button id="pvpRulesBtn" type="button" class="mini-pill" hidden data-text="pvpRulesBtn">Rules</button>
-        <select id="language" aria-label="Language"></select>
         <button id="quickShareBtn" type="button" aria-label="Share" title="Share"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l7 7-7 7"/><path d="M21 12H10a7 7 0 0 0-7 7v1"/></svg></button>
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
@@ -1630,6 +1681,7 @@ pre {
     <div class="status-bar" role="status" aria-live="polite">
       <span id="statusText"></span>
       <div class="status-right">
+        <button id="evalAssumePill" type="button" class="mini-pill eval-assume-pill" hidden></button>
         <button id="resumeAiBtn" type="button" class="mini-pill" hidden data-text="resumeAiFromHere">▶ Let AI move</button>
         <button id="backToStudyBtn" type="button" class="mini-pill" hidden data-text="backToStudy">↩ Back to study</button>
         <span id="statusMeta" dir="ltr"></span>
@@ -1778,6 +1830,10 @@ pre {
 
     <section class="help-group prefs-box">
       <h3 data-text="prefsTitle">Preferences</h3>
+      <div class="pref-row">
+        <span data-text="language">Language</span>
+        <select id="language" aria-label="Language"></select>
+      </div>
       <label class="toggle-row">
         <span data-text="soundLabel">Wood piece sound</span>
         <input id="soundToggle" type="checkbox" checked>
@@ -1790,10 +1846,18 @@ pre {
           <option value="ultra" data-text="evalUltra">Maximum (~6.5s)</option>
         </select>
       </div>
+      <div class="pref-row">
+        <span data-text="evalSelfLabel">Assume my strength</span>
+        <select id="evalSelfPrefSelect" aria-label="Assume my strength"></select>
+      </div>
+      <div class="pref-row">
+        <span data-text="evalOppLabel">Assume opponent</span>
+        <select id="evalOppPrefSelect" aria-label="Assume opponent"></select>
+      </div>
     </section>
 
-    <section class="help-group">
-      <h3 data-text="shortcutsTitle">Shortcuts &amp; Automation</h3>
+    <details id="shortcutsDetails" class="help-details">
+      <summary data-text="shortcutsTitle">Shortcuts &amp; Automation</summary>
       <p data-html="shortcutsUrlHelp"></p>
       <div class="btn-row">
         <button id="copySettingsUrlBtn" type="button" class="small-btn" data-text="copySettingsUrl">Copy current settings URL</button>
@@ -1803,7 +1867,7 @@ pre {
       <p data-html="siriStep2"></p>
       <p data-html="siriStep3"></p>
       <p class="muted" data-text="siriLocalNote"></p>
-    </section>
+    </details>
 
     <p data-text="fixedVersion"></p>
 
@@ -1839,7 +1903,7 @@ SOFTWARE.</pre></details>
   <!-- Dedicated New Game Dialog (Hold-to-confirm when game in progress) -->
   <dialog id="newGameDialog" aria-labelledby="newGameDialogTitle">
     <form method="dialog" class="dialog-head">
-      <h2 id="newGameDialogTitle" data-text="newGameShort">New game</h2>
+      <h2 id="newGameDialogTitle" data-text="newGame">New game</h2>
       <button type="submit" class="icon-close" aria-label="Close">×</button>
     </form>
     <div class="newgame-opts">
@@ -1857,8 +1921,15 @@ SOFTWARE.</pre></details>
           <button id="optFirstBlack" type="button" class="seg-btn" aria-pressed="false" data-text="sideBlack">Black</button>
         </div>
       </div>
-      <button id="restartEndgameBtn" type="button" class="primary-btn" hidden data-text="restartEndgame">Restart this endgame</button>
-      <button id="newGameBtn" type="button" class="primary-btn" data-text="newGame">New game</button>
+      <button id="restartEndgameBtn" type="button" class="primary-btn hold-confirm-btn" hidden>
+        <span class="hold-fill" aria-hidden="true"></span>
+        <span class="hold-label" data-text="restartEndgame">Restart this endgame</span>
+      </button>
+      <button id="newGameBtn" type="button" class="primary-btn hold-confirm-btn">
+        <span class="hold-fill" aria-hidden="true"></span>
+        <span class="hold-label" data-text="newGame">New game</span>
+      </button>
+      <button id="editEndgameBtn" type="button" hidden data-text="editEndgameAgain">Edit endgame setup</button>
     </div>
   </dialog>
 
@@ -1906,17 +1977,9 @@ SOFTWARE.</pre></details>
           <button id="exportRoomQrBtn" type="button" data-text="showQr">QR Code</button>
         </div>
       </div>
-      <div id="exportMomentRow" class="seg-row" hidden>
-        <span data-text="exportMomentLabel">Snapshot</span>
-        <div class="seg-group">
-          <button id="momentCurrentBtn" type="button" class="seg-btn" aria-pressed="true" data-text="momentCurrent">Current</button>
-          <button id="momentBeforeAiBtn" type="button" class="seg-btn" aria-pressed="false" data-text="momentBeforeAi">Before AI reply</button>
-        </div>
-      </div>
       <div id="exportShareGroup">
-        <p class="export-group-title" data-text="exportGroupPos">Current position (play from here)</p>
         <div class="export-grid">
-          <button id="shareEndgameBtn" type="button" class="export-card export-card-wide">
+          <button id="shareEndgameBtn" type="button" class="export-card export-card-wide export-card-primary">
             <strong data-text="shareEndgame">Share endgame</strong>
             <span data-text="shareEndgameDesc">Share board image + link for a friend to play</span>
           </button>
@@ -1928,12 +1991,18 @@ SOFTWARE.</pre></details>
             <strong data-text="copyEndgameUrl">Copy endgame link</strong>
             <span data-text="copyEndgameUrlDesc">Link only — opens at this exact board</span>
           </button>
-          <button id="copyStudyUrlBtn" type="button" class="export-card export-card-wide">
-            <strong data-text="copyStudyUrl">Copy study link</strong>
-            <span data-text="copyStudyUrlDesc">Opens a step-by-step replay from move 1</span>
-          </button>
+        </div>
+        <div class="share-opts">
+          <label id="shareStudyRow" class="share-opt-row" hidden>
+            <input id="shareIncludeMovesCheck" type="checkbox">
+            <span data-text="copyStudyUrl">Copy study link</span>
+          </label>
         </div>
       </div>
+      <label id="exportMomentRow" class="share-opt-row" hidden>
+        <input id="momentBeforeAiCheck" type="checkbox">
+        <span data-text="momentBeforeAi">Before AI reply</span>
+      </label>
       <div id="exportNotationGroup">
         <div class="export-grid">
           <div class="export-pair-card export-card-wide">
@@ -2155,7 +2224,7 @@ SOFTWARE.</pre></details>
   <div id="errorEscapeBar" class="error-escape-bar" role="alert" hidden></div>
 
 <script>
-const RELEASE = 'v006';
+const RELEASE = 'v007';
 </script>
 <script>
 'use strict';
@@ -2414,7 +2483,7 @@ const messages = {
     "evalOppShort": "Opp",
     "evalSelfLabel": "Assume my strength",
     "evalOppLabel": "Assume opponent",
-    "newGameShort": "New game",
+    "newGameShort": "New",
     "modesMenu": "Modes",
     "holdNewGame": "Hold to start new game",
     "quickShare": "Share",
@@ -2722,7 +2791,7 @@ const messages = {
     "evalOppShort": "對手",
     "evalSelfLabel": "評估假設我方強度",
     "evalOppLabel": "評估假設對手強度",
-    "newGameShort": "新一局",
+    "newGameShort": "新局",
     "modesMenu": "模式",
     "holdNewGame": "長按重新開局",
     "quickShare": "分享",
@@ -3030,7 +3099,7 @@ const messages = {
     "evalOppShort": "对手",
     "evalSelfLabel": "评估假设我方强度",
     "evalOppLabel": "评估假设对手强度",
-    "newGameShort": "新一局",
+    "newGameShort": "新局",
     "modesMenu": "模式",
     "holdNewGame": "长按重新开局",
     "quickShare": "分享",
@@ -3338,7 +3407,7 @@ const messages = {
     "evalOppShort": "Opp",
     "evalSelfLabel": "Assume my strength",
     "evalOppLabel": "Assume opponent",
-    "newGameShort": "New game",
+    "newGameShort": "New",
     "modesMenu": "Modes",
     "holdNewGame": "Hold to start new game",
     "quickShare": "Share",
@@ -3646,7 +3715,7 @@ const messages = {
     "evalOppShort": "Opp",
     "evalSelfLabel": "Assume my strength",
     "evalOppLabel": "Assume opponent",
-    "newGameShort": "New game",
+    "newGameShort": "New",
     "modesMenu": "Modes",
     "holdNewGame": "Hold to start new game",
     "quickShare": "Share",
@@ -3954,7 +4023,7 @@ const messages = {
     "evalOppShort": "Opp",
     "evalSelfLabel": "Assume my strength",
     "evalOppLabel": "Assume opponent",
-    "newGameShort": "New game",
+    "newGameShort": "New",
     "modesMenu": "Modes",
     "holdNewGame": "Hold to start new game",
     "quickShare": "Share",
@@ -4262,7 +4331,7 @@ const messages = {
     "evalOppShort": "Opp",
     "evalSelfLabel": "Assume my strength",
     "evalOppLabel": "Assume opponent",
-    "newGameShort": "New game",
+    "newGameShort": "New",
     "modesMenu": "Modes",
     "holdNewGame": "Hold to start new game",
     "quickShare": "Share",
@@ -4570,7 +4639,7 @@ const messages = {
     "evalOppShort": "Opp",
     "evalSelfLabel": "Assume my strength",
     "evalOppLabel": "Assume opponent",
-    "newGameShort": "New game",
+    "newGameShort": "New",
     "modesMenu": "Modes",
     "holdNewGame": "Hold to start new game",
     "quickShare": "Share",
@@ -4878,7 +4947,7 @@ const messages = {
     "evalOppShort": "Opp",
     "evalSelfLabel": "Assume my strength",
     "evalOppLabel": "Assume opponent",
-    "newGameShort": "New game",
+    "newGameShort": "New",
     "modesMenu": "Modes",
     "holdNewGame": "Hold to start new game",
     "quickShare": "Share",
@@ -5186,7 +5255,7 @@ const messages = {
     "evalOppShort": "Opp",
     "evalSelfLabel": "Assume my strength",
     "evalOppLabel": "Assume opponent",
-    "newGameShort": "New game",
+    "newGameShort": "New",
     "modesMenu": "Modes",
     "holdNewGame": "Hold to start new game",
     "quickShare": "Share",
@@ -5494,7 +5563,7 @@ const messages = {
     "evalOppShort": "Opp",
     "evalSelfLabel": "Assume my strength",
     "evalOppLabel": "Assume opponent",
-    "newGameShort": "New game",
+    "newGameShort": "New",
     "modesMenu": "Modes",
     "holdNewGame": "Hold to start new game",
     "quickShare": "Share",
@@ -5802,7 +5871,7 @@ const messages = {
     "evalOppShort": "Opp",
     "evalSelfLabel": "Assume my strength",
     "evalOppLabel": "Assume opponent",
-    "newGameShort": "New game",
+    "newGameShort": "New",
     "modesMenu": "Modes",
     "holdNewGame": "Hold to start new game",
     "quickShare": "Share",
@@ -6110,7 +6179,7 @@ const messages = {
     "evalOppShort": "Opp",
     "evalSelfLabel": "Assume my strength",
     "evalOppLabel": "Assume opponent",
-    "newGameShort": "New game",
+    "newGameShort": "New",
     "modesMenu": "Modes",
     "holdNewGame": "Hold to start new game",
     "quickShare": "Share",
@@ -6418,7 +6487,7 @@ const messages = {
     "evalOppShort": "Opp",
     "evalSelfLabel": "Assume my strength",
     "evalOppLabel": "Assume opponent",
-    "newGameShort": "New game",
+    "newGameShort": "New",
     "modesMenu": "Modes",
     "holdNewGame": "Hold to start new game",
     "quickShare": "Share",
@@ -6726,7 +6795,7 @@ const messages = {
     "evalOppShort": "Opp",
     "evalSelfLabel": "Assume my strength",
     "evalOppLabel": "Assume opponent",
-    "newGameShort": "New game",
+    "newGameShort": "New",
     "modesMenu": "Modes",
     "holdNewGame": "Hold to start new game",
     "quickShare": "Share",
@@ -7034,7 +7103,7 @@ const messages = {
     "evalOppShort": "Opp",
     "evalSelfLabel": "Assume my strength",
     "evalOppLabel": "Assume opponent",
-    "newGameShort": "New game",
+    "newGameShort": "New",
     "modesMenu": "Modes",
     "holdNewGame": "Hold to start new game",
     "quickShare": "Share",
@@ -7342,7 +7411,7 @@ const messages = {
     "evalOppShort": "Opp",
     "evalSelfLabel": "Assume my strength",
     "evalOppLabel": "Assume opponent",
-    "newGameShort": "New game",
+    "newGameShort": "New",
     "modesMenu": "Modes",
     "holdNewGame": "Hold to start new game",
     "quickShare": "Share",
@@ -7650,7 +7719,7 @@ const messages = {
     "evalOppShort": "Opp",
     "evalSelfLabel": "Assume my strength",
     "evalOppLabel": "Assume opponent",
-    "newGameShort": "New game",
+    "newGameShort": "New",
     "modesMenu": "Modes",
     "holdNewGame": "Hold to start new game",
     "quickShare": "Share",
@@ -11696,20 +11765,13 @@ if (typeof module !== 'undefined' && module.exports) {
   function renderMoveLog() {
     const logEl = el('moveLog');
     if (!logEl) return;
-    if (mode !== 'play') {
+    if (mode !== 'play' || moves.length === 0) {
       logEl.hidden = true;
+      logEl.innerHTML = '';
       return;
     }
     logEl.hidden = false;
     logEl.innerHTML = '';
-    const t = T();
-    if (moves.length === 0) {
-      const empty = document.createElement('span');
-      empty.className = 'move-log-empty';
-      empty.textContent = t.moveLogEmpty;
-      logEl.appendChild(empty);
-      return;
-    }
     const entries = describeMoveList(startFen, moves);
     let activeEl = null;
     for (const entry of entries) {
@@ -11730,23 +11792,29 @@ if (typeof module !== 'undefined' && module.exports) {
     const mb = el('modeBadge');
     if (mb) {
       if (mode === 'setup') {
+        mb.hidden = false;
         mb.className = 'mode-badge is-endgame';
         mb.textContent = t.modeTagSetup;
       } else if (mode === 'study') {
+        mb.hidden = false;
         mb.className = 'mode-badge is-study';
         mb.textContent = studyGuessMode ? t.modeTagGuess : t.modeTagStudy;
       } else if (pvpMode === 'online') {
+        mb.hidden = false;
         mb.className = 'mode-badge is-pvp';
         mb.textContent = pvpSpectator ? t.modeTagSpectator : t.modeTagOnline;
       } else if (pvpMode === 'local') {
+        mb.hidden = false;
         mb.className = 'mode-badge is-pvp';
         mb.textContent = t.modeTagLocal;
       } else if (startFen !== E.INITIAL_FEN) {
+        mb.hidden = false;
         mb.className = 'mode-badge is-endgame';
         mb.textContent = t.modeTagEndgame;
       } else {
+        mb.hidden = true;
         mb.className = 'mode-badge';
-        mb.textContent = t.modeTagAi;
+        mb.textContent = '';
       }
     }
     if (mode === 'study' || mode === 'setup') {
@@ -11774,6 +11842,7 @@ if (typeof module !== 'undefined' && module.exports) {
       setupBar.hidden = false;
       studyBar.hidden = true;
       if (el('moveLog')) el('moveLog').hidden = true;
+      if (el('evalAssumePill')) el('evalAssumePill').hidden = true;
       if (el('resumeAiBtn')) el('resumeAiBtn').hidden = true;
       el('backToStudyBtn').hidden = true;
       el('setupSideBtn').textContent = setupPlayerSide === 'w' ? t.youPlayRed : t.youPlayBlack;
@@ -11787,6 +11856,7 @@ if (typeof module !== 'undefined' && module.exports) {
       setupBar.hidden = true;
       studyBar.hidden = false;
       if (el('moveLog')) el('moveLog').hidden = true;
+      if (el('evalAssumePill')) el('evalAssumePill').hidden = true;
       if (el('resumeAiBtn')) el('resumeAiBtn').hidden = true;
       el('backToStudyBtn').hidden = true;
       statusText.className = gameStatus.inCheck ? 'check-alert' : '';
@@ -11838,6 +11908,25 @@ if (typeof module !== 'undefined' && module.exports) {
         selfSel.hidden = false;
         oppSel.hidden = true;
         selfSel.className = 'eval-mini-sel ' + (playerSide === 'w' ? 'is-red' : 'is-black');
+      }
+    }
+    const assumePill = el('evalAssumePill');
+    if (assumePill) {
+      const showAssume = evalEnabled && pvpMode !== 'online';
+      assumePill.hidden = !showAssume;
+      if (showAssume) {
+        const oppLv = prefs.evalOpponent === 'auto' ? MAX_LEVEL : prefs.evalOpponent;
+        if (pvpMode === 'local') {
+          assumePill.textContent = `◎ L${prefs.evalSelf}/L${oppLv}`;
+          const tip = `${t.evalSelfLabel}: ${t['level' + prefs.evalSelf]} · ${t.evalOppLabel}: ${t['level' + oppLv]}`;
+          assumePill.title = tip;
+          assumePill.setAttribute('aria-label', tip);
+        } else {
+          assumePill.textContent = `◎ ${t.evalSelfShort} L${prefs.evalSelf}`;
+          const tip = `${t.evalSelfLabel}: ${t['level' + prefs.evalSelf]}`;
+          assumePill.title = tip;
+          assumePill.setAttribute('aria-label', tip);
+        }
       }
     }
     el('backToStudyBtn').hidden = !studyReturnPoint || pvpMode !== 'ai';
@@ -12390,7 +12479,6 @@ if (typeof module !== 'undefined' && module.exports) {
   levelSelect.onchange = () => {
     level = Number(levelSelect.value) || 3;
     saveState();
-    updateStartupStatus();
     if (evalEnabled && mode === 'play' && pvpMode === 'ai') refreshEvaluation();
   };
 
@@ -12428,6 +12516,73 @@ if (typeof module !== 'undefined' && module.exports) {
     };
   }
 
+  function bindHoldConfirm(btn, needsHoldFn, onConfirm) {
+    if (!btn) return;
+    let holdTimer = null;
+    let holdDone = false;
+    let pointerActive = false;
+
+    const cancelHold = (notifyShort = false) => {
+      const wasHolding = holdTimer !== null;
+      if (holdTimer !== null) {
+        clearTimeout(holdTimer);
+        holdTimer = null;
+      }
+      pointerActive = false;
+      btn.classList.remove('is-holding');
+      if (notifyShort && wasHolding && !holdDone) {
+        showToast(T().holdNewGame, btn);
+      }
+    };
+
+    const startHold = () => {
+      if (!needsHoldFn()) return;
+      cancelHold(false);
+      holdDone = false;
+      pointerActive = true;
+      btn.classList.add('is-holding');
+      holdTimer = setTimeout(() => {
+        holdTimer = null;
+        pointerActive = false;
+        holdDone = true;
+        btn.classList.remove('is-holding');
+        onConfirm();
+        setTimeout(() => { holdDone = false; }, 350);
+      }, 650);
+    };
+
+    btn.addEventListener('pointerdown', ev => {
+      if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+      if (!needsHoldFn()) return;
+      ev.preventDefault();
+      startHold();
+    });
+    btn.addEventListener('pointerup', () => cancelHold(true));
+    btn.addEventListener('pointerleave', () => cancelHold(false));
+    btn.addEventListener('pointercancel', () => cancelHold(false));
+    btn.addEventListener('keydown', ev => {
+      if (ev.repeat || (ev.key !== 'Enter' && ev.key !== ' ')) return;
+      if (!needsHoldFn()) return;
+      ev.preventDefault();
+      startHold();
+    });
+    btn.addEventListener('keyup', ev => {
+      if (ev.key === 'Enter' || ev.key === ' ') cancelHold(true);
+    });
+    btn.addEventListener('blur', () => cancelHold(false));
+    btn.onclick = ev => {
+      if (holdDone || pointerActive) { ev.preventDefault(); return; }
+      if (needsHoldFn()) {
+        ev.preventDefault();
+        showToast(T().holdNewGame, btn);
+        return;
+      }
+      onConfirm();
+    };
+  }
+
+  const needsHoldNewGame = () => cursor > 0 && !gameStatus.over && !pvpOutcome;
+
   if (el('newGameQuickBtn')) {
     el('newGameQuickBtn').onclick = () => {
       const parsedStart = E.parseFen(startFen) || E.parseFen(E.INITIAL_FEN);
@@ -12437,23 +12592,37 @@ if (typeof module !== 'undefined' && module.exports) {
       syncNewGameOptionButtons();
       const restartBtn = el('restartEndgameBtn');
       const stdBtn = el('newGameBtn');
-      if (restartBtn) restartBtn.hidden = !isCustomStart;
+      const editBtn = el('editEndgameBtn');
+      if (restartBtn) {
+        restartBtn.hidden = !isCustomStart;
+        restartBtn.classList.remove('is-holding');
+      }
+      if (editBtn) editBtn.hidden = !isCustomStart;
       if (stdBtn) {
-        stdBtn.className = isCustomStart ? '' : 'primary-btn';
-        stdBtn.textContent = isCustomStart ? T().editEndgameAgain : T().newGame;
+        stdBtn.className = isCustomStart ? 'hold-confirm-btn' : 'primary-btn hold-confirm-btn';
+        const labelEl = stdBtn.querySelector('.hold-label');
+        const txt = isCustomStart ? T().newStandardGame : T().newGame;
+        if (labelEl) labelEl.textContent = txt;
+        else stdBtn.textContent = txt;
       }
       newGameDialog.showModal();
     };
   }
 
-  if (el('restartEndgameBtn')) {
-    el('restartEndgameBtn').onclick = () => {
-      pvpOutcome = null;
-      reviewingHistory = false;
+  bindHoldConfirm(el('restartEndgameBtn'), needsHoldNewGame, () => {
+    pvpOutcome = null;
+    reviewingHistory = false;
+    const parsed = E.parseFen(startFen) || E.parseFen(E.INITIAL_FEN);
+    const resetFen = E.boardToFen(parsed.board, newGameFirst, parsed.halfmove, parsed.fullmove);
+    startFreshGame(resetFen, newGameSide, [], Boolean(studyReturnPoint));
+    if (newGameDialog && newGameDialog.open) newGameDialog.close();
+  });
+
+  if (el('editEndgameBtn')) {
+    el('editEndgameBtn').onclick = () => {
       const parsed = E.parseFen(startFen) || E.parseFen(E.INITIAL_FEN);
-      const resetFen = E.boardToFen(parsed.board, newGameFirst, parsed.halfmove, parsed.fullmove);
-      startFreshGame(resetFen, newGameSide, [], Boolean(studyReturnPoint));
       if (newGameDialog && newGameDialog.open) newGameDialog.close();
+      enterSetupMode(parsed.board, newGameFirst);
     };
   }
 
@@ -12483,24 +12652,16 @@ if (typeof module !== 'undefined' && module.exports) {
     gameDialog.showModal();
   };
 
-  if (el('newGameBtn')) {
-    el('newGameBtn').onclick = () => {
-      if (startFen !== E.INITIAL_FEN) {
-        const parsed = E.parseFen(startFen) || E.parseFen(E.INITIAL_FEN);
-        if (newGameDialog && newGameDialog.open) newGameDialog.close();
-        enterSetupMode(parsed.board, newGameFirst);
-        return;
-      }
-      pvpOutcome = null;
-      reviewingHistory = false;
-      if (pvpMode === 'local') {
-        if (localFlipTimer) { clearTimeout(localFlipTimer); localFlipTimer = null; }
-        localFlipped = (localOrient === 'flip' && newGameFirst === 'b');
-      }
-      startFreshGame(makeStandardFen(newGameFirst), newGameSide, []);
-      if (newGameDialog && newGameDialog.open) newGameDialog.close();
-    };
-  }
+  bindHoldConfirm(el('newGameBtn'), needsHoldNewGame, () => {
+    pvpOutcome = null;
+    reviewingHistory = false;
+    if (pvpMode === 'local') {
+      if (localFlipTimer) { clearTimeout(localFlipTimer); localFlipTimer = null; }
+      localFlipped = (localOrient === 'flip' && newGameFirst === 'b');
+    }
+    startFreshGame(makeStandardFen(newGameFirst), newGameSide, []);
+    if (newGameDialog && newGameDialog.open) newGameDialog.close();
+  });
 
   function disconnectPvpIfActive(forceAi = false) {
     if (pvpSession) { pvpSession.close(); pvpSession = null; }
@@ -13171,9 +13332,15 @@ if (typeof module !== 'undefined' && module.exports) {
     if (!ev.ctrlKey && !ev.metaKey && !ev.altKey && (ev.key === '?' || (ev.shiftKey && ev.code === 'Slash'))) {
       ev.preventDefault();
       if (el('copyUrlStatus')) el('copyUrlStatus').textContent = '';
-      updateStartupStatus();
       if (helpDialog) helpDialog.showModal();
       return;
+    }
+    if (mode === 'play' && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+      const k = ev.key.toLowerCase();
+      if (k === 'z' && !undoBtn.hidden && !undoBtn.disabled) { ev.preventDefault(); undoBtn.click(); return; }
+      if (k === 'y' && !redoBtn.hidden && !redoBtn.disabled) { ev.preventDefault(); redoBtn.click(); return; }
+      if (k === 'f' && !swapBtn.hidden && !swapBtn.disabled) { ev.preventDefault(); swapBtn.click(); return; }
+      if (k === 'e' && !evalBtn.hidden && !evalBtn.disabled) { ev.preventDefault(); evalBtn.click(); return; }
     }
     if (mode !== 'study' || !studyData) return;
     if (ev.key === 'ArrowLeft') { ev.preventDefault(); stepStudy(-1); }
@@ -13260,13 +13427,26 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   let notationDialogMode = 'notation'; // 'share' | 'notation'
+  function currentShareUrl(snap) {
+    const includeMoves = Boolean(el('shareIncludeMovesCheck') && el('shareIncludeMovesCheck').checked);
+    if (includeMoves) {
+      const ucciMoves = snap.moves.map(m => E.moveToUcci(m));
+      const classicId = (mode === 'study' && studyData && !studyBranch) ? (studyData.id || '') : '';
+      const ply = mode === 'study' ? (studyBranch ? ucciMoves.length : studyCursor) : ucciMoves.length;
+      return buildStudyShareUrl(snap.startFen, ucciMoves, ply, classicId);
+    }
+    return buildShareUrl(true, snap.fen, snap.shareSide);
+  }
+
   function syncExportMomentUI() {
     const canBeforeAi = mode === 'play' && pvpMode === 'ai' && cursor > 0 && turn === playerSide;
     const row = el('exportMomentRow');
-    row.hidden = !canBeforeAi;
+    if (row) row.hidden = !canBeforeAi;
     if (!canBeforeAi) exportMoment = 'current';
-    el('momentCurrentBtn').setAttribute('aria-pressed', exportMoment === 'current' ? 'true' : 'false');
-    el('momentBeforeAiBtn').setAttribute('aria-pressed', exportMoment === 'beforeAi' ? 'true' : 'false');
+    if (el('momentBeforeAiCheck')) el('momentBeforeAiCheck').checked = exportMoment === 'beforeAi';
+    const hasMoves = (mode === 'study' && studyData && studyData.moves.length > 0) || (mode === 'play' && cursor > 0);
+    if (el('shareStudyRow')) el('shareStudyRow').hidden = !hasMoves;
+    if (!hasMoves && el('shareIncludeMovesCheck')) el('shareIncludeMovesCheck').checked = false;
     const roomBox = el('exportRoomBox');
     if (roomBox) {
       const showRoom = notationDialogMode === 'share' && mode === 'play' && pvpMode === 'online' && Boolean(pvpRoomCode);
@@ -13277,12 +13457,19 @@ if (typeof module !== 'undefined' && module.exports) {
     }
     if (qrDialog && qrDialog.open) {
       const snap = getExportSnapshot();
-      el('qrBox').innerHTML = renderEndgameQrSvg(buildShareUrl(true, snap.fen, snap.shareSide));
+      el('qrBox').innerHTML = renderEndgameQrSvg(currentShareUrl(snap));
     }
   }
 
-  el('momentCurrentBtn').onclick = () => { exportMoment = 'current'; syncExportMomentUI(); };
-  el('momentBeforeAiBtn').onclick = () => { exportMoment = 'beforeAi'; syncExportMomentUI(); };
+  if (el('momentBeforeAiCheck')) {
+    el('momentBeforeAiCheck').onchange = () => {
+      exportMoment = el('momentBeforeAiCheck').checked ? 'beforeAi' : 'current';
+      syncExportMomentUI();
+    };
+  }
+  if (el('shareIncludeMovesCheck')) {
+    el('shareIncludeMovesCheck').onchange = () => syncExportMomentUI();
+  }
 
   function openNotationDialog(viewMode = 'notation') {
     if (mode === 'setup') {
@@ -13302,6 +13489,7 @@ if (typeof module !== 'undefined' && module.exports) {
     if (pvpDialog && pvpDialog.open) pvpDialog.close();
     notationDialogMode = viewMode === 'share' ? 'share' : 'notation';
     exportMoment = 'current';
+    if (el('shareIncludeMovesCheck')) el('shareIncludeMovesCheck').checked = false;
     const isShare = notationDialogMode === 'share';
     const hideImport = isShare || pvpMode === 'online';
     if (el('exportShareGroup')) el('exportShareGroup').hidden = !isShare;
@@ -13351,7 +13539,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
   el('showQrBtn').onclick = () => {
     const snap = getExportSnapshot();
-    el('qrBox').innerHTML = renderEndgameQrSvg(buildShareUrl(true, snap.fen, snap.shareSide));
+    el('qrBox').innerHTML = renderEndgameQrSvg(currentShareUrl(snap));
     if (qrDialog) qrDialog.showModal();
   };
   if (qrDialog) {
@@ -13678,15 +13866,8 @@ if (typeof module !== 'undefined' && module.exports) {
   el('copyFenBtn').onclick = () => copyText(currentFenText(), el('exportStatus'), T().copiedFen);
   el('copyShareUrlBtn').onclick = () => {
     const snap = getExportSnapshot();
-    copyText(buildShareUrl(true, snap.fen, snap.shareSide), el('exportStatus'), T().copiedUrl);
-  };
-
-  el('copyStudyUrlBtn').onclick = () => {
-    const snap = getExportSnapshot();
-    const ucciMoves = snap.moves.map(m => E.moveToUcci(m));
-    const classicId = (mode === 'study' && studyData && !studyBranch) ? (studyData.id || '') : '';
-    const ply = mode === 'study' ? (studyBranch ? ucciMoves.length : studyCursor) : ucciMoves.length;
-    copyText(buildStudyShareUrl(snap.startFen, ucciMoves, ply, classicId), el('exportStatus'), T().copiedStudyUrl);
+    const includeMoves = Boolean(el('shareIncludeMovesCheck') && el('shareIncludeMovesCheck').checked);
+    copyText(currentShareUrl(snap), el('exportStatus'), includeMoves ? T().copiedStudyUrl : T().copiedUrl);
   };
 
   el('importFile').onchange = async ev => {
@@ -13945,11 +14126,17 @@ if (typeof module !== 'undefined' && module.exports) {
   const soundToggle = el('soundToggle');
   const evalProfileSelect = el('evalProfileSelect');
   const evalSelfSelect = el('evalSelfSelect');
-  const evalToggleBtn = el('evalToggleBtn');
+  const evalSelfPrefSelect = el('evalSelfPrefSelect');
   const evalOpponentSelect = el('evalOpponentSelect');
-  const evalOpponentPrefSelect = el('evalOpponentPrefSelect');
-  const startupModeSelect = el('startupModeSelect');
-  const saveStartupBtn = el('saveStartupBtn');
+  const evalOppPrefSelect = el('evalOppPrefSelect');
+
+  if (el('evalAssumePill')) {
+    el('evalAssumePill').onclick = () => {
+      if (el('copyUrlStatus')) el('copyUrlStatus').textContent = '';
+      helpDialog.showModal();
+      if (evalSelfPrefSelect) evalSelfPrefSelect.focus();
+    };
+  }
 
   soundToggle.checked = prefs.sound;
   soundToggle.onchange = () => { prefs.sound = soundToggle.checked; savePrefs(); };
@@ -13960,59 +14147,29 @@ if (typeof module !== 'undefined' && module.exports) {
     savePrefs();
     if (evalEnabled && (mode === 'play' || mode === 'study')) refreshEvaluation();
   };
-  if (evalToggleBtn) {
-    evalToggleBtn.onclick = () => {
-      if (mode === 'play') evalBtn.onclick();
-      else if (mode === 'study' && el('studyEvalBtn')) el('studyEvalBtn').onclick();
-    };
-  }
-  if (evalSelfSelect) {
-    evalSelfSelect.onchange = () => {
-      prefs.evalSelf = Math.max(1, Math.min(MAX_LEVEL, Number(evalSelfSelect.value) || MAX_LEVEL));
-      savePrefs();
-      if (evalEnabled && (mode === 'play' || mode === 'study')) refreshEvaluation();
-    };
-  }
+  const onEvalSelfChange = sourceSel => {
+    prefs.evalSelf = Math.max(1, Math.min(MAX_LEVEL, Number(sourceSel.value) || MAX_LEVEL));
+    if (evalSelfSelect) evalSelfSelect.value = String(prefs.evalSelf);
+    if (evalSelfPrefSelect) evalSelfPrefSelect.value = String(prefs.evalSelf);
+    savePrefs();
+    updateStatusAndButtons();
+    if (evalEnabled && (mode === 'play' || mode === 'study')) refreshEvaluation();
+  };
+  if (evalSelfSelect) evalSelfSelect.onchange = () => onEvalSelfChange(evalSelfSelect);
+  if (evalSelfPrefSelect) evalSelfPrefSelect.onchange = () => onEvalSelfChange(evalSelfPrefSelect);
+
   const onEvalOpponentChange = sourceSel => {
     const v = sourceSel.value;
     prefs.evalOpponent = v === 'auto' ? 'auto' : Math.max(1, Math.min(MAX_LEVEL, Number(v) || MAX_LEVEL));
-    if (evalOpponentSelect) evalOpponentSelect.value = String(prefs.evalOpponent);
-    if (evalOpponentPrefSelect) evalOpponentPrefSelect.value = String(prefs.evalOpponent);
+    const oppVal = prefs.evalOpponent === 'auto' ? String(MAX_LEVEL) : String(prefs.evalOpponent);
+    if (evalOpponentSelect) evalOpponentSelect.value = oppVal;
+    if (evalOppPrefSelect) evalOppPrefSelect.value = oppVal;
     savePrefs();
+    updateStatusAndButtons();
     if (evalEnabled && (mode === 'play' || mode === 'study')) refreshEvaluation();
   };
   if (evalOpponentSelect) evalOpponentSelect.onchange = () => onEvalOpponentChange(evalOpponentSelect);
-  if (evalOpponentPrefSelect) evalOpponentPrefSelect.onchange = () => onEvalOpponentChange(evalOpponentPrefSelect);
-  if (startupModeSelect) {
-    startupModeSelect.value = prefs.startupMode;
-    startupModeSelect.onchange = () => {
-      prefs.startupMode = startupModeSelect.value === 'fixed' ? 'fixed' : 'last';
-      savePrefs();
-      updateStartupStatus();
-    };
-  }
-  if (saveStartupBtn) {
-    saveStartupBtn.onclick = () => {
-      prefs.startupMode = 'fixed';
-      prefs.fixedLevel = level;
-      if (startupModeSelect) startupModeSelect.value = 'fixed';
-      savePrefs();
-      updateStartupStatus(true);
-    };
-  }
-
-  function updateStartupStatus(justSaved = false) {
-    if (!el('startupStatus')) return;
-    const t = T();
-    const lvName = t['level' + prefs.fixedLevel];
-    if (justSaved) {
-      el('startupStatus').textContent = t.startupSaved.replace('{level}', lvName);
-    } else if (prefs.startupMode === 'fixed') {
-      el('startupStatus').textContent = t.startupFixedInfo.replace('{level}', lvName);
-    } else {
-      el('startupStatus').textContent = t.startupLastInfo;
-    }
-  }
+  if (evalOppPrefSelect) evalOppPrefSelect.onchange = () => onEvalOpponentChange(evalOppPrefSelect);
 
   // --- Translation ---
   el('version').textContent = RELEASE;
@@ -14028,30 +14185,24 @@ if (typeof module !== 'undefined' && module.exports) {
       levelSelect.add(new Option(`${i}. ${t['level' + i]}`, String(i)));
     }
     levelSelect.value = String(level);
-    if (evalSelfSelect) {
-      evalSelfSelect.innerHTML = '';
-      for (const i of CFG.levels) {
-        evalSelfSelect.add(new Option(t['level' + i], String(i)));
-      }
-      evalSelfSelect.value = String(prefs.evalSelf);
-      evalSelfSelect.title = t.evalSelfLabel;
-    }
-    if (evalOpponentSelect) {
-      evalOpponentSelect.innerHTML = '';
-      for (const i of CFG.levels) {
-        evalOpponentSelect.add(new Option(t['level' + i], String(i)));
-      }
-      const oppVal = prefs.evalOpponent === 'auto' ? String(MAX_LEVEL) : String(prefs.evalOpponent);
-      evalOpponentSelect.value = oppVal;
-      evalOpponentSelect.title = t.evalOppLabel;
-    }
-    for (const selId of ['pvpAssistCapSelect', 'pvpMidCap']) {
-      const sel = el(selId);
+    for (const sel of [evalSelfSelect, evalSelfPrefSelect]) {
       if (!sel) continue;
-      const cur = sel.value || String(pvpRules.assistCap || 3);
       sel.innerHTML = '';
-      for (const i of CFG.levels) sel.add(new Option(`${i}. ${t['level' + i]}`, String(i)));
-      sel.value = cur;
+      for (const i of CFG.levels) {
+        sel.add(new Option(t['level' + i], String(i)));
+      }
+      sel.value = String(prefs.evalSelf);
+      sel.title = t.evalSelfLabel;
+    }
+    const oppVal = prefs.evalOpponent === 'auto' ? String(MAX_LEVEL) : String(prefs.evalOpponent);
+    for (const sel of [evalOpponentSelect, evalOppPrefSelect]) {
+      if (!sel) continue;
+      sel.innerHTML = '';
+      for (const i of CFG.levels) {
+        sel.add(new Option(t['level' + i], String(i)));
+      }
+      sel.value = oppVal;
+      sel.title = t.evalOppLabel;
     }
   }
 
@@ -14081,7 +14232,6 @@ if (typeof module !== 'undefined' && module.exports) {
       if (val !== undefined) node.innerHTML = val;
     }
     populateLevels();
-    updateStartupStatus();
     updateStatusAndButtons();
     renderBoard();
   }
@@ -14104,7 +14254,6 @@ if (typeof module !== 'undefined' && module.exports) {
   window.addEventListener('hashchange', checkHashLaunch);
   el('help').onclick = () => {
     el('copyUrlStatus').textContent = '';
-    updateStartupStatus();
     helpDialog.showModal();
   };
 
