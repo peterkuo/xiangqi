@@ -26,7 +26,21 @@
   --accent: #3d5a4c;
   --accent-ink: #ffffff;
   --red: #b52b27;
+  --danger-bg: #b52b27;
   --black-piece: #222528;
+  --dialog-bg: var(--surface);
+  --badge-endgame-bg: #f5e6cc;
+  --badge-endgame-fg: #7c4a0a;
+  --badge-study-bg: #e1efe7;
+  --badge-study-fg: #21523b;
+  --badge-pvp-bg: #e4ebf5;
+  --badge-pvp-fg: #244a75;
+  --warn-bg: #f5ebd6;
+  --warn-border: #dfc99a;
+  --warn-fg: #6d4c17;
+  --confirm-bg: #fdf3f2;
+  --confirm-border: #ebd0cd;
+  --chip-black: var(--ink);
   --wood-light: #ebd8b0;
   --wood-mid: #e0c796;
   --wood-edge: #c3a168;
@@ -66,22 +80,22 @@ main {
   width: 100%;
   height: 100%;
   min-height: 0;
-  max-width: min(100%, calc((100dvh - env(safe-area-inset-top, 0px) - var(--top-gap) - 136px) * 0.902 + 4px));
+  max-width: min(100%, calc((100dvh - env(safe-area-inset-top, 0px) - var(--top-gap) - 108px) * 0.902 + 4px));
   min-width: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  display: flex;
+  flex-direction: column;
   gap: 4px;
-  align-content: stretch;
 }
 
 .topbar {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
   padding: 0 4px;
   flex-wrap: nowrap;
+  max-height: 52px;
 }
 
 .topbar button, .topbar select {
@@ -121,16 +135,16 @@ main {
   color: var(--ink);
 }
 .mode-badge.is-endgame {
-  background: #f5e6cc;
-  color: #7c4a0a;
+  background: var(--badge-endgame-bg);
+  color: var(--badge-endgame-fg);
 }
 .mode-badge.is-study {
-  background: #e1efe7;
-  color: #21523b;
+  background: var(--badge-study-bg);
+  color: var(--badge-study-fg);
 }
 .mode-badge.is-pvp {
-  background: #e4ebf5;
-  color: #244a75;
+  background: var(--badge-pvp-bg);
+  color: var(--badge-pvp-fg);
 }
 
 .version-line {
@@ -224,11 +238,13 @@ button:disabled {
 }
 
 .status-bar {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 1.35rem;
+  min-height: 28px;
+  height: 28px;
   padding: 0 4px;
   font-size: 0.85rem;
   color: var(--muted);
@@ -278,6 +294,7 @@ button:disabled {
 }
 
 .board-stage {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -285,12 +302,14 @@ button:disabled {
   min-width: 0;
   width: 100%;
   overflow: hidden;
+  position: relative;
 }
 
 .board-wrap {
+  position: relative;
   width: 100%;
   height: auto;
-  max-width: min(100%, calc((100dvh - env(safe-area-inset-top, 0px) - var(--top-gap) - 190px) * 0.902));
+  max-width: min(100%, calc((100dvh - env(safe-area-inset-top, 0px) - var(--top-gap) - 160px) * 0.902));
   max-height: 100%;
   aspect-ratio: 460 / 510;
   border-radius: 10px;
@@ -299,7 +318,7 @@ button:disabled {
   padding: 0;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: manipulation;
+  touch-action: none;
 }
 
 #boardSvg {
@@ -307,9 +326,110 @@ button:disabled {
   width: 100%;
   height: 100%;
   border-radius: 10px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body[data-bg-dark="1"] #boardSvg {
+  filter: brightness(0.93) contrast(1.02);
+}
+
+.eval-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: rgba(34, 37, 40, 0.82);
+  border-radius: 10px 10px 0 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.eval-bar-fill {
+  height: 100%;
+  width: 50%;
+  background: var(--red);
+  transition: width 0.25s ease, height 0.25s ease;
+}
+
+#evalBtn.is-thinking .btn-icon::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-start: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: middle;
+  animation: evalPulse 1s ease-in-out infinite;
+}
+
+@keyframes evalPulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+.review-strip {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 4px 0;
+}
+
+.review-strip-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.review-progress-text {
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.review-results {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.review-chart {
+  width: 100%;
+  height: 44px;
+  display: block;
+}
+
+.review-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.review-mistake-btn {
+  min-width: 0;
+  min-height: 30px;
+  padding: 3px 8px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--red);
 }
 
 .action-bar {
+  flex: 0 0 auto;
+  margin-top: auto;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 4px;
@@ -326,7 +446,9 @@ button:disabled {
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+  height: 50px;
   min-height: 46px;
+  max-height: 56px;
   padding: 5px 2px;
   border-radius: 12px;
   background: var(--surface);
@@ -355,6 +477,10 @@ button:disabled {
 
 /* Endgame setup tray */
 .setup-bar {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  margin-top: auto;
   display: grid;
   gap: 8px;
   background: var(--surface);
@@ -367,6 +493,10 @@ button:disabled {
 
 /* Study mode panel */
 .study-bar {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  margin-top: auto;
   display: grid;
   gap: 5px;
   background: var(--surface);
@@ -571,8 +701,8 @@ button:disabled {
   flex-direction: column;
 }
 
-.tray-piece.red { color: var(--red); }
-.tray-piece.black { color: var(--black-piece); }
+.tray-piece.red { color: #b52b27; }
+.tray-piece.black { color: #222528; }
 
 .tray-piece.selected {
   border-color: var(--accent);
@@ -614,7 +744,7 @@ button:disabled {
 }
 
 .danger-btn {
-  background: var(--red);
+  background: var(--danger-bg);
   color: #fff;
   font-weight: 600;
 }
@@ -627,7 +757,7 @@ dialog {
   overflow: auto;
   border: 0;
   border-radius: calc(var(--radius) + 6px);
-  background: #fffef9;
+  background: var(--dialog-bg);
   padding: 18px;
   box-shadow: 0 18px 40px rgba(34, 28, 18, 0.24);
 }
@@ -745,25 +875,28 @@ p { margin: 0.35rem 0; }
 
 .eval-mini-sel.is-red {
   color: var(--red);
-  border-color: rgba(181, 43, 39, 0.36);
+  border-color: var(--red);
 }
 
 .eval-mini-sel.is-black {
-  color: var(--black-piece);
-  border-color: rgba(34, 37, 40, 0.3);
+  color: var(--chip-black);
+  border-color: var(--line);
 }
 
 /* Portrait keeps eval assumptions in Help preferences (accessed via #evalAssumePill) so toggling Eval never shifts the board */
 
-/* Move history log (portrait: single-row horizontal scroll; landscape: vertical scroll) */
+/* Move history log (portrait: flex spacer with scroll; landscape: vertical scroll) */
 .move-log {
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  align-content: flex-start;
   gap: 5px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding: 2px 4px;
-  min-height: 30px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 4px;
   scrollbar-width: thin;
 }
 
@@ -782,7 +915,7 @@ p { margin: 0.35rem 0; }
 }
 
 .move-chip.is-black {
-  color: var(--black-piece);
+  color: var(--chip-black);
 }
 
 .move-chip.is-future {
@@ -916,8 +1049,8 @@ p { margin: 0.35rem 0; }
   margin-top: 12px;
   padding: 12px;
   border-radius: 12px;
-  background: #fdf3f2;
-  border: 1px solid #ebd0cd;
+  background: var(--confirm-bg);
+  border: 1px solid var(--confirm-border);
 }
 
 .confirm-box[hidden] { display: none; }
@@ -1216,6 +1349,65 @@ textarea {
   margin: 8px 0;
 }
 
+.pref-row-stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.bg-theme-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bg-swatches {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.bg-swatch {
+  min-width: 32px;
+  width: 32px;
+  min-height: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+}
+
+.bg-swatch[aria-checked="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent), inset 0 0 0 2px rgba(255, 255, 255, 0.7);
+}
+
+.bg-custom-label {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+#bgColorPicker {
+  width: 36px;
+  height: 32px;
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.eval-basis-note {
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
 .toggle-row input {
   width: 20px;
   height: 20px;
@@ -1314,19 +1506,21 @@ pre {
     align-items: center;
   }
   main {
+    display: grid;
     width: 100%;
     height: 100%;
     max-width: min(100%, calc((100dvh - env(safe-area-inset-top, 0px) - var(--top-gap) - max(10px, env(safe-area-inset-bottom))) * 0.902 + 19rem));
     grid-template-columns: minmax(0, 1fr) 17rem;
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
     column-gap: 18px;
     row-gap: 6px;
   }
   .board-stage {
     grid-column: 1;
-    grid-row: 1 / 5;
+    grid-row: 1 / 6;
     height: 100%;
     min-height: 0;
+    overflow: visible;
   }
   .board-wrap {
     height: 100%;
@@ -1334,9 +1528,26 @@ pre {
     max-width: 100%;
     max-height: 100%;
   }
+  .eval-bar {
+    top: 0;
+    bottom: 0;
+    left: -16px;
+    right: auto;
+    width: 12px;
+    height: auto;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .eval-bar-fill {
+    width: 100%;
+    height: 50%;
+  }
   .topbar {
     grid-column: 2;
     grid-row: 1;
+    max-height: none;
     flex-direction: column;
     align-items: stretch;
     gap: 8px;
@@ -1358,15 +1569,21 @@ pre {
   .status-bar {
     grid-column: 2;
     grid-row: 2;
+    max-height: none;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
     gap: 6px;
     padding: 2px 0;
   }
-  .move-log {
+  .review-strip {
     grid-column: 2;
     grid-row: 3;
+    padding: 0;
+  }
+  .move-log {
+    grid-column: 2;
+    grid-row: 4;
     flex-direction: row;
     flex-wrap: wrap;
     align-content: flex-start;
@@ -1381,13 +1598,16 @@ pre {
   }
   .action-bar {
     grid-column: 2;
-    grid-row: 4;
+    grid-row: 5;
+    margin-top: 0;
     grid-template-columns: 1fr;
     align-content: end;
     gap: 7px;
     padding: 2px 0 0;
   }
   .action-bar button {
+    height: auto;
+    max-height: none;
     flex-direction: row;
     justify-content: flex-start;
     padding: 9px 14px;
@@ -1466,14 +1686,16 @@ pre {
   .btn-label { font-size: 0.92rem; }
   .setup-bar {
     grid-column: 2;
-    grid-row: 3 / 5;
+    grid-row: 3 / 6;
+    margin-top: 0;
     align-self: start;
     max-height: 100%;
     overflow-y: auto;
   }
   .study-bar {
     grid-column: 2;
-    grid-row: 3 / 5;
+    grid-row: 3 / 6;
+    margin-top: 0;
     height: 100%;
     min-height: 0;
     grid-template-rows: auto minmax(0, 1fr) auto auto auto;
@@ -1508,19 +1730,19 @@ pre {
   gap: 5px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: #e6f0ea;
-  color: #23523c;
+  background: var(--badge-study-bg);
+  color: var(--badge-study-fg);
   font-size: 0.76rem;
   font-weight: 600;
   white-space: nowrap;
 }
 .pvp-badge.is-local {
-  background: #f3ead6;
-  color: #6b4e16;
+  background: var(--badge-endgame-bg);
+  color: var(--badge-endgame-fg);
 }
 .pvp-badge.is-warn {
-  background: #f8e4e2;
-  color: #962a20;
+  background: var(--confirm-bg);
+  color: var(--red);
 }
 .pvp-orient-select {
   max-width: 132px;
@@ -1546,9 +1768,9 @@ pre {
 .pvp-opp-assist {
   padding: 5px 10px;
   border-radius: 10px;
-  background: #f5ebd6;
-  border: 1px solid #dfc99a;
-  color: #6d4c17;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warn-fg);
   font-size: 0.78rem;
   text-align: center;
   margin-bottom: 4px;
@@ -1607,6 +1829,10 @@ pre {
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink);
+}
+
+.topbar, .status-bar, .pvp-banner, .pvp-opp-assist, .copy-fallback {
+  flex: 0 0 auto;
 }
 
 /* Error recovery escape bar (hidden unless an uncaught runtime error occurs) */
@@ -1716,9 +1942,24 @@ pre {
 
     <section class="board-stage" aria-label="Xiangqi Board">
       <div id="boardWrap" class="board-wrap">
+        <div id="evalBar" class="eval-bar" hidden aria-hidden="true">
+          <div id="evalBarFill" class="eval-bar-fill"></div>
+        </div>
         <svg id="boardSvg" viewBox="0 0 460 510" role="application" aria-label="Xiangqi board"></svg>
       </div>
     </section>
+
+    <div id="reviewStrip" class="review-strip" hidden>
+      <div class="review-strip-head">
+        <button id="reviewMistakesBtn" type="button" class="mini-pill" data-text="reviewMistakesBtn">Review top 3 mistakes</button>
+        <span id="reviewProgressText" class="review-progress-text" hidden></span>
+        <button id="reviewCloseBtn" type="button" class="mini-pill" hidden data-text="close">Close</button>
+      </div>
+      <div id="reviewResults" class="review-results" hidden>
+        <svg id="reviewChart" class="review-chart" viewBox="0 0 280 44" aria-hidden="true"></svg>
+        <div id="reviewList" class="review-list"></div>
+      </div>
+    </div>
 
     <nav id="playBar" class="action-bar" aria-label="Game controls">
       <div class="move-slot">
@@ -1855,6 +2096,23 @@ pre {
         <span data-text="evalOppLabel">Assume opponent</span>
         <select id="evalOppPrefSelect" aria-label="Assume opponent"></select>
       </div>
+      <div class="pref-row pref-row-stack">
+        <span data-text="bgThemeLabel">Page background</span>
+        <div class="bg-theme-controls">
+          <div id="bgThemeSwatches" class="bg-swatches" role="radiogroup" aria-label="Page background">
+            <button type="button" class="bg-swatch" data-bg-theme="warm" style="background:#f4f1e8" aria-label="Warm ivory"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="parchment" style="background:#dfd9cb" aria-label="Parchment"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="sage" style="background:#d3dfd4" aria-label="Sage green"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="slate" style="background:#d4dce3" aria-label="Mist blue"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="walnut" style="background:#231f1b" aria-label="Study dark wood"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="charcoal" style="background:#161918" aria-label="Midnight charcoal"></button>
+          </div>
+          <label class="bg-custom-label">
+            <input id="bgColorPicker" type="color" value="#f4f1e8" aria-label="Custom background">
+          </label>
+        </div>
+      </div>
+      <p class="muted eval-basis-note" data-text="evalBasisNote"></p>
     </section>
 
     <details id="shortcutsDetails" class="help-details">
@@ -1997,6 +2255,10 @@ SOFTWARE.</pre></details>
           <label id="shareStudyRow" class="share-opt-row" hidden>
             <input id="shareIncludeMovesCheck" type="checkbox">
             <span data-text="copyStudyUrl">Copy study link</span>
+          </label>
+          <label id="shareChallengeRow" class="share-opt-row" hidden>
+            <input id="shareChallengeCheck" type="checkbox">
+            <span data-text="shareChallengeLabel">Share challenge (hide solution)</span>
           </label>
         </div>
       </div>
@@ -2225,7 +2487,7 @@ SOFTWARE.</pre></details>
   <div id="errorEscapeBar" class="error-escape-bar" role="alert" hidden></div>
 
 <script>
-const RELEASE = 'v008';
+const RELEASE = 'v009';
 </script>
 <script>
 'use strict';
@@ -2541,7 +2803,26 @@ const messages = {
     "studyGuessHint": "💡 Hint",
     "studyGuessHintPiece": "Hint 1/2: Look at the highlighted piece ({hits}/{tries} pure · {hints} hints)",
     "studyGuessHintMove": "Hint 2/2: Dashed arrow shows {move} ({hits}/{tries} pure · {hints} hints)",
-    "studyGuessAssisted": "Played {move} with hint ({hits}/{tries} pure · {hints} hints)"
+    "studyGuessAssisted": "Played {move} with hint ({hits}/{tries} pure · {hints} hints)",
+    "bgThemeLabel": "Page background",
+    "bgWarm": "Warm ivory",
+    "bgParchment": "Parchment",
+    "bgSage": "Sage green",
+    "bgSlate": "Mist blue",
+    "bgWalnut": "Study dark wood",
+    "bgCharcoal": "Midnight charcoal",
+    "bgCustom": "Custom color",
+    "evalBasisNote": "Win% reflects opponent difficulty on Lv.1–5; Lv.6, two-player, and study use objective engine win%.",
+    "shareChallengeLabel": "Share challenge (hide solution)",
+    "studyGuessGood": "Good move! {move} matches {main} ({hits}/{tries} · {pct}%)",
+    "reviewMistakesBtn": "Review top 3 mistakes",
+    "reviewScanning": "Scanning {i}/{n}…",
+    "reviewNone": "No major mistakes found.",
+    "reviewMistakeItem": "#{ply} {move} (−{drop}%)",
+    "cat_mistakes": "Mistakes",
+    "mistakesEmpty": "No saved mistakes yet.",
+    "pvpResignConfirm": "Tap again to resign",
+    "evalBarLabel": "Red win rate {pct}%"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -2853,7 +3134,26 @@ const messages = {
     "studyGuessHint": "💡 提示",
     "studyGuessHintPiece": "提示 1/2：已標示起點棋子（純命中 {hits}/{tries} · 提示 {hints}）",
     "studyGuessHintMove": "提示 2/2：虛線箭頭為原譜 {move}（純命中 {hits}/{tries} · 提示 {hints}）",
-    "studyGuessAssisted": "已依提示走出 {move}（不計純命中 · 純命中 {hits}/{tries} · 提示 {hints}）"
+    "studyGuessAssisted": "已依提示走出 {move}（不計純命中 · 純命中 {hits}/{tries} · 提示 {hints}）",
+    "bgThemeLabel": "護眼背景配色",
+    "bgWarm": "暖米白",
+    "bgParchment": "護眼羊皮紙",
+    "bgSage": "護眼豆沙綠",
+    "bgSlate": "霧藍冷灰",
+    "bgWalnut": "書房深茶木",
+    "bgCharcoal": "深夜炭墨",
+    "bgCustom": "自訂顏色",
+    "evalBasisNote": "單人 Lv.1–5 評估勝率會依對手難度換算；Lv.6、雙人與打譜顯示客觀引擎勝率。",
+    "shareChallengeLabel": "分享挑戰題（隱藏後續棋譜）",
+    "studyGuessGood": "好手同認！{move} 接近原譜 {main}（{hits}/{tries} · {pct}%）",
+    "reviewMistakesBtn": "覆盤找 3 大失誤",
+    "reviewScanning": "掃描中 {i}/{n}…",
+    "reviewNone": "本局無明顯大失誤。",
+    "reviewMistakeItem": "第 {ply} 步 {move}（−{drop}%）",
+    "cat_mistakes": "我的錯題本",
+    "mistakesEmpty": "尚無錯題紀錄。",
+    "pvpResignConfirm": "再按一次確認認輸",
+    "evalBarLabel": "紅方勝率 {pct}%"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -3165,7 +3465,26 @@ const messages = {
     "studyGuessHint": "💡 提示",
     "studyGuessHintPiece": "提示 1/2：已标示起点棋子（纯命中 {hits}/{tries} · 提示 {hints}）",
     "studyGuessHintMove": "提示 2/2：虚线箭头为原谱 {move}（纯命中 {hits}/{tries} · 提示 {hints}）",
-    "studyGuessAssisted": "已依提示走出 {move}（不计纯命中 · 纯命中 {hits}/{tries} · 提示 {hints}）"
+    "studyGuessAssisted": "已依提示走出 {move}（不计纯命中 · 纯命中 {hits}/{tries} · 提示 {hints}）",
+    "bgThemeLabel": "护眼背景配色",
+    "bgWarm": "暖米白",
+    "bgParchment": "护眼羊皮纸",
+    "bgSage": "护眼豆沙绿",
+    "bgSlate": "雾蓝冷灰",
+    "bgWalnut": "书房深茶木",
+    "bgCharcoal": "深夜炭墨",
+    "bgCustom": "自定义颜色",
+    "evalBasisNote": "单人 Lv.1–5 评估胜率会按对手难度换算；Lv.6、双人与打谱显示客观引擎胜率。",
+    "shareChallengeLabel": "分享挑战题（隐藏后续棋谱）",
+    "studyGuessGood": "好手同认！{move} 接近原谱 {main}（{hits}/{tries} · {pct}%）",
+    "reviewMistakesBtn": "复盘找 3 大失误",
+    "reviewScanning": "扫描中 {i}/{n}…",
+    "reviewNone": "本局无明显大失误。",
+    "reviewMistakeItem": "第 {ply} 步 {move}（−{drop}%）",
+    "cat_mistakes": "我的错题本",
+    "mistakesEmpty": "暂无错题记录。",
+    "pvpResignConfirm": "再按一次确认认输",
+    "evalBarLabel": "红方胜率 {pct}%"
   },
   "ja": {
     "name": "日本語",
@@ -3477,7 +3796,26 @@ const messages = {
     "studyGuessHint": "💡 ヒント",
     "studyGuessHintPiece": "ヒント 1/2：動かす駒を枠で表示（自力正解 {hits}/{tries} · ヒント {hints}）",
     "studyGuessHintMove": "ヒント 2/2：正解 {move} を破線矢印で表示（自力正解 {hits}/{tries} · ヒント {hints}）",
-    "studyGuessAssisted": "ヒントで {move} を着手（自力正解 {hits}/{tries} · ヒント {hints}）"
+    "studyGuessAssisted": "ヒントで {move} を着手（自力正解 {hits}/{tries} · ヒント {hints}）",
+    "bgThemeLabel": "背景テーマ",
+    "bgWarm": "ウォームアイボリー",
+    "bgParchment": "パーチメント",
+    "bgSage": "セージグリーン",
+    "bgSlate": "ミストブルー",
+    "bgWalnut": "書斎ダークウッド",
+    "bgCharcoal": "ミッドナイト墨",
+    "bgCustom": "カスタム色",
+    "evalBasisNote": "Lv.1–5の勝率は相手の強さを反映し、Lv.6・対人・棋譜研究は客観評価です。",
+    "shareChallengeLabel": "問題として共有（手順を隠す）",
+    "studyGuessGood": "好手！{move} は本譜 {main} と互角（{hits}/{tries} · {pct}%）",
+    "reviewMistakesBtn": "3つの悪手を振り返る",
+    "reviewScanning": "解析中 {i}/{n}…",
+    "reviewNone": "大きな悪手はありませんでした。",
+    "reviewMistakeItem": "{ply}手目 {move}（−{drop}%）",
+    "cat_mistakes": "ミス集",
+    "mistakesEmpty": "保存されたミスはまだありません。",
+    "pvpResignConfirm": "もう一度押して投了",
+    "evalBarLabel": "紅の勝率 {pct}%"
   },
   "ko": {
     "name": "한국어",
@@ -3789,7 +4127,26 @@ const messages = {
     "studyGuessHint": "💡 힌트",
     "studyGuessHintPiece": "힌트 1/2: 출발 기물을 점선으로 표시 (순정답 {hits}/{tries} · 힌트 {hints})",
     "studyGuessHintMove": "힌트 2/2: 정답 {move} 화살표 표시 (순정답 {hits}/{tries} · 힌트 {hints})",
-    "studyGuessAssisted": "힌트로 {move} 진행 (순정답 {hits}/{tries} · 힌트 {hints})"
+    "studyGuessAssisted": "힌트로 {move} 진행 (순정답 {hits}/{tries} · 힌트 {hints})",
+    "bgThemeLabel": "배경 색상",
+    "bgWarm": "따뜻한 아이보리",
+    "bgParchment": "양피지",
+    "bgSage": "세이지 그린",
+    "bgSlate": "미스트 블루",
+    "bgWalnut": "다크 우드",
+    "bgCharcoal": "미드나잇 차콜",
+    "bgCustom": "사용자 지정 색",
+    "evalBasisNote": "Lv.1–5 승률은 상대 난이도를 반영하며 Lv.6·대인전·복기는 객관적 엔진 승률입니다.",
+    "shareChallengeLabel": "도전 문제 공유 (수순 숨김)",
+    "studyGuessGood": "좋은 수! {move} ≈ 원보 {main} ({hits}/{tries} · {pct}%)",
+    "reviewMistakesBtn": "핵심 실수 3개 복기",
+    "reviewScanning": "분석 중 {i}/{n}…",
+    "reviewNone": "큰 실수가 없습니다.",
+    "reviewMistakeItem": "{ply}수 {move} (−{drop}%)",
+    "cat_mistakes": "오답 노트",
+    "mistakesEmpty": "저장된 실수가 없습니다.",
+    "pvpResignConfirm": "다시 눌러 기권 확인",
+    "evalBarLabel": "홍 승률 {pct}%"
   },
   "es": {
     "name": "Español",
@@ -4101,7 +4458,26 @@ const messages = {
     "studyGuessHint": "💡 Pista",
     "studyGuessHintPiece": "Pista 1/2: pieza marcada ({hits}/{tries} puras · {hints} pistas)",
     "studyGuessHintMove": "Pista 2/2: flecha punteada para {move} ({hits}/{tries} puras · {hints} pistas)",
-    "studyGuessAssisted": "Jugado {move} con pista ({hits}/{tries} puras · {hints} pistas)"
+    "studyGuessAssisted": "Jugado {move} con pista ({hits}/{tries} puras · {hints} pistas)",
+    "bgThemeLabel": "Fondo de página",
+    "bgWarm": "Marfil cálido",
+    "bgParchment": "Pergamino",
+    "bgSage": "Verde salvia",
+    "bgSlate": "Azul bruma",
+    "bgWalnut": "Madera oscura",
+    "bgCharcoal": "Carbón nocturno",
+    "bgCustom": "Color personalizado",
+    "evalBasisNote": "En Nv.1–5 el % refleja la fuerza rival; en Nv.6, 2 jugadores y estudio es objetivo.",
+    "shareChallengeLabel": "Compartir reto (ocultar solución)",
+    "studyGuessGood": "¡Buena jugada! {move} ≈ {main} ({hits}/{tries} · {pct}%)",
+    "reviewMistakesBtn": "Revisar 3 errores",
+    "reviewScanning": "Analizando {i}/{n}…",
+    "reviewNone": "Sin errores graves.",
+    "reviewMistakeItem": "#{ply} {move} (−{drop}%)",
+    "cat_mistakes": "Errores",
+    "mistakesEmpty": "Aún no hay errores guardados.",
+    "pvpResignConfirm": "Pulsa otra vez para rendirte",
+    "evalBarLabel": "Victoria de Rojas {pct}%"
   },
   "pt": {
     "name": "Português",
@@ -4413,7 +4789,26 @@ const messages = {
     "studyGuessHint": "💡 Dica",
     "studyGuessHintPiece": "Dica 1/2: peça destacada ({hits}/{tries} puros · {hints} dicas)",
     "studyGuessHintMove": "Dica 2/2: seta tracejada mostra {move} ({hits}/{tries} puros · {hints} dicas)",
-    "studyGuessAssisted": "Jogou {move} com dica ({hits}/{tries} puros · {hints} dicas)"
+    "studyGuessAssisted": "Jogou {move} com dica ({hits}/{tries} puros · {hints} dicas)",
+    "bgThemeLabel": "Fundo da página",
+    "bgWarm": "Marfim quente",
+    "bgParchment": "Pergaminho",
+    "bgSage": "Verde sálvia",
+    "bgSlate": "Azul névoa",
+    "bgWalnut": "Madeira escura",
+    "bgCharcoal": "Carvão noturno",
+    "bgCustom": "Cor personalizada",
+    "evalBasisNote": "No Nv.1–5 a taxa reflete o nível rival; no Nv.6, 2 jogadores e estudo é objetiva.",
+    "shareChallengeLabel": "Compartilhar desafio (ocultar solução)",
+    "studyGuessGood": "Bom lance! {move} ≈ {main} ({hits}/{tries} · {pct}%)",
+    "reviewMistakesBtn": "Rever 3 erros",
+    "reviewScanning": "Analisando {i}/{n}…",
+    "reviewNone": "Nenhum erro grave encontrado.",
+    "reviewMistakeItem": "#{ply} {move} (−{drop}%)",
+    "cat_mistakes": "Erros",
+    "mistakesEmpty": "Ainda não há erros salvos.",
+    "pvpResignConfirm": "Toque novamente para desistir",
+    "evalBarLabel": "Vitória das Vermelhas {pct}%"
   },
   "fr": {
     "name": "Français",
@@ -4725,7 +5120,26 @@ const messages = {
     "studyGuessHint": "💡 Indice",
     "studyGuessHintPiece": "Indice 1/2 : pièce cerclée ({hits}/{tries} purs · {hints} indices)",
     "studyGuessHintMove": "Indice 2/2 : flèche pointillée pour {move} ({hits}/{tries} purs · {hints} indices)",
-    "studyGuessAssisted": "{move} joué avec indice ({hits}/{tries} purs · {hints} indices)"
+    "studyGuessAssisted": "{move} joué avec indice ({hits}/{tries} purs · {hints} indices)",
+    "bgThemeLabel": "Fond de page",
+    "bgWarm": "Ivoire chaud",
+    "bgParchment": "Parchemin",
+    "bgSage": "Vert sauge",
+    "bgSlate": "Bleu brume",
+    "bgWalnut": "Bois sombre",
+    "bgCharcoal": "Charbon nocturne",
+    "bgCustom": "Couleur personnalisée",
+    "evalBasisNote": "Niv.1–5 reflète la force adverse ; Niv.6, 2 joueurs et étude sont objectifs.",
+    "shareChallengeLabel": "Partager un défi (masquer la solution)",
+    "studyGuessGood": "Bon coup ! {move} ≈ {main} ({hits}/{tries} · {pct}%)",
+    "reviewMistakesBtn": "Revoir 3 erreurs",
+    "reviewScanning": "Analyse {i}/{n}…",
+    "reviewNone": "Aucune erreur majeure.",
+    "reviewMistakeItem": "#{ply} {move} (−{drop}%)",
+    "cat_mistakes": "Erreurs",
+    "mistakesEmpty": "Aucune erreur enregistrée.",
+    "pvpResignConfirm": "Appuyez encore pour abandonner",
+    "evalBarLabel": "Victoire des Rouges {pct}%"
   },
   "de": {
     "name": "Deutsch",
@@ -5037,7 +5451,26 @@ const messages = {
     "studyGuessHint": "💡 Hinweis",
     "studyGuessHintPiece": "Hinweis 1/2: Ausgangsfigur markiert ({hits}/{tries} rein · {hints} Hinweise)",
     "studyGuessHintMove": "Hinweis 2/2: Gestrichelter Pfeil zeigt {move} ({hits}/{tries} rein · {hints} Hinweise)",
-    "studyGuessAssisted": "{move} mit Hinweis gespielt ({hits}/{tries} rein · {hints} Hinweise)"
+    "studyGuessAssisted": "{move} mit Hinweis gespielt ({hits}/{tries} rein · {hints} Hinweise)",
+    "bgThemeLabel": "Seitenhintergrund",
+    "bgWarm": "Warmes Elfenbein",
+    "bgParchment": "Pergament",
+    "bgSage": "Salbeigrün",
+    "bgSlate": "Nebelblau",
+    "bgWalnut": "Dunkles Holz",
+    "bgCharcoal": "Mitternachtskohle",
+    "bgCustom": "Eigene Farbe",
+    "evalBasisNote": "Stufe 1–5 berücksichtigt die Gegnerstärke; Stufe 6, 2 Spieler & Studium sind objektiv.",
+    "shareChallengeLabel": "Aufgabe teilen (Lösung verbergen)",
+    "studyGuessGood": "Guter Zug! {move} ≈ {main} ({hits}/{tries} · {pct}%)",
+    "reviewMistakesBtn": "Top-3-Fehler prüfen",
+    "reviewScanning": "Prüfe {i}/{n}…",
+    "reviewNone": "Keine groben Fehler gefunden.",
+    "reviewMistakeItem": "#{ply} {move} (−{drop}%)",
+    "cat_mistakes": "Fehlerbuch",
+    "mistakesEmpty": "Noch keine Fehler gespeichert.",
+    "pvpResignConfirm": "Zum Aufgeben erneut tippen",
+    "evalBarLabel": "Rot-Siegquote {pct}%"
   },
   "it": {
     "name": "Italiano",
@@ -5349,7 +5782,26 @@ const messages = {
     "studyGuessHint": "💡 Indizio",
     "studyGuessHintPiece": "Indizio 1/2: pezzo evidenziato ({hits}/{tries} pure · {hints} indizi)",
     "studyGuessHintMove": "Indizio 2/2: freccia tratteggiata per {move} ({hits}/{tries} pure · {hints} indizi)",
-    "studyGuessAssisted": "Giocata {move} con indizio ({hits}/{tries} pure · {hints} indizi)"
+    "studyGuessAssisted": "Giocata {move} con indizio ({hits}/{tries} pure · {hints} indizi)",
+    "bgThemeLabel": "Sfondo pagina",
+    "bgWarm": "Avorio caldo",
+    "bgParchment": "Pergamena",
+    "bgSage": "Verde salvia",
+    "bgSlate": "Blu nebbia",
+    "bgWalnut": "Legno scuro",
+    "bgCharcoal": "Carbone notturno",
+    "bgCustom": "Colore personalizzato",
+    "evalBasisNote": "Lv.1–5 riflette la forza avversaria; Lv.6, 2 giocatori e studio sono oggettivi.",
+    "shareChallengeLabel": "Condividi sfida (nascondi soluzione)",
+    "studyGuessGood": "Ottima mossa! {move} ≈ {main} ({hits}/{tries} · {pct}%)",
+    "reviewMistakesBtn": "Rivedi 3 errori",
+    "reviewScanning": "Scansione {i}/{n}…",
+    "reviewNone": "Nessun errore grave.",
+    "reviewMistakeItem": "#{ply} {move} (−{drop}%)",
+    "cat_mistakes": "Errori",
+    "mistakesEmpty": "Nessun errore salvato.",
+    "pvpResignConfirm": "Tocca di nuovo per abbandonare",
+    "evalBarLabel": "Vittoria Rossi {pct}%"
   },
   "ru": {
     "name": "Русский",
@@ -5661,7 +6113,26 @@ const messages = {
     "studyGuessHint": "💡 Подсказка",
     "studyGuessHintPiece": "Подсказка 1/2: фигура выделена ({hits}/{tries} чист. · {hints} подск.)",
     "studyGuessHintMove": "Подсказка 2/2: пунктир к {move} ({hits}/{tries} чист. · {hints} подск.)",
-    "studyGuessAssisted": "Сыграно {move} с подсказкой ({hits}/{tries} чист. · {hints} подск.)"
+    "studyGuessAssisted": "Сыграно {move} с подсказкой ({hits}/{tries} чист. · {hints} подск.)",
+    "bgThemeLabel": "Фон страницы",
+    "bgWarm": "Тёплый кремовый",
+    "bgParchment": "Пергамент",
+    "bgSage": "Шалфейный",
+    "bgSlate": "Дымчато-синий",
+    "bgWalnut": "Тёмное дерево",
+    "bgCharcoal": "Ночной уголь",
+    "bgCustom": "Свой цвет",
+    "evalBasisNote": "На ур. 1–5 учитывается сила соперника; ур. 6, 2 игрока и разбор объективны.",
+    "shareChallengeLabel": "Поделиться задачей (скрыть решение)",
+    "studyGuessGood": "Хороший ход! {move} ≈ {main} ({hits}/{tries} · {pct}%)",
+    "reviewMistakesBtn": "Разбор 3 ошибок",
+    "reviewScanning": "Анализ {i}/{n}…",
+    "reviewNone": "Серьёзных ошибок нет.",
+    "reviewMistakeItem": "#{ply} {move} (−{drop}%)",
+    "cat_mistakes": "Ошибки",
+    "mistakesEmpty": "Сохранённых ошибок пока нет.",
+    "pvpResignConfirm": "Нажмите ещё раз для сдачи",
+    "evalBarLabel": "Шанс Красных {pct}%"
   },
   "tr": {
     "name": "Türkçe",
@@ -5973,7 +6444,26 @@ const messages = {
     "studyGuessHint": "💡 İpucu",
     "studyGuessHintPiece": "İpucu 1/2: taş işaretlendi ({hits}/{tries} saf · {hints} ipucu)",
     "studyGuessHintMove": "İpucu 2/2: kesikli ok {move} gösterir ({hits}/{tries} saf · {hints} ipucu)",
-    "studyGuessAssisted": "İpucuyla {move} oynandı ({hits}/{tries} saf · {hints} ipucu)"
+    "studyGuessAssisted": "İpucuyla {move} oynandı ({hits}/{tries} saf · {hints} ipucu)",
+    "bgThemeLabel": "Sayfa arka planı",
+    "bgWarm": "Sıcak fildişi",
+    "bgParchment": "Parşömen",
+    "bgSage": "Adaçayı yeşili",
+    "bgSlate": "Sis mavisi",
+    "bgWalnut": "Koyu ahşap",
+    "bgCharcoal": "Gece kömürü",
+    "bgCustom": "Özel renk",
+    "evalBasisNote": "Sv.1–5 rakip gücünü yansıtır; Sv.6, 2 oyuncu ve analiz nesnel oran gösterir.",
+    "shareChallengeLabel": "Bulmaca paylaş (çözümü gizle)",
+    "studyGuessGood": "İyi hamle! {move} ≈ {main} ({hits}/{tries} · {pct}%)",
+    "reviewMistakesBtn": "3 hatayı incele",
+    "reviewScanning": "Taranıyor {i}/{n}…",
+    "reviewNone": "Büyük hata bulunamadı.",
+    "reviewMistakeItem": "#{ply} {move} (−{drop}%)",
+    "cat_mistakes": "Hatalarım",
+    "mistakesEmpty": "Henüz kayıtlı hata yok.",
+    "pvpResignConfirm": "Terk etmek için tekrar dokun",
+    "evalBarLabel": "Kırmızı kazanma {pct}%"
   },
   "ar": {
     "name": "العربية",
@@ -6285,7 +6775,26 @@ const messages = {
     "studyGuessHint": "💡 تلميح",
     "studyGuessHintPiece": "تلميح 1/2: القطعة المحددة ({hits}/{tries} صافي · {hints} تلميحات)",
     "studyGuessHintMove": "تلميح 2/2: السهم المتقطع يشير إلى {move} ({hits}/{tries} صافي · {hints} تلميحات)",
-    "studyGuessAssisted": "لُعبت {move} بتلميح ({hits}/{tries} صافي · {hints} تلميحات)"
+    "studyGuessAssisted": "لُعبت {move} بتلميح ({hits}/{tries} صافي · {hints} تلميحات)",
+    "bgThemeLabel": "خلفية الصفحة",
+    "bgWarm": "عاجي دافئ",
+    "bgParchment": "رق قديم",
+    "bgSage": "أخضر مريمي",
+    "bgSlate": "أزرق ضبابي",
+    "bgWalnut": "خشب داكن",
+    "bgCharcoal": "فحمي ليلي",
+    "bgCustom": "لون مخصص",
+    "evalBasisNote": "المستويات 1–5 تعكس قوة الخصم؛ المستوى 6 واللعب الثنائي والدراسة تقييم موضوعي.",
+    "shareChallengeLabel": "مشاركة تحدٍ (إخفاء الحل)",
+    "studyGuessGood": "نقلة ممتازة! {move} ≈ {main} ({hits}/{tries} · {pct}%)",
+    "reviewMistakesBtn": "مراجعة أكبر 3 أخطاء",
+    "reviewScanning": "جارٍ الفحص {i}/{n}…",
+    "reviewNone": "لا توجد أخطاء كبيرة.",
+    "reviewMistakeItem": "#{ply} {move} (−{drop}%)",
+    "cat_mistakes": "أخطائي",
+    "mistakesEmpty": "لا توجد أخطاء محفوظة بعد.",
+    "pvpResignConfirm": "اضغط مجدداً للاستسلام",
+    "evalBarLabel": "احتمال فوز الأحمر {pct}%"
   },
   "hi": {
     "name": "हिन्दी",
@@ -6597,7 +7106,26 @@ const messages = {
     "studyGuessHint": "💡 संकेत",
     "studyGuessHintPiece": "संकेत 1/2: चिह्नित मोहरा देखें ({hits}/{tries} शुद्ध · {hints} संकेत)",
     "studyGuessHintMove": "संकेत 2/2: टूटी तीर रेखा {move} दिखाती है ({hits}/{tries} शुद्ध · {hints} संकेत)",
-    "studyGuessAssisted": "संकेत से {move} चला ({hits}/{tries} शुद्ध · {hints} संकेत)"
+    "studyGuessAssisted": "संकेत से {move} चला ({hits}/{tries} शुद्ध · {hints} संकेत)",
+    "bgThemeLabel": "पृष्ठ पृष्ठभूमि",
+    "bgWarm": "हल्का आइवरी",
+    "bgParchment": "पार्चमेंट",
+    "bgSage": "सेज हरा",
+    "bgSlate": "धुंधला नीला",
+    "bgWalnut": "गहरी लकड़ी",
+    "bgCharcoal": "रात्रि चारकोल",
+    "bgCustom": "कस्टम रंग",
+    "evalBasisNote": "स्तर 1–5 प्रतिद्वंद्वी क्षमता दिखाता है; स्तर 6, 2-खिलाड़ी और अध्ययन निष्पक्ष हैं।",
+    "shareChallengeLabel": "चुनौती साझा करें (उत्तर छिपाएँ)",
+    "studyGuessGood": "बढ़िया चाल! {move} ≈ {main} ({hits}/{tries} · {pct}%)",
+    "reviewMistakesBtn": "3 बड़ी गलतियाँ देखें",
+    "reviewScanning": "स्कैन {i}/{n}…",
+    "reviewNone": "कोई बड़ी गलती नहीं मिली।",
+    "reviewMistakeItem": "#{ply} {move} (−{drop}%)",
+    "cat_mistakes": "गलती पुस्तिका",
+    "mistakesEmpty": "अभी कोई सहेजी गई गलती नहीं।",
+    "pvpResignConfirm": "हार मानने के लिए फिर दबाएँ",
+    "evalBarLabel": "लाल जीत दर {pct}%"
   },
   "bn": {
     "name": "বাংলা",
@@ -6909,7 +7437,26 @@ const messages = {
     "studyGuessHint": "💡 ইঙ্গিত",
     "studyGuessHintPiece": "ইঙ্গিত ১/২: চিহ্নিত গুটি দেখুন ({hits}/{tries} শুদ্ধ · {hints} ইঙ্গিত)",
     "studyGuessHintMove": "ইঙ্গিত ২/২: ড্যাশ তীর {move} দেখায় ({hits}/{tries} শুদ্ধ · {hints} ইঙ্গিত)",
-    "studyGuessAssisted": "ইঙ্গিতসহ {move} খেলা হয়েছে ({hits}/{tries} শুদ্ধ · {hints} ইঙ্গিত)"
+    "studyGuessAssisted": "ইঙ্গিতসহ {move} খেলা হয়েছে ({hits}/{tries} শুদ্ধ · {hints} ইঙ্গিত)",
+    "bgThemeLabel": "পৃষ্ঠার পটভূমি",
+    "bgWarm": "উষ্ণ আইভরি",
+    "bgParchment": "পার্চমেন্ট",
+    "bgSage": "সেজ সবুজ",
+    "bgSlate": "কুয়াশা নীল",
+    "bgWalnut": "গাঢ় কাঠ",
+    "bgCharcoal": "রাতের চারকোল",
+    "bgCustom": "কাস্টম রঙ",
+    "evalBasisNote": "স্তর ১–৫ প্রতিপক্ষের মান দেখায়; স্তর ৬, ২-খেলোয়াড় ও অধ্যয়ন নিরপেক্ষ।",
+    "shareChallengeLabel": "চ্যালেঞ্জ শেয়ার করুন (উত্তর লুকান)",
+    "studyGuessGood": "ভালো চাল! {move} ≈ {main} ({hits}/{tries} · {pct}%)",
+    "reviewMistakesBtn": "শীর্ষ ৩ ভুল দেখুন",
+    "reviewScanning": "স্ক্যান {i}/{n}…",
+    "reviewNone": "কোনো বড় ভুল পাওয়া যায়নি।",
+    "reviewMistakeItem": "#{ply} {move} (−{drop}%)",
+    "cat_mistakes": "ভুলের খাতা",
+    "mistakesEmpty": "এখনো কোনো ভুল সংরক্ষিত নেই।",
+    "pvpResignConfirm": "হার মানতে আবার ট্যাপ করুন",
+    "evalBarLabel": "লাল জয়ের হার {pct}%"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -7221,7 +7768,26 @@ const messages = {
     "studyGuessHint": "💡 Petunjuk",
     "studyGuessHintPiece": "Petunjuk 1/2: perhatikan bidak bertanda ({hits}/{tries} murni · {hints} petunjuk)",
     "studyGuessHintMove": "Petunjuk 2/2: panah putus-putus ke {move} ({hits}/{tries} murni · {hints} petunjuk)",
-    "studyGuessAssisted": "Memainkan {move} dengan petunjuk ({hits}/{tries} murni · {hints} petunjuk)"
+    "studyGuessAssisted": "Memainkan {move} dengan petunjuk ({hits}/{tries} murni · {hints} petunjuk)",
+    "bgThemeLabel": "Latar halaman",
+    "bgWarm": "Gading hangat",
+    "bgParchment": "Perkamen",
+    "bgSage": "Hijau sage",
+    "bgSlate": "Biru kabut",
+    "bgWalnut": "Kayu gelap",
+    "bgCharcoal": "Arang malam",
+    "bgCustom": "Warna kustom",
+    "evalBasisNote": "Lv.1–5 menyesuaikan kekuatan lawan; Lv.6, 2 pemain & studi bersifat objektif.",
+    "shareChallengeLabel": "Bagikan tantangan (sembunyikan solusi)",
+    "studyGuessGood": "Langkah bagus! {move} ≈ {main} ({hits}/{tries} · {pct}%)",
+    "reviewMistakesBtn": "Tinjau 3 kesalahan",
+    "reviewScanning": "Memindai {i}/{n}…",
+    "reviewNone": "Tidak ada kesalahan besar.",
+    "reviewMistakeItem": "#{ply} {move} (−{drop}%)",
+    "cat_mistakes": "Kesalahan",
+    "mistakesEmpty": "Belum ada kesalahan tersimpan.",
+    "pvpResignConfirm": "Ketuk lagi untuk menyerah",
+    "evalBarLabel": "Peluang menang Merah {pct}%"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -7533,7 +8099,26 @@ const messages = {
     "studyGuessHint": "💡 Gợi ý",
     "studyGuessHintPiece": "Gợi ý 1/2: xem quân được khoanh ({hits}/{tries} thuần · {hints} gợi ý)",
     "studyGuessHintMove": "Gợi ý 2/2: mũi tên nét đứt chỉ {move} ({hits}/{tries} thuần · {hints} gợi ý)",
-    "studyGuessAssisted": "Đã đi {move} nhờ gợi ý ({hits}/{tries} thuần · {hints} gợi ý)"
+    "studyGuessAssisted": "Đã đi {move} nhờ gợi ý ({hits}/{tries} thuần · {hints} gợi ý)",
+    "bgThemeLabel": "Nền trang",
+    "bgWarm": "Trắng ngà ấm",
+    "bgParchment": "Giấy da",
+    "bgSage": "Xanh xô thơm",
+    "bgSlate": "Xanh sương",
+    "bgWalnut": "Gỗ tối",
+    "bgCharcoal": "Than đêm",
+    "bgCustom": "Màu tùy chỉnh",
+    "evalBasisNote": "Cấp 1–5 tính theo sức đối thủ; Cấp 6, 2 người và xem ván là đánh giá khách quan.",
+    "shareChallengeLabel": "Chia sẻ thế cờ đố (ẩn lời giải)",
+    "studyGuessGood": "Nước hay! {move} ≈ {main} ({hits}/{tries} · {pct}%)",
+    "reviewMistakesBtn": "Xem 3 sai lầm lớn",
+    "reviewScanning": "Đang quét {i}/{n}…",
+    "reviewNone": "Không có sai lầm lớn.",
+    "reviewMistakeItem": "#{ply} {move} (−{drop}%)",
+    "cat_mistakes": "Sổ lỗi sai",
+    "mistakesEmpty": "Chưa có lỗi sai nào được lưu.",
+    "pvpResignConfirm": "Nhấn lần nữa để chịu thua",
+    "evalBarLabel": "Tỷ lệ thắng Đỏ {pct}%"
   },
   "th": {
     "name": "ไทย",
@@ -7845,7 +8430,26 @@ const messages = {
     "studyGuessHint": "💡 คำใบ้",
     "studyGuessHintPiece": "คำใบ้ 1/2: ดูหมากที่วงไว้ ({hits}/{tries} ล้วน · ใบ้ {hints})",
     "studyGuessHintMove": "คำใบ้ 2/2: ลูกศรประชี้ {move} ({hits}/{tries} ล้วน · ใบ้ {hints})",
-    "studyGuessAssisted": "เดิน {move} โดยใช้คำใบ้ ({hits}/{tries} ล้วน · ใบ้ {hints})"
+    "studyGuessAssisted": "เดิน {move} โดยใช้คำใบ้ ({hits}/{tries} ล้วน · ใบ้ {hints})",
+    "bgThemeLabel": "สีพื้นหลังหน้า",
+    "bgWarm": "งาช้างอุ่น",
+    "bgParchment": "กระดาษเก่า",
+    "bgSage": "เขียวเสจ",
+    "bgSlate": "ฟ้าหมอก",
+    "bgWalnut": "ไม้เข้ม",
+    "bgCharcoal": "ถ่านยามค่ำ",
+    "bgCustom": "สีที่กำหนดเอง",
+    "evalBasisNote": "ระดับ 1–5 ปรับตามคู่ต่อสู้ ส่วนระดับ 6 เล่น 2 คน และศึกษาเกมเป็นค่าประเมินกลาง",
+    "shareChallengeLabel": "แชร์โจทย์ (ซ่อนเฉลย)",
+    "studyGuessGood": "เดินดี! {move} ใกล้เคียง {main} ({hits}/{tries} · {pct}%)",
+    "reviewMistakesBtn": "ทบทวน 3 จุดพลาด",
+    "reviewScanning": "กำลังสแกน {i}/{n}…",
+    "reviewNone": "ไม่พบความผิดพลาดใหญ่",
+    "reviewMistakeItem": "#{ply} {move} (−{drop}%)",
+    "cat_mistakes": "สมุดจุดพลาด",
+    "mistakesEmpty": "ยังไม่มีจุดพลาดที่บันทึกไว้",
+    "pvpResignConfirm": "แตะอีกครั้งเพื่อยอมแพ้",
+    "evalBarLabel": "โอกาสชนะฝ่ายแดง {pct}%"
   }
 };
 
@@ -10962,7 +11566,95 @@ if (typeof module !== 'undefined' && module.exports) {
   const LANG_KEY = CFG.id + '.language';
   const STATE_KEY = CFG.id + '.state';
   const PREFS_KEY = CFG.id + '.prefs';
+  const MISTAKES_KEY = CFG.id + '.mistakes';
   const SCHEMA_VERSION = 1;
+
+  // R163: Eye-care background + functional chrome palettes (preset + custom luminance-adaptive hex)
+  const BG_PRESETS = {
+    warm: { bg: '#f4f1e8', surface: '#fbf9f3', btn: '#e7e2d5', active: '#dcd5c4', ink: '#2c2a26', muted: '#5c554b', line: '#d6cfc0', accent: '#3d5a4c', accentInk: '#ffffff', red: '#b52b27', dark: false },
+    parchment: { bg: '#dfd9cb', surface: '#e8e2d5', btn: '#d5cebe', active: '#c8c0ae', ink: '#27231e', muted: '#524b41', line: '#c4bba8', accent: '#355245', accentInk: '#ffffff', red: '#a82622', dark: false },
+    sage: { bg: '#d3dfd4', surface: '#dfe9e0', btn: '#c8d6c9', active: '#bacab9', ink: '#1e2820', muted: '#465448', line: '#b4c6b6', accent: '#2c5540', accentInk: '#ffffff', red: '#a42622', dark: false },
+    slate: { bg: '#d4dce3', surface: '#e0e7ed', btn: '#c8d2dc', active: '#b9c5d1', ink: '#1d252d', muted: '#47535f', line: '#b2beca', accent: '#2b4f6e', accentInk: '#ffffff', red: '#a42622', dark: false },
+    walnut: { bg: '#231f1b', surface: '#2e2923', btn: '#3a332b', active: '#473e34', ink: '#f3ece0', muted: '#c2b6a3', line: '#4d443a', accent: '#7da68d', accentInk: '#141c17', red: '#ff8c82', dark: true },
+    charcoal: { bg: '#161918', surface: '#202523', btn: '#2a312e', active: '#353e3a', ink: '#eef1ed', muted: '#b1bbb5', line: '#3b4440', accent: '#7bb396', accentInk: '#111814', red: '#ff8c82', dark: true }
+  };
+
+  function hexToRgb(hex) {
+    const clean = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+    if (!clean) return null;
+    const n = parseInt(clean[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function rgbToHex(r, g, b) {
+    const clamp = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+    return '#' + clamp(r) + clamp(g) + clamp(b);
+  }
+  function relLum([r, g, b]) {
+    const f = c => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  }
+  function shiftRgb(rgb, delta) {
+    return [rgb[0] + delta, rgb[1] + delta, rgb[2] + delta];
+  }
+  function deriveCustomPalette(hex) {
+    const rgb = hexToRgb(hex) || [244, 241, 232];
+    const L = relLum(rgb);
+    const dark = L < 0.32;
+    const surface = rgbToHex(...shiftRgb(rgb, dark ? 14 : 11));
+    const btn = rgbToHex(...shiftRgb(rgb, dark ? 26 : -14));
+    const active = rgbToHex(...shiftRgb(rgb, dark ? 38 : -26));
+    const line = rgbToHex(...shiftRgb(rgb, dark ? 44 : -32));
+    return {
+      bg: rgbToHex(...rgb),
+      surface,
+      btn,
+      active,
+      ink: dark ? '#f2f0eb' : '#1f1d1a',
+      muted: dark ? '#c2beb5' : '#4a4640',
+      line,
+      accent: dark ? '#7cb396' : '#2f5242',
+      accentInk: dark ? '#101814' : '#ffffff',
+      red: dark ? '#ff8c82' : '#a82622',
+      dark
+    };
+  }
+  function applyBgTheme(themeKey, customHex) {
+    const p = themeKey === 'custom' ? deriveCustomPalette(customHex) : (BG_PRESETS[themeKey] || BG_PRESETS.warm);
+    const root = document.documentElement.style;
+    root.setProperty('--bg', p.bg);
+    root.setProperty('--surface', p.surface);
+    root.setProperty('--btn', p.btn);
+    root.setProperty('--btn-active', p.active);
+    root.setProperty('--ink', p.ink);
+    root.setProperty('--muted', p.muted);
+    root.setProperty('--line', p.line);
+    root.setProperty('--accent', p.accent);
+    root.setProperty('--accent-ink', p.accentInk);
+    root.setProperty('--red', p.red);
+    root.setProperty('--danger-bg', '#a83c32');
+    root.setProperty('--dialog-bg', p.surface);
+    root.setProperty('--chip-black', p.dark ? '#e8e4dc' : '#222528');
+    root.setProperty('--badge-endgame-bg', p.dark ? '#42331f' : '#f5e6cc');
+    root.setProperty('--badge-endgame-fg', p.dark ? '#f3d099' : '#7c4a0a');
+    root.setProperty('--badge-study-bg', p.dark ? '#23382c' : '#e1efe7');
+    root.setProperty('--badge-study-fg', p.dark ? '#a8dfc0' : '#21523b');
+    root.setProperty('--badge-pvp-bg', p.dark ? '#213146' : '#e4ebf5');
+    root.setProperty('--badge-pvp-fg', p.dark ? '#a7cdf5' : '#244a75');
+    root.setProperty('--warn-bg', p.dark ? '#3d301d' : '#f5ebd6');
+    root.setProperty('--warn-border', p.dark ? '#695232' : '#dfc99a');
+    root.setProperty('--warn-fg', p.dark ? '#f2cf95' : '#6d4c17');
+    root.setProperty('--confirm-bg', p.dark ? '#422624' : '#fdf3f2');
+    root.setProperty('--confirm-border', p.dark ? '#6e3a36' : '#ebd0cd');
+    document.body.dataset.bgDark = p.dark ? '1' : '0';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', p.bg);
+    for (const sw of document.querySelectorAll('.bg-swatch')) {
+      sw.setAttribute('aria-checked', sw.dataset.bgTheme === themeKey ? 'true' : 'false');
+    }
+    if (el('bgColorPicker')) {
+      el('bgColorPicker').value = themeKey === 'custom' && /^#[0-9a-f]{6}$/i.test(customHex || '') ? customHex : p.bg;
+    }
+  }
 
   // Global uncaught error escape hatch (stays hidden during normal operation)
   const ERROR_LABELS = {
@@ -11061,7 +11753,7 @@ if (typeof module !== 'undefined' && module.exports) {
   let langChoice = matchLanguage(new URLSearchParams(location.search).get('lang'));
   try { langChoice ||= matchLanguage(localStorage.getItem(LANG_KEY)); } catch {}
 
-  const prefs = { sound: true, startupMode: 'last', fixedLevel: CFG.defaultLevel, evalProfile: 'deep', evalSelf: MAX_LEVEL, evalOpponent: 'auto' };
+  const prefs = { sound: true, startupMode: 'last', fixedLevel: CFG.defaultLevel, evalProfile: 'deep', evalSelf: MAX_LEVEL, evalOpponent: 'auto', bgTheme: 'warm', bgCustom: '#f4f1e8' };
   try {
     const savedRaw = localStorage.getItem(PREFS_KEY);
     if (savedRaw) {
@@ -11081,10 +11773,34 @@ if (typeof module !== 'undefined' && module.exports) {
         if (Number.isInteger(saved.evalSelf) && saved.evalSelf >= 1 && saved.evalSelf <= MAX_LEVEL) {
           prefs.evalSelf = saved.evalSelf;
         }
+        if (saved.bgTheme === 'custom' || (typeof saved.bgTheme === 'string' && Object.hasOwn(BG_PRESETS, saved.bgTheme))) {
+          prefs.bgTheme = saved.bgTheme;
+        }
+        if (typeof saved.bgCustom === 'string' && /^#[0-9a-f]{6}$/i.test(saved.bgCustom)) {
+          prefs.bgCustom = saved.bgCustom;
+        }
       }
     }
   } catch {
     try { localStorage.removeItem(PREFS_KEY); } catch {}
+  }
+
+  function loadMistakes() {
+    try {
+      const raw = localStorage.getItem(MISTAKES_KEY);
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr.filter(x => x && typeof x.fen === 'string' && Array.isArray(x.moves)).slice(0, 50) : [];
+    } catch { return []; }
+  }
+  function saveMistakeEntry(entry) {
+    try {
+      const list = loadMistakes();
+      const key = `${entry.fen}|${entry.moves[0] || ''}`;
+      const filtered = list.filter(x => `${x.fen}|${x.moves[0] || ''}` !== key);
+      filtered.unshift({ ...entry, ts: Date.now() });
+      localStorage.setItem(MISTAKES_KEY, JSON.stringify(filtered.slice(0, 50)));
+    } catch {}
   }
 
   function savePrefs() {
@@ -12224,6 +12940,168 @@ if (typeof module !== 'undefined' && module.exports) {
       evalBtn.setAttribute('aria-pressed', evalEnabled ? 'true' : 'false');
       evalBtn.disabled = effectiveOver;
     }
+    evalBtn.classList.toggle('is-thinking', Boolean(evalEnabled && evalRunning));
+    syncEvalBar();
+    syncReviewStrip();
+  }
+
+  function syncEvalBar() {
+    const bar = el('evalBar');
+    const fill = el('evalBarFill');
+    if (!bar || !fill) return;
+    const isGameEnded = gameStatus.over || Boolean(pvpOutcome);
+    const show = evalEnabled && !isGameEnded && !(mode === 'study' && studyGuessMode) && mode !== 'setup';
+    bar.hidden = !show;
+    if (!show) return;
+    let redPct = 50;
+    if (evalArrows && evalArrows.length > 0 && typeof evalArrows[0].winPct === 'number') {
+      const sidePct = Math.max(1, Math.min(99, evalArrows[0].winPct));
+      redPct = turn === 'w' ? sidePct : (100 - sidePct);
+    }
+    const isWide = window.matchMedia && window.matchMedia('(min-width: 720px) and (orientation: landscape)').matches;
+    if (isWide) {
+      fill.style.width = '100%';
+      fill.style.height = `${redPct}%`;
+    } else {
+      fill.style.height = '100%';
+      fill.style.width = `${redPct}%`;
+    }
+    const lbl = (T().evalBarLabel || 'Red win rate {pct}%').replace('{pct}', String(Math.round(redPct)));
+    bar.setAttribute('title', lbl);
+    bar.setAttribute('aria-label', lbl);
+  }
+
+  let reviewScanning = false;
+  let reviewAbort = null;
+  function syncReviewStrip() {
+    const strip = el('reviewStrip');
+    const btn = el('reviewMistakesBtn');
+    if (!strip || !btn) return;
+    const eligible = mode === 'play' && pvpMode === 'ai' && (gameStatus.over || Boolean(pvpOutcome)) && moves.length >= 4;
+    strip.hidden = !eligible;
+    if (!eligible && el('reviewResults')) {
+      el('reviewResults').hidden = true;
+      if (el('reviewCloseBtn')) el('reviewCloseBtn').hidden = true;
+      if (el('reviewProgressText')) el('reviewProgressText').hidden = true;
+    }
+  }
+
+  async function runPostgameReview() {
+    if (reviewScanning) return;
+    if (reviewAbort) reviewAbort.aborted = true;
+    const token = { aborted: false };
+    reviewAbort = token;
+    reviewScanning = true;
+    const t = T();
+    const prog = el('reviewProgressText');
+    const resBox = el('reviewResults');
+    const closeBtn = el('reviewCloseBtn');
+    const listEl = el('reviewList');
+    const chartEl = el('reviewChart');
+    const scanBtn = el('reviewMistakesBtn');
+    if (scanBtn) scanBtn.disabled = true;
+    if (prog) { prog.hidden = false; prog.textContent = t.reviewScanning.replace('{i}', '0').replace('{n}', String(moves.length)); }
+    if (resBox) resBox.hidden = true;
+
+    try {
+      const parsed = E.parseFen(startFen) || E.parseFen(E.INITIAL_FEN);
+      const wb = parsed.board.slice();
+      let tr = parsed.turn;
+      const winCurve = [];
+      const drops = [];
+      let prevRedPct = 50;
+
+      for (let i = 0; i < moves.length; i++) {
+        if (token.aborted) return;
+        const m = E.ucciToMove(wb, tr, moves[i]);
+        if (!m) break;
+        const fenBefore = E.boardToFen(wb, tr, 0, Math.floor(i / 2) + 1);
+        const moveZh = E.moveToChinese(wb, m);
+        const topBefore = await AI.evaluateMovesAsync(wb, tr, -1, { profile: 'fast', timeMs: 110, limit: 1, signal: token });
+        if (token.aborted) return;
+        const bestSidePct = topBefore && topBefore[0] ? topBefore[0].winPct : 50;
+        const bestMoveUcci = topBefore && topBefore[0] ? E.moveToUcci(topBefore[0].move) : moves[i];
+        const beforeRedPct = tr === 'w' ? bestSidePct : (100 - bestSidePct);
+        if (i === 0) { prevRedPct = beforeRedPct; winCurve.push(beforeRedPct); }
+
+        E.applyMoveInPlace(wb, m);
+        const oppTr = E.opposite(tr);
+        const topAfter = await AI.evaluateMovesAsync(wb, oppTr, -1, { profile: 'fast', timeMs: 110, limit: 1, signal: token });
+        if (token.aborted) return;
+        const afterOppPct = topAfter && topAfter[0] ? topAfter[0].winPct : 50;
+        const afterRedPct = oppTr === 'w' ? afterOppPct : (100 - afterOppPct);
+        winCurve.push(afterRedPct);
+
+        if (tr === playerSide) {
+          const drop = tr === 'w' ? (beforeRedPct - afterRedPct) : (afterRedPct - beforeRedPct);
+          if (drop >= 8) {
+            drops.push({ ply: i, moveZh, drop: Math.round(drop), fen: fenBefore, bestUcci: bestMoveUcci, side: tr });
+          }
+        }
+        prevRedPct = afterRedPct;
+        tr = oppTr;
+        if (prog) prog.textContent = t.reviewScanning.replace('{i}', String(i + 1)).replace('{n}', String(moves.length));
+      }
+
+      drops.sort((a, b) => b.drop - a.drop);
+      const top3 = drops.slice(0, 3);
+      for (const d of top3) {
+        saveMistakeEntry({
+          id: `m-${d.ply}-${d.bestUcci}`,
+          cat: 'mistakes',
+          title: { en: `#${d.ply + 1} ${d.moveZh} (−${d.drop}%)`, 'zh-TW': `第 ${d.ply + 1} 步 ${d.moveZh}（−${d.drop}%）` },
+          sub: { en: 'Game mistake', 'zh-TW': '實戰失誤' },
+          fen: d.fen,
+          side: d.side,
+          moves: [d.bestUcci]
+        });
+      }
+
+      if (chartEl && winCurve.length > 1) {
+        chartEl.innerHTML = '';
+        chartEl.appendChild(svgEl('line', { x1: 0, y1: 22, x2: 280, y2: 22, stroke: 'var(--line)', 'stroke-width': 1, 'stroke-dasharray': '4 3' }));
+        const pts = winCurve.map((pct, idx) => {
+          const x = (idx / Math.max(1, winCurve.length - 1)) * 280;
+          const y = 4 + ((100 - Math.max(0, Math.min(100, pct))) / 100) * 36;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(' ');
+        chartEl.appendChild(svgEl('polyline', { fill: 'none', stroke: 'var(--red)', 'stroke-width': 2, points: pts }));
+      }
+      if (listEl) {
+        listEl.innerHTML = '';
+        if (top3.length === 0) {
+          const empty = document.createElement('span');
+          empty.className = 'muted';
+          empty.textContent = t.reviewNone;
+          listEl.appendChild(empty);
+        } else {
+          for (const d of top3) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'review-mistake-btn';
+            b.textContent = t.reviewMistakeItem.replace('{ply}', String(d.ply + 1)).replace('{move}', d.moveZh).replace('{drop}', String(d.drop));
+            b.onclick = () => {
+              abortAllSearch();
+              cursor = d.ply;
+              reviewingHistory = true;
+              evalEnabled = true;
+              selectedSq = -1;
+              rebuildPosition();
+              updateStatusAndButtons();
+              renderBoard();
+              refreshEvaluation();
+            };
+            listEl.appendChild(b);
+          }
+        }
+      }
+      if (resBox) resBox.hidden = false;
+      if (closeBtn) closeBtn.hidden = false;
+      if (prog) prog.hidden = true;
+    } finally {
+      reviewScanning = false;
+      if (scanBtn) scanBtn.disabled = false;
+    }
   }
 
   // --- Progressive Evaluation Hints ---
@@ -12358,8 +13236,100 @@ if (typeof module !== 'undefined' && module.exports) {
     }
   }
 
+  // --- Board Drag-and-Drop (pointer dual mode, ghost lifted 30px above finger) ---
+  let dragState = null;
+  function clientToSvgPt(clientX, clientY) {
+    const r = boardSvg.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
+    return {
+      x: ((clientX - r.left) / r.width) * 460,
+      y: ((clientY - r.top) / r.height) * 510
+    };
+  }
+  function svgPtToSq(pt) {
+    if (!pt) return -1;
+    const fCol = Math.round((pt.x - PAD_X) / CELL_X);
+    const fRow = Math.round((pt.y - PAD_Y) / CELL_Y);
+    if (fCol < 0 || fCol > 8 || fRow < 0 || fRow > 9) return -1;
+    const flipped = isBoardFlipped();
+    const row = flipped ? (9 - fRow) : fRow;
+    const col = flipped ? (8 - fCol) : fCol;
+    return E.sqOf(row, col);
+  }
+  let suppressNextClick = false;
+  boardSvg.addEventListener('pointerdown', ev => {
+    if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+    if (mode === 'setup' || aiThinking || gameStatus.over || pvpOutcome) return;
+    const turnOwned = mode === 'study'
+      || pvpMode === 'local'
+      || (pvpMode === 'ai' && (turn === playerSide || reviewingHistory))
+      || (pvpMode === 'online' && pvpConnected && !pvpSpectator && turn === playerSide);
+    if (!turnOwned) return;
+    const pt = clientToSvgPt(ev.clientX, ev.clientY);
+    const sq = svgPtToSq(pt);
+    if (sq < 0 || !board[sq] || E.sideOf(board[sq]) !== turn) return;
+    dragState = {
+      pointerId: ev.pointerId,
+      fromSq: sq,
+      startX: ev.clientX,
+      startY: ev.clientY,
+      active: false,
+      ghost: null,
+      piece: board[sq]
+    };
+  });
+  boardSvg.addEventListener('pointermove', ev => {
+    if (!dragState || ev.pointerId !== dragState.pointerId) return;
+    const dist = Math.hypot(ev.clientX - dragState.startX, ev.clientY - dragState.startY);
+    if (!dragState.active && dist < 8) return;
+    if (!dragState.active) {
+      dragState.active = true;
+      selectedSq = dragState.fromSq;
+      renderBoard();
+      const g = svgEl('g', { 'pointer-events': 'none', id: 'dragGhost' });
+      const ink = E.isRed(dragState.piece) ? '#b52b27' : '#222528';
+      g.appendChild(svgEl('circle', { cx: 0, cy: 0, r: PIECE_R, fill: 'url(#pieceGrad)', stroke: '#3d5a4c', 'stroke-width': 2.6 }));
+      g.appendChild(svgEl('circle', { cx: 0, cy: 0, r: PIECE_R - 3.6, fill: 'none', stroke: ink, 'stroke-width': 1, opacity: 0.6 }));
+      const txt = svgEl('text', { x: 0, y: 7.5, 'text-anchor': 'middle', fill: ink, 'font-size': 22, 'font-weight': 700, 'font-family': '"KaiTi", "DFKai-SB", "BiauKai", serif' });
+      txt.textContent = E.PIECE_CHARS[dragState.piece];
+      g.appendChild(txt);
+      boardSvg.appendChild(g);
+      dragState.ghost = g;
+      try { boardSvg.setPointerCapture(ev.pointerId); } catch {}
+    }
+    const liftPx = ev.pointerType === 'touch' ? 30 : 0;
+    const pt = clientToSvgPt(ev.clientX, ev.clientY - liftPx);
+    if (pt && dragState.ghost) {
+      dragState.ghost.setAttribute('transform', `translate(${pt.x}, ${pt.y}) scale(1.15)`);
+    }
+  });
+  const endDrag = ev => {
+    if (!dragState || ev.pointerId !== dragState.pointerId) return;
+    const ds = dragState;
+    dragState = null;
+    if (ds.ghost && ds.ghost.parentNode) ds.ghost.remove();
+    if (!ds.active) return;
+    suppressNextClick = true;
+    setTimeout(() => { suppressNextClick = false; }, 120);
+    const liftPx = ev.pointerType === 'touch' ? 30 : 0;
+    const dropSq = svgPtToSq(clientToSvgPt(ev.clientX, ev.clientY - liftPx));
+    if (dropSq >= 0 && dropSq !== ds.fromSq) {
+      const legal = E.generateLegalMoves(board, turn);
+      const chosen = legal.find(m => m.from === ds.fromSq && m.to === dropSq);
+      if (chosen) {
+        if (mode === 'study') playStudyVariationMove(chosen);
+        else commitMove(chosen, true);
+        return;
+      }
+    }
+    renderBoard();
+  };
+  boardSvg.addEventListener('pointerup', endDrag);
+  boardSvg.addEventListener('pointercancel', endDrag);
+
   // --- Board Tap Handler ---
   boardSvg.addEventListener('click', ev => {
+    if (suppressNextClick) { suppressNextClick = false; return; }
     const evalTarget = ev.target.closest('[data-eval-to]');
     const effectiveOver = gameStatus.over || Boolean(pvpOutcome);
     const turnOwned = pvpMode === 'local'
@@ -13187,7 +14157,9 @@ if (typeof module !== 'undefined' && module.exports) {
     const ucci = E.moveToUcci(move);
     if (studyGuessMode && !studyBranch && studyCursor < studyData.moves.length) {
       const t = T();
-      if (studyData.moves[studyCursor] === ucci) {
+      const bookUcci = studyData.moves[studyCursor];
+      const bookMove = E.ucciToMove(board, turn, bookUcci);
+      if (bookUcci === ucci) {
         const usedHint = studyGuessHintStage > 0;
         if (!usedHint) {
           studyGuessTries += 1;
@@ -13203,7 +14175,6 @@ if (typeof module !== 'undefined' && module.exports) {
             usedHint ? t.studyGuessAssisted : t.studyGuessHit,
             { move: moveText }
           );
-          // Auto-play the opponent's mainline reply so the player can immediately guess their next move!
           const expectedStudy = studyData;
           studyReplyTimer = setTimeout(() => {
             studyReplyTimer = null;
@@ -13213,11 +14184,68 @@ if (typeof module !== 'undefined' && module.exports) {
           }, 450);
         }
       } else {
-        studyGuessTries += 1;
-        selectedSq = -1;
-        playSound('move');
-        el('studyStatus').textContent = formatGuessMsg(t.studyGuessMiss);
-        renderBoard();
+        const snapFen = E.boardToFen(board, turn, halfmove, fullmove);
+        const moveText = E.moveToChinese(board, move);
+        const mainText = bookMove ? E.moveToChinese(board, bookMove) : bookUcci;
+        const guessSide = turn;
+        const expectedStudy = studyData;
+        const expectedCursor = studyCursor;
+        // Quick ±3% win-rate equivalence check before declaring miss
+        const checkBoard = board.slice();
+        (async () => {
+          let isEquivalent = false;
+          try {
+            if (bookMove) {
+              const b1 = checkBoard.slice();
+              E.applyMoveInPlace(b1, move);
+              const b2 = checkBoard.slice();
+              E.applyMoveInPlace(b2, bookMove);
+              const [rUser, rBook] = await Promise.all([
+                AI.evaluateMovesAsync(b1, E.opposite(guessSide), -1, { profile: 'fast', timeMs: 110, limit: 1 }),
+                AI.evaluateMovesAsync(b2, E.opposite(guessSide), -1, { profile: 'fast', timeMs: 110, limit: 1 })
+              ]);
+              const userPct = 100 - (rUser && rUser[0] ? rUser[0].winPct : 50);
+              const bookPct = 100 - (rBook && rBook[0] ? rBook[0].winPct : 50);
+              if (userPct >= bookPct - 3) isEquivalent = true;
+            }
+          } catch {}
+          if (mode !== 'study' || !studyGuessMode || studyData !== expectedStudy || studyCursor !== expectedCursor) return;
+          if (isEquivalent) {
+            const usedHint = studyGuessHintStage > 0;
+            if (!usedHint) {
+              studyGuessTries += 1;
+              studyGuessHits += 1;
+            }
+            const nextPly = studyCursor + 1;
+            jumpStudy(nextPly, true);
+            el('studyStatus').textContent = nextPly >= studyData.moves.length
+              ? formatGuessMsg(t.studyGuessDone)
+              : formatGuessMsg(t.studyGuessGood, { move: moveText }).replace('{main}', mainText);
+            if (nextPly < studyData.moves.length) {
+              studyReplyTimer = setTimeout(() => {
+                studyReplyTimer = null;
+                if (mode === 'study' && studyGuessMode && studyData === expectedStudy && !studyBranch && studyCursor === nextPly) {
+                  jumpStudy(nextPly + 1, true);
+                }
+              }, 520);
+            }
+          } else {
+            studyGuessTries += 1;
+            selectedSq = -1;
+            playSound('move');
+            saveMistakeEntry({
+              id: `g-${studyData.id || 'c'}-${expectedCursor}`,
+              cat: 'mistakes',
+              title: { en: `${localizedText(studyData.title)} · #${expectedCursor + 1}`, 'zh-TW': `${localizedText(studyData.title)} · 第 ${expectedCursor + 1} 步` },
+              sub: { en: 'Guess miss', 'zh-TW': '猜招答錯' },
+              fen: snapFen,
+              side: guessSide,
+              moves: [bookUcci]
+            });
+            el('studyStatus').textContent = formatGuessMsg(t.studyGuessMiss);
+            renderBoard();
+          }
+        })();
       }
       return;
     }
@@ -13252,11 +14280,12 @@ if (typeof module !== 'undefined' && module.exports) {
     if (evalEnabled && !gameStatus.over) refreshEvaluation();
   }
 
-  function buildStudyShareUrl(customStartFen = null, customMoves = null, customPly = null, customId = null) {
+  function buildStudyShareUrl(customStartFen = null, customMoves = null, customPly = null, customId = null, isChallenge = false) {
     const id = customId !== null ? customId : (studyData && !studyBranch ? studyData.id : '');
     const ply = customPly !== null ? customPly : (studyBranch ? studyBranch.basePly + studyBranch.moves.length : studyCursor);
+    const chSuffix = isChallenge ? '&challenge=1' : '';
     if (id && !customMoves) {
-      return `${PUBLIC_URL}#study=${encodeURIComponent(id)}&ply=${ply}`;
+      return `${PUBLIC_URL}#study=${encodeURIComponent(id)}&ply=${ply}${chSuffix}`;
     }
     const sFen = customStartFen || (studyData ? studyData.startFen : startFen);
     const mList = customMoves || (studyBranch
@@ -13266,6 +14295,7 @@ if (typeof module !== 'undefined' && module.exports) {
     if (sFen && sFen !== E.INITIAL_FEN) parts.push(`fen=${compactFenForUrl(sFen)}`);
     if (mList.length > 0) parts.push(`moves=${mList.join(',')}`);
     if (ply > 0) parts.push(`ply=${ply}`);
+    if (isChallenge) parts.push('challenge=1');
     return `${PUBLIC_URL}#${parts.join('&')}`;
   }
 
@@ -13444,8 +14474,10 @@ if (typeof module !== 'undefined' && module.exports) {
       ['opening', t.cat_opening],
       ['tactics', t.cat_tactics],
       ['trap', t.cat_trap],
-      ['endgame', t.cat_endgame]
+      ['endgame', t.cat_endgame],
+      ['mistakes', t.cat_mistakes]
     ];
+    const mistakeList = loadMistakes();
     const catsEl = el('studyCats');
     catsEl.innerHTML = '';
     for (const [key, label] of cats) {
@@ -13453,15 +14485,17 @@ if (typeof module !== 'undefined' && module.exports) {
       btn.type = 'button';
       btn.className = 'seg-btn';
       btn.setAttribute('aria-pressed', studyCat === key ? 'true' : 'false');
-      const count = key === 'all' ? C.GAMES.length : C.GAMES.filter(g => g.cat === key).length;
+      const count = key === 'all' ? C.GAMES.length
+        : (key === 'mistakes' ? mistakeList.length : C.GAMES.filter(g => g.cat === key).length);
       btn.textContent = `${label} (${count})`;
       btn.onclick = () => { studyCat = key; renderStudyLibrary(); };
       catsEl.appendChild(btn);
     }
 
     const q = studyQuery.trim().toLowerCase();
-    const filtered = C.GAMES.filter(g => {
-      if (studyCat !== 'all' && g.cat !== studyCat) return false;
+    const sourceList = studyCat === 'mistakes' ? mistakeList : C.GAMES;
+    const filtered = sourceList.filter(g => {
+      if (studyCat !== 'all' && studyCat !== 'mistakes' && g.cat !== studyCat) return false;
       if (!q) return true;
       const hay = `${g.title['zh-TW'] || ''} ${g.title['zh-CN'] || ''} ${g.title.en || ''} ${g.sub['zh-TW'] || ''} ${g.sub.en || ''}`.toLowerCase();
       return hay.includes(q);
@@ -13469,6 +14503,12 @@ if (typeof module !== 'undefined' && module.exports) {
 
     const listEl = el('studyList');
     listEl.innerHTML = '';
+    if (studyCat === 'mistakes' && filtered.length === 0) {
+      const emptyP = document.createElement('p');
+      emptyP.className = 'muted';
+      emptyP.textContent = t.mistakesEmpty;
+      listEl.appendChild(emptyP);
+    }
     for (const g of filtered) {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -13614,12 +14654,13 @@ if (typeof module !== 'undefined' && module.exports) {
 
   let notationDialogMode = 'notation'; // 'share' | 'notation'
   function currentShareUrl(snap) {
-    const includeMoves = Boolean(el('shareIncludeMovesCheck') && el('shareIncludeMovesCheck').checked);
+    const includeChallenge = Boolean(el('shareChallengeCheck') && el('shareChallengeCheck').checked);
+    const includeMoves = includeChallenge || Boolean(el('shareIncludeMovesCheck') && el('shareIncludeMovesCheck').checked);
     if (includeMoves) {
       const ucciMoves = snap.moves.map(m => E.moveToUcci(m));
       const classicId = (mode === 'study' && studyData && !studyBranch) ? (studyData.id || '') : '';
       const ply = mode === 'study' ? (studyBranch ? ucciMoves.length : studyCursor) : ucciMoves.length;
-      return buildStudyShareUrl(snap.startFen, ucciMoves, ply, classicId);
+      return buildStudyShareUrl(snap.startFen, ucciMoves, ply, classicId, includeChallenge);
     }
     return buildShareUrl(true, snap.fen, snap.shareSide);
   }
@@ -13633,6 +14674,8 @@ if (typeof module !== 'undefined' && module.exports) {
     const hasMoves = (mode === 'study' && studyData && studyData.moves.length > 0) || (mode === 'play' && cursor > 0);
     if (el('shareStudyRow')) el('shareStudyRow').hidden = !hasMoves;
     if (!hasMoves && el('shareIncludeMovesCheck')) el('shareIncludeMovesCheck').checked = false;
+    if (el('shareChallengeRow')) el('shareChallengeRow').hidden = !hasMoves;
+    if (!hasMoves && el('shareChallengeCheck')) el('shareChallengeCheck').checked = false;
     const roomBox = el('exportRoomBox');
     if (roomBox) {
       const showRoom = notationDialogMode === 'share' && mode === 'play' && pvpMode === 'online' && Boolean(pvpRoomCode);
@@ -13655,6 +14698,12 @@ if (typeof module !== 'undefined' && module.exports) {
   }
   if (el('shareIncludeMovesCheck')) {
     el('shareIncludeMovesCheck').onchange = () => syncExportMomentUI();
+  }
+  if (el('shareChallengeCheck')) {
+    el('shareChallengeCheck').onchange = () => {
+      if (el('shareChallengeCheck').checked && el('shareIncludeMovesCheck')) el('shareIncludeMovesCheck').checked = true;
+      syncExportMomentUI();
+    };
   }
 
   function openNotationDialog(viewMode = 'notation') {
@@ -14193,6 +15242,7 @@ if (typeof module !== 'undefined' && module.exports) {
     const hMode = params.get('mode');
     const hFen = params.get('fen');
     const hStudy = params.get('study');
+    const hChallenge = params.get('challenge') === '1';
     const hMoves = params.get('moves');
     const hPly = Number(params.get('ply')) || 0;
 
@@ -14224,6 +15274,15 @@ if (typeof module !== 'undefined' && module.exports) {
         studyPayload = { title: T().studySharedTitle, startFen: sFen, moves: validMoves };
       }
       enterStudyMode(studyPayload, hPly);
+      if (hChallenge && el('studyGuessBtn')) {
+        studyGuessMode = true;
+        studyEvalSuspended = evalEnabled;
+        if (evalEnabled) { evalEnabled = false; evalArrows = []; evalDepth = 0; evalRunning = false; }
+        studyGuessHits = 0; studyGuessTries = 0; studyGuessHints = 0; studyGuessHintStage = 0;
+        if (el('studyStatus')) el('studyStatus').textContent = formatGuessMsg(T().studyGuessPrompt);
+        updateStatusAndButtons();
+        renderBoard();
+      }
       if (location.protocol !== 'file:') {
         history.replaceState(null, '', location.pathname + location.search);
       }
@@ -14326,6 +15385,35 @@ if (typeof module !== 'undefined' && module.exports) {
 
   soundToggle.checked = prefs.sound;
   soundToggle.onchange = () => { prefs.sound = soundToggle.checked; savePrefs(); };
+
+  // Wire R163 eye-care background swatches & custom picker
+  applyBgTheme(prefs.bgTheme, prefs.bgCustom);
+  for (const sw of document.querySelectorAll('.bg-swatch')) {
+    sw.onclick = () => {
+      prefs.bgTheme = sw.dataset.bgTheme;
+      savePrefs();
+      applyBgTheme(prefs.bgTheme, prefs.bgCustom);
+    };
+  }
+  if (el('bgColorPicker')) {
+    el('bgColorPicker').oninput = () => {
+      prefs.bgTheme = 'custom';
+      prefs.bgCustom = el('bgColorPicker').value;
+      savePrefs();
+      applyBgTheme('custom', prefs.bgCustom);
+    };
+  }
+  if (el('reviewMistakesBtn')) {
+    el('reviewMistakesBtn').onclick = () => runPostgameReview();
+  }
+  if (el('reviewCloseBtn')) {
+    el('reviewCloseBtn').onclick = () => {
+      if (reviewAbort) reviewAbort.aborted = true;
+      if (el('reviewResults')) el('reviewResults').hidden = true;
+      if (el('reviewCloseBtn')) el('reviewCloseBtn').hidden = true;
+    };
+  }
+  window.addEventListener('resize', () => syncEvalBar());
   evalProfileSelect.value = prefs.evalProfile;
   evalProfileSelect.onchange = () => {
     const v = evalProfileSelect.value;
@@ -15057,8 +16145,24 @@ if (typeof module !== 'undefined' && module.exports) {
     if (pvpDialog && pvpDialog.open) pvpDialog.close();
     statusText.textContent = T().pvpProposeSent;
   };
+  let resignArmed = false;
+  let resignArmTimer = null;
+  const resetResignArm = () => {
+    resignArmed = false;
+    if (resignArmTimer) { clearTimeout(resignArmTimer); resignArmTimer = null; }
+    if (el('pvpBarResignBtn')) el('pvpBarResignBtn').textContent = T().pvpResign;
+    if (el('pvpActiveResignBtn')) el('pvpActiveResignBtn').textContent = T().pvpResign;
+  };
   const sendResign = () => {
     if (!pvpConnected || !pvpSession || pvpSpectator) return;
+    if (!resignArmed) {
+      resignArmed = true;
+      if (el('pvpBarResignBtn')) el('pvpBarResignBtn').textContent = T().pvpResignConfirm;
+      if (el('pvpActiveResignBtn')) el('pvpActiveResignBtn').textContent = T().pvpResignConfirm;
+      resignArmTimer = setTimeout(resetResignArm, 3000);
+      return;
+    }
+    resetResignArm();
     pvpSession.send({ type: 'resign', side: playerSide });
     pvpOutcome = { reason: 'resign', winner: E.opposite(playerSide) };
     el('pvpDrawResignBar').hidden = true;
