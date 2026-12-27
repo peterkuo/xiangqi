@@ -258,3 +258,58 @@ test('R106: index.html and app.js implement anti-spoiler eval suspension and 2-s
   assert.match(appSrc, /function exitStudyGuessMode/);
   assert.match(appSrc, /el\('studyEvalBtn'\)\.disabled = studyGuessMode;/);
 });
+
+test('Xiangqi perpetual check (長將判負) loses on 3rd repetition while quiet repetition draws and AI avoids perpetual check', async () => {
+  // Exact Chariot-vs-King perpetual check pattern (Black Chariot checks Red King repeatedly)
+  const startFen = '4k4/9/9/9/R8/9/9/9/9/2rK5 w - - 0 1';
+  const st = E.parseFen(startFen);
+  const board = st.board.slice();
+  let turn = st.turn;
+  const keys = [E.positionKey(board, turn)];
+  const checks = [E.isInCheck(board, turn)];
+  assert.equal(checks[0], true);
+
+  const cycle = ['d0d1', 'c0c1', 'd1d0', 'c1c0', 'd0d1', 'c0c1', 'd1d0', 'c1c0'];
+  for (let i = 0; i < cycle.length; i++) {
+    const m = E.ucciToMove(board, turn, cycle[i]);
+    assert.ok(m, 'Legal move ' + cycle[i]);
+    E.applyMoveInPlace(board, m);
+    turn = E.opposite(turn);
+    keys.push(E.positionKey(board, turn));
+    checks.push(E.isInCheck(board, turn));
+    const status = E.getGameStatus(board, turn, 0, keys, checks);
+    if (i < cycle.length - 1) {
+      assert.equal(status.over, false, 'Not over before 3rd repetition at ply ' + i);
+    } else {
+      assert.equal(status.over, true);
+      assert.equal(status.reason, 'perpetualCheck');
+      assert.equal(status.winner, 'w', 'Black perpetually checked so Red must win');
+    }
+  }
+
+  // Non-checking 3-fold repetition must still be a draw
+  const quietSt = E.parseFen('3k5/9/9/9/9/9/9/9/9/R3K4 w - - 0 1');
+  const qb = quietSt.board.slice();
+  let qt = quietSt.turn;
+  const qKeys = [E.positionKey(qb, qt)];
+  const qChecks = [E.isInCheck(qb, qt)];
+  for (const ucci of ['a0a1', 'd9d8', 'a1a0', 'd8d9', 'a0a1', 'd9d8', 'a1a0', 'd8d9']) {
+    const m = E.ucciToMove(qb, qt, ucci);
+    E.applyMoveInPlace(qb, m);
+    qt = E.opposite(qt);
+    qKeys.push(E.positionKey(qb, qt));
+    qChecks.push(E.isInCheck(qb, qt));
+  }
+  const qStatus = E.getGameStatus(qb, qt, 0, qKeys, qChecks);
+  assert.equal(qStatus.over, true);
+  assert.equal(qStatus.reason, 'repetition');
+  assert.equal(qStatus.winner, null);
+
+  // AI at Lv.4 must refuse to play c1c0 into a 3rd perpetual-check repetition loss
+  const preSt = E.parseFen('4k4/9/9/9/R8/9/9/9/2r6/3K5 b - - 0 1');
+  const repeatedKey = E.positionKey(E.parseFen(startFen).board, 'w');
+  const counts = new Map([[repeatedKey, 2]]);
+  const aiRes = await AI.chooseMoveAsync(preSt.board, 'b', 4, { disableBook: true, historyCounts: counts, timeMs: 250 });
+  assert.ok(aiRes && aiRes.move);
+  assert.notEqual(E.moveToUcci(aiRes.move), 'c1c0', 'AI must avoid losing by perpetual check');
+});

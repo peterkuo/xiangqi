@@ -370,6 +370,7 @@
   let fullmove = 1;
   let lastMove = null;
   let historyKeys = [];
+  let historyChecks = [];
   let gameStatus = { over: false, winner: null, reason: null, inCheck: false };
 
   // Expose guard for site.js manual update check
@@ -421,6 +422,7 @@
     fullmove = parsed.fullmove;
     lastMove = null;
     historyKeys = [E.positionKey(board, turn)];
+    historyChecks = [E.isInCheck(board, turn)];
 
     for (let i = 0; i < cursor; i++) {
       const m = E.ucciToMove(board, turn, moves[i]);
@@ -435,8 +437,9 @@
       if (turn === 'b') fullmove++;
       turn = E.opposite(turn);
       historyKeys.push(E.positionKey(board, turn));
+      historyChecks.push(E.isInCheck(board, turn));
     }
-    gameStatus = E.getGameStatus(board, turn, halfmove, historyKeys);
+    gameStatus = E.getGameStatus(board, turn, halfmove, historyKeys, historyChecks);
     if (pvpMode === 'online' || cursor >= moves.length) reviewingHistory = false;
   }
 
@@ -1153,7 +1156,11 @@
           .replace('{n}', String(studyBranch.basePly))
           .replace('{side}', sideLabel);
       } else if (gameStatus.over) {
-        statusText.textContent = gameStatus.winner === 'w' ? t.studyRedWins : (gameStatus.winner === 'b' ? t.studyBlackWins : t.drawGeneric);
+        if (gameStatus.reason === 'perpetualCheck') {
+          statusText.textContent = gameStatus.winner === 'w' ? t.redWinsPerpetual : t.blackWinsPerpetual;
+        } else {
+          statusText.textContent = gameStatus.winner === 'w' ? t.studyRedWins : (gameStatus.winner === 'b' ? t.studyBlackWins : t.drawGeneric);
+        }
       } else {
         const capSuffix = (lastMove && lastMove.captured)
           ? ' · ' + t.capturedNote.replace('{piece}', E.PIECE_CHARS[lastMove.captured])
@@ -1313,11 +1320,19 @@
       if (gameStatus.winner === null) {
         statusText.textContent = t['draw_' + gameStatus.reason] || t.drawGeneric;
       } else if (pvpMode === 'local') {
-        statusText.textContent = gameStatus.winner === 'w' ? t.studyRedWins : t.studyBlackWins;
+        if (gameStatus.reason === 'perpetualCheck') {
+          statusText.textContent = gameStatus.winner === 'w' ? t.redWinsPerpetual : t.blackWinsPerpetual;
+        } else {
+          statusText.textContent = gameStatus.winner === 'w' ? t.studyRedWins : t.studyBlackWins;
+        }
       } else if (gameStatus.winner === playerSide) {
-        statusText.textContent = gameStatus.reason === 'stalemate' ? t.winStalemate : t.winCheckmate;
+        statusText.textContent = gameStatus.reason === 'perpetualCheck'
+          ? t.winPerpetual
+          : (gameStatus.reason === 'stalemate' ? t.winStalemate : t.winCheckmate);
       } else {
-        statusText.textContent = gameStatus.reason === 'stalemate' ? t.loseStalemate : t.loseCheckmate;
+        statusText.textContent = gameStatus.reason === 'perpetualCheck'
+          ? t.losePerpetual
+          : (gameStatus.reason === 'stalemate' ? t.loseStalemate : t.loseCheckmate);
       }
     } else if (pvpMode === 'online') {
       if (pvpSpectator) {
@@ -2415,6 +2430,7 @@
     fullmove = parsed.fullmove;
     lastMove = null;
     historyKeys = [E.positionKey(board, turn)];
+    historyChecks = [E.isInCheck(board, turn)];
 
     const limit = studyBranch ? studyBranch.basePly : studyCursor;
     for (let i = 0; i < limit && i < studyData.moves.length; i++) {
@@ -2426,6 +2442,7 @@
       if (turn === 'b') fullmove++;
       turn = E.opposite(turn);
       historyKeys.push(E.positionKey(board, turn));
+      historyChecks.push(E.isInCheck(board, turn));
     }
     if (studyBranch) {
       for (const ucci of studyBranch.moves) {
@@ -2437,9 +2454,10 @@
         if (turn === 'b') fullmove++;
         turn = E.opposite(turn);
         historyKeys.push(E.positionKey(board, turn));
+        historyChecks.push(E.isInCheck(board, turn));
       }
     }
-    gameStatus = E.getGameStatus(board, turn, halfmove, historyKeys);
+    gameStatus = E.getGameStatus(board, turn, halfmove, historyKeys, historyChecks);
   }
 
   function computeStudyMoveLabels() {

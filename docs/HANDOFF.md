@@ -2,10 +2,14 @@
 
 > 家族共通規則與踩坑請見 [KNOWLEDGE-TWO-PLAYER.md](../../webapp-kit/docs/KNOWLEDGE-TWO-PLAYER.md) 與 [TWO-PLAYER-GAME-SPEC.md](../../webapp-kit/docs/TWO-PLAYER-GAME-SPEC.md)。
 
-## 目前狀態（v009）
+## 目前狀態（v010）
 - **授權**：MIT（輕量純 JS 版，同時作為所有二人對戰棋類介面母版與 `../xiangqi-master` 單向 UI + L1–L5 上游）。
 - **正式站**：`https://peterkuo.github.io/xiangqi/`（Repo：`peterkuo/xiangqi`，分支 `main`）。
-- **本輪更新（v009，2026-12-27 Wave 1 金絲雀先鋒：對齊棋類 `v2` 憲法 ＋ `R163` 護眼校準色盤 ＋ `R105`/`R110`/`R115`/`R157`/`R161`）**：
+- **本輪更新（v010，2026-12-27 — 長將不變作負規則與 AI 避長將修正）**：
+  - **規則引擎（`engine.js`）**：`getGameStatus()` 新增 `historyChecks` 參數，當局面第 3 次重複時回溯整個兩輪重複循環，單方每步皆將軍者依標準象棋規則直接判「長將判負」（`reason: 'perpetualCheck'`, `winner: 應將方`）；雙方互將或一般無將軍重複維持判和棋（`reason: 'repetition'`）。
+  - **AI 搜尋與評估（`ai.js`）**：於 `negamax()`、`chooseMoveAsync()` 與 `evaluateMovesAsync()` 根節點，將「將軍導致第 3 次重複」改判為敗局分（`-MATE_SCORE + ply + 1`）而非 `0` 和棋分，防止電腦在劣勢時故意長將騙和或長將自殺。
+  - **UI 與 18 語系（`app.js`、`locales.js`）**：同步追蹤 `historyChecks` 並於 18 語系補齊 `winPerpetual`、`losePerpetual`、`redWinsPerpetual`、`blackWinsPerpetual` 勝敗顯示；重建 `offline.html`（v010）並補齊 `tests/xiangqi.test.mjs` 回歸測試（32/32 PASS、`stability-smoke` 8/8 gates PASS）。
+- **前版更新（v009，2026-12-27 Wave 1 金絲雀先鋒：對齊棋類 `v2` 憲法 ＋ `R163` 護眼校準色盤 ＋ `R105`/`R110`/`R115`/`R157`/`R161`）**：
   - **手機直向 390×844 改採 5 層 Flex 直列（修復 309px 巨柱按鈕）**：將 portrait `main` 由 Grid `minmax(0,1fr)` 改為 `display: flex; flex-direction: column;`（`.topbar` `44px` → `.status-bar` 固定 `28px` → `.board-stage` `flex: 0 0 auto` → `#moveLog` `flex: 1 1 auto` → `#playBar` `flex: 0 0 auto; margin-top: auto` 鎖定 `50px` 高），徹底消除空棋譜隱藏後按鈕被拉成 `309px` 巨柱的破版，且 `de`/`ar` RTL 0px 溢位、開評估 `0px` 位移。
   - **R163 護眼背景與功能區同步配色**：於「？」偏好設定新增預設暖米白＋5 組護眼高對比色票（羊皮紙 `#dfd9cb`、豆沙綠 `#d3dfd4`、霧藍冷灰 `#d4dce3`、書房深茶木 `#231f1b`、深夜炭墨 `#161918`）與自訂 `<input type="color">`（WCAG 相對亮度自動推導 `--surface`/`--btn`/`--line`/`--ink`/`--red` 高對比）；深色模式同步覆寫 `dialog`、徽章、確認框與紅字並微降棋盤亮度（`brightness(0.93)`），持久化至 `xiangqi.prefs`（18 語系完整）。
   - **細長勝率條＋思考圓點**：新增 `#evalBar`（桌機左緣 `12px` 垂直／手機上緣 `4px` 水平，零版面跳動）與 `#evalBtn.is-thinking` 脈衝圓點，並於 `?` 補齊勝率計算依據白話說明。

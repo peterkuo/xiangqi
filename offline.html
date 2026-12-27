@@ -2487,7 +2487,7 @@ SOFTWARE.</pre></details>
   <div id="errorEscapeBar" class="error-escape-bar" role="alert" hidden></div>
 
 <script>
-const RELEASE = 'v009';
+const RELEASE = 'v010';
 </script>
 <script>
 'use strict';
@@ -2822,7 +2822,11 @@ const messages = {
     "cat_mistakes": "Mistakes",
     "mistakesEmpty": "No saved mistakes yet.",
     "pvpResignConfirm": "Tap again to resign",
-    "evalBarLabel": "Red win rate {pct}%"
+    "evalBarLabel": "Red win rate {pct}%",
+    "winPerpetual": "You win (Opponent perpetual check)",
+    "losePerpetual": "AI wins (Perpetual check foul)",
+    "redWinsPerpetual": "Red wins (Black perpetual check)",
+    "blackWinsPerpetual": "Black wins (Red perpetual check)"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -3153,7 +3157,11 @@ const messages = {
     "cat_mistakes": "我的錯題本",
     "mistakesEmpty": "尚無錯題紀錄。",
     "pvpResignConfirm": "再按一次確認認輸",
-    "evalBarLabel": "紅方勝率 {pct}%"
+    "evalBarLabel": "紅方勝率 {pct}%",
+    "winPerpetual": "你獲勝（對手長將判負）",
+    "losePerpetual": "電腦獲勝（我方長將判負）",
+    "redWinsPerpetual": "紅方獲勝（黑方長將判負）",
+    "blackWinsPerpetual": "黑方獲勝（紅方長將判負）"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -3484,7 +3492,11 @@ const messages = {
     "cat_mistakes": "我的错题本",
     "mistakesEmpty": "暂无错题记录。",
     "pvpResignConfirm": "再按一次确认认输",
-    "evalBarLabel": "红方胜率 {pct}%"
+    "evalBarLabel": "红方胜率 {pct}%",
+    "winPerpetual": "你获胜（对手长将判负）",
+    "losePerpetual": "电脑获胜（我方长将判负）",
+    "redWinsPerpetual": "红方获胜（黑方长将判负）",
+    "blackWinsPerpetual": "黑方获胜（红方长将判负）"
   },
   "ja": {
     "name": "日本語",
@@ -3815,7 +3827,11 @@ const messages = {
     "cat_mistakes": "ミス集",
     "mistakesEmpty": "保存されたミスはまだありません。",
     "pvpResignConfirm": "もう一度押して投了",
-    "evalBarLabel": "紅の勝率 {pct}%"
+    "evalBarLabel": "紅の勝率 {pct}%",
+    "winPerpetual": "あなたの勝ち（相手の連続王手反則）",
+    "losePerpetual": "AIの勝ち（連続王手の反則）",
+    "redWinsPerpetual": "紅の勝ち（黒の連続王手反則）",
+    "blackWinsPerpetual": "黒の勝ち（紅の連続王手反則）"
   },
   "ko": {
     "name": "한국어",
@@ -4146,7 +4162,11 @@ const messages = {
     "cat_mistakes": "오답 노트",
     "mistakesEmpty": "저장된 실수가 없습니다.",
     "pvpResignConfirm": "다시 눌러 기권 확인",
-    "evalBarLabel": "홍 승률 {pct}%"
+    "evalBarLabel": "홍 승률 {pct}%",
+    "winPerpetual": "승리 (상대 연속 장군 반칙패)",
+    "losePerpetual": "AI 승리 (연속 장군 반칙패)",
+    "redWinsPerpetual": "홍 승리 (흑 연속 장군 반칙패)",
+    "blackWinsPerpetual": "흑 승리 (홍 연속 장군 반칙패)"
   },
   "es": {
     "name": "Español",
@@ -4477,7 +4497,11 @@ const messages = {
     "cat_mistakes": "Errores",
     "mistakesEmpty": "Aún no hay errores guardados.",
     "pvpResignConfirm": "Pulsa otra vez para rendirte",
-    "evalBarLabel": "Victoria de Rojas {pct}%"
+    "evalBarLabel": "Victoria de Rojas {pct}%",
+    "winPerpetual": "Ganas (jaque perpetuo del rival)",
+    "losePerpetual": "Gana la IA (falta por jaque perpetuo)",
+    "redWinsPerpetual": "Ganan Rojas (jaque perpetuo de Negras)",
+    "blackWinsPerpetual": "Ganan Negras (jaque perpetuo de Rojas)"
   },
   "pt": {
     "name": "Português",
@@ -4808,7 +4832,11 @@ const messages = {
     "cat_mistakes": "Erros",
     "mistakesEmpty": "Ainda não há erros salvos.",
     "pvpResignConfirm": "Toque novamente para desistir",
-    "evalBarLabel": "Vitória das Vermelhas {pct}%"
+    "evalBarLabel": "Vitória das Vermelhas {pct}%",
+    "winPerpetual": "Você venceu (xeque perpétuo do rival)",
+    "losePerpetual": "IA venceu (falta por xeque perpétuo)",
+    "redWinsPerpetual": "Vermelhas vencem (xeque perpétuo das Pretas)",
+    "blackWinsPerpetual": "Pretas vencem (xeque perpétuo das Vermelhas)"
   },
   "fr": {
     "name": "Français",
@@ -5139,7 +5167,11 @@ const messages = {
     "cat_mistakes": "Erreurs",
     "mistakesEmpty": "Aucune erreur enregistrée.",
     "pvpResignConfirm": "Appuyez encore pour abandonner",
-    "evalBarLabel": "Victoire des Rouges {pct}%"
+    "evalBarLabel": "Victoire des Rouges {pct}%",
+    "winPerpetual": "Victoire (échec perpétuel adverse)",
+    "losePerpetual": "L’IA gagne (faute d’échec perpétuel)",
+    "redWinsPerpetual": "Les Rouges gagnent (échec perpétuel des Noirs)",
+    "blackWinsPerpetual": "Les Noirs gagnent (échec perpétuel des Rouges)"
   },
   "de": {
     "name": "Deutsch",
@@ -5470,7 +5502,11 @@ const messages = {
     "cat_mistakes": "Fehlerbuch",
     "mistakesEmpty": "Noch keine Fehler gespeichert.",
     "pvpResignConfirm": "Zum Aufgeben erneut tippen",
-    "evalBarLabel": "Rot-Siegquote {pct}%"
+    "evalBarLabel": "Rot-Siegquote {pct}%",
+    "winPerpetual": "Du gewinnst (Dauerschach des Gegners)",
+    "losePerpetual": "KI gewinnt (Regelverstoß Dauerschach)",
+    "redWinsPerpetual": "Rot gewinnt (Dauerschach von Schwarz)",
+    "blackWinsPerpetual": "Schwarz gewinnt (Dauerschach von Rot)"
   },
   "it": {
     "name": "Italiano",
@@ -5801,7 +5837,11 @@ const messages = {
     "cat_mistakes": "Errori",
     "mistakesEmpty": "Nessun errore salvato.",
     "pvpResignConfirm": "Tocca di nuovo per abbandonare",
-    "evalBarLabel": "Vittoria Rossi {pct}%"
+    "evalBarLabel": "Vittoria Rossi {pct}%",
+    "winPerpetual": "Hai vinto (scacco perpetuo avversario)",
+    "losePerpetual": "Vince l’IA (fallo per scacco perpetuo)",
+    "redWinsPerpetual": "Vincono i Rossi (scacco perpetuo dei Neri)",
+    "blackWinsPerpetual": "Vincono i Neri (scacco perpetuo dei Rossi)"
   },
   "ru": {
     "name": "Русский",
@@ -6132,7 +6172,11 @@ const messages = {
     "cat_mistakes": "Ошибки",
     "mistakesEmpty": "Сохранённых ошибок пока нет.",
     "pvpResignConfirm": "Нажмите ещё раз для сдачи",
-    "evalBarLabel": "Шанс Красных {pct}%"
+    "evalBarLabel": "Шанс Красных {pct}%",
+    "winPerpetual": "Вы победили (вечный шах соперника)",
+    "losePerpetual": "Победил ИИ (нарушение: вечный шах)",
+    "redWinsPerpetual": "Красные победили (вечный шах чёрных)",
+    "blackWinsPerpetual": "Чёрные победили (вечный шах красных)"
   },
   "tr": {
     "name": "Türkçe",
@@ -6463,7 +6507,11 @@ const messages = {
     "cat_mistakes": "Hatalarım",
     "mistakesEmpty": "Henüz kayıtlı hata yok.",
     "pvpResignConfirm": "Terk etmek için tekrar dokun",
-    "evalBarLabel": "Kırmızı kazanma {pct}%"
+    "evalBarLabel": "Kırmızı kazanma {pct}%",
+    "winPerpetual": "Kazandın (rakibin sürekli şah ihlali)",
+    "losePerpetual": "YZ kazandı (sürekli şah ihlali)",
+    "redWinsPerpetual": "Kırmızı kazandı (Siyah sürekli şah ihlali)",
+    "blackWinsPerpetual": "Siyah kazandı (Kırmızı sürekli şah ihlali)"
   },
   "ar": {
     "name": "العربية",
@@ -6794,7 +6842,11 @@ const messages = {
     "cat_mistakes": "أخطائي",
     "mistakesEmpty": "لا توجد أخطاء محفوظة بعد.",
     "pvpResignConfirm": "اضغط مجدداً للاستسلام",
-    "evalBarLabel": "احتمال فوز الأحمر {pct}%"
+    "evalBarLabel": "احتمال فوز الأحمر {pct}%",
+    "winPerpetual": "فزت (كش متكرر غير قانوني من الخصم)",
+    "losePerpetual": "فاز الذكاء الاصطناعي (مخالفة كش متكرر)",
+    "redWinsPerpetual": "فاز الأحمر (كش متكرر من الأسود)",
+    "blackWinsPerpetual": "فاز الأسود (كش متكرر من الأحمر)"
   },
   "hi": {
     "name": "हिन्दी",
@@ -7125,7 +7177,11 @@ const messages = {
     "cat_mistakes": "गलती पुस्तिका",
     "mistakesEmpty": "अभी कोई सहेजी गई गलती नहीं।",
     "pvpResignConfirm": "हार मानने के लिए फिर दबाएँ",
-    "evalBarLabel": "लाल जीत दर {pct}%"
+    "evalBarLabel": "लाल जीत दर {pct}%",
+    "winPerpetual": "आप जीते (विरोधी का निरंतर शह फाउल)",
+    "losePerpetual": "AI जीता (निरंतर शह का नियम उल्लंघन)",
+    "redWinsPerpetual": "लाल जीता (काले का निरंतर शह फाउल)",
+    "blackWinsPerpetual": "काला जीता (लाल का निरंतर शह फाउल)"
   },
   "bn": {
     "name": "বাংলা",
@@ -7456,7 +7512,11 @@ const messages = {
     "cat_mistakes": "ভুলের খাতা",
     "mistakesEmpty": "এখনো কোনো ভুল সংরক্ষিত নেই।",
     "pvpResignConfirm": "হার মানতে আবার ট্যাপ করুন",
-    "evalBarLabel": "লাল জয়ের হার {pct}%"
+    "evalBarLabel": "লাল জয়ের হার {pct}%",
+    "winPerpetual": "আপনি জিতেছেন (প্রতিপক্ষের টানা কিস্তি ফাউল)",
+    "losePerpetual": "AI জিতেছে (টানা কিস্তির নিয়ম ভঙ্গ)",
+    "redWinsPerpetual": "লাল জিতেছে (কালোর টানা কিস্তি ফাউল)",
+    "blackWinsPerpetual": "কালো জিতেছে (লালের টানা কিস্তি ফাউল)"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -7787,7 +7847,11 @@ const messages = {
     "cat_mistakes": "Kesalahan",
     "mistakesEmpty": "Belum ada kesalahan tersimpan.",
     "pvpResignConfirm": "Ketuk lagi untuk menyerah",
-    "evalBarLabel": "Peluang menang Merah {pct}%"
+    "evalBarLabel": "Peluang menang Merah {pct}%",
+    "winPerpetual": "Anda menang (lawan skak terus-menerus)",
+    "losePerpetual": "AI menang (pelanggaran skak terus-menerus)",
+    "redWinsPerpetual": "Merah menang (Hitam skak terus-menerus)",
+    "blackWinsPerpetual": "Hitam menang (Merah skak terus-menerus)"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -8118,7 +8182,11 @@ const messages = {
     "cat_mistakes": "Sổ lỗi sai",
     "mistakesEmpty": "Chưa có lỗi sai nào được lưu.",
     "pvpResignConfirm": "Nhấn lần nữa để chịu thua",
-    "evalBarLabel": "Tỷ lệ thắng Đỏ {pct}%"
+    "evalBarLabel": "Tỷ lệ thắng Đỏ {pct}%",
+    "winPerpetual": "Bạn thắng (đối thủ chiếu dai xử thua)",
+    "losePerpetual": "AI thắng (phạm luật chiếu dai)",
+    "redWinsPerpetual": "Đỏ thắng (Đen chiếu dai xử thua)",
+    "blackWinsPerpetual": "Đen thắng (Đỏ chiếu dai xử thua)"
   },
   "th": {
     "name": "ไทย",
@@ -8449,7 +8517,11 @@ const messages = {
     "cat_mistakes": "สมุดจุดพลาด",
     "mistakesEmpty": "ยังไม่มีจุดพลาดที่บันทึกไว้",
     "pvpResignConfirm": "แตะอีกครั้งเพื่อยอมแพ้",
-    "evalBarLabel": "โอกาสชนะฝ่ายแดง {pct}%"
+    "evalBarLabel": "โอกาสชนะฝ่ายแดง {pct}%",
+    "winPerpetual": "คุณชนะ (ฝ่ายตรงข้ามรุกซ้ำผิดกติกา)",
+    "losePerpetual": "AI ชนะ (ผิดกติการุกซ้ำ)",
+    "redWinsPerpetual": "แดงชนะ (ดำรุกซ้ำผิดกติกา)",
+    "blackWinsPerpetual": "ดำชนะ (แดงรุกซ้ำผิดกติกา)"
   }
 };
 
@@ -8799,7 +8871,7 @@ const XiangqiEngine = (() => {
     return true;
   }
 
-  function getGameStatus(board, turn, halfmove = 0, historyKeys = null) {
+  function getGameStatus(board, turn, halfmove = 0, historyKeys = null, historyChecks = null) {
     const legal = generateLegalMoves(board, turn);
     const inCheck = isInCheck(board, turn);
     if (legal.length === 0) {
@@ -8818,9 +8890,42 @@ const XiangqiEngine = (() => {
     }
     if (historyKeys) {
       const key = positionKey(board, turn);
-      let count = 0;
-      for (const k of historyKeys) if (k === key) count++;
-      if (count >= 3) return { over: true, winner: null, reason: 'repetition', inCheck };
+      const indices = [];
+      for (let i = 0; i < historyKeys.length; i++) {
+        if (historyKeys[i] === key) indices.push(i);
+      }
+      if (indices.length >= 3) {
+        // Xiangqi perpetual check rule: unilateral perpetual check across 2 consecutive cycles loses.
+        if (Array.isArray(historyChecks) && historyChecks.length === historyKeys.length) {
+          const lastIdx = indices[indices.length - 1];
+          const cycleStart = indices[indices.length - 3];
+          let lastMoverAllCheck = false;
+          let turnAllCheck = false;
+          let lastMoverCount = 0;
+          let turnCount = 0;
+          if (lastIdx > cycleStart) {
+            lastMoverAllCheck = true;
+            turnAllCheck = true;
+            for (let p = cycleStart + 1; p <= lastIdx; p++) {
+              const byLastMover = ((lastIdx - p) % 2) === 0;
+              if (byLastMover) {
+                lastMoverCount++;
+                if (!historyChecks[p]) lastMoverAllCheck = false;
+              } else {
+                turnCount++;
+                if (!historyChecks[p]) turnAllCheck = false;
+              }
+            }
+          }
+          if (lastMoverCount > 0 && lastMoverAllCheck && !turnAllCheck) {
+            return { over: true, winner: turn, reason: 'perpetualCheck', inCheck };
+          }
+          if (turnCount > 0 && turnAllCheck && !lastMoverAllCheck) {
+            return { over: true, winner: opposite(turn), reason: 'perpetualCheck', inCheck };
+          }
+        }
+        return { over: true, winner: null, reason: 'repetition', inCheck };
+      }
     }
     return { over: false, winner: null, reason: null, inCheck };
   }
@@ -9575,8 +9680,9 @@ const XiangqiAI = (() => {
       const cap = E.applyMoveInPlace(board, m);
       let score;
 
-      if (ply > 0 && st.historyCounts && (st.historyCounts.get(E.positionKey(board, E.opposite(side))) || 0) >= 2) {
-        score = 0;
+      const nextSide = E.opposite(side);
+      if (ply > 0 && st.historyCounts && (st.historyCounts.get(E.positionKey(board, nextSide)) || 0) >= 2) {
+        score = E.isInCheck(board, nextSide) ? (-MATE_SCORE + ply + 1) : 0;
         sawRepetition = true;
       } else if (i === 0) {
         // Full window on Principal Variation move
@@ -9679,13 +9785,16 @@ const XiangqiAI = (() => {
       for (let i = 0; i < ordered.length; i++) {
         const m = ordered[i];
         const cap = E.applyMoveInPlace(workBoard, m);
+        const nextSide = E.opposite(side);
         let score;
-        if (i === 0 || needExactRoot) {
-          score = -negamax(workBoard, E.opposite(side), depth - 1, -MATE_SCORE * 2, MATE_SCORE * 2, 1, true, st);
+        if (historyCounts && (historyCounts.get(E.positionKey(workBoard, nextSide)) || 0) >= 2) {
+          score = E.isInCheck(workBoard, nextSide) ? (-MATE_SCORE + 1) : 0;
+        } else if (i === 0 || needExactRoot) {
+          score = -negamax(workBoard, nextSide, depth - 1, -MATE_SCORE * 2, MATE_SCORE * 2, 1, true, st);
         } else {
-          score = -negamax(workBoard, E.opposite(side), depth - 1, -alpha - 1, -alpha, 1, true, st);
+          score = -negamax(workBoard, nextSide, depth - 1, -alpha - 1, -alpha, 1, true, st);
           if (!st.aborted && score > alpha) {
-            score = -negamax(workBoard, E.opposite(side), depth - 1, -beta, -alpha, 1, true, st);
+            score = -negamax(workBoard, nextSide, depth - 1, -beta, -alpha, 1, true, st);
           }
         }
         E.undoMoveInPlace(workBoard, m, cap);
@@ -9805,7 +9914,10 @@ const XiangqiAI = (() => {
     let ranked = [];
     for (const m of orderMoves(targets.slice(), 0, 0, st)) {
       const cap = E.applyMoveInPlace(workBoard, m);
-      const score = -negamax(workBoard, E.opposite(side), 0, -MATE_SCORE * 2, MATE_SCORE * 2, 1, false, st);
+      const nextSide = E.opposite(side);
+      const score = (st.historyCounts && (st.historyCounts.get(E.positionKey(workBoard, nextSide)) || 0) >= 2)
+        ? (E.isInCheck(workBoard, nextSide) ? (-MATE_SCORE + 1) : 0)
+        : -negamax(workBoard, nextSide, 0, -MATE_SCORE * 2, MATE_SCORE * 2, 1, false, st);
       E.undoMoveInPlace(workBoard, m, cap);
       ranked.push({ move: m, score, winPct: scoreToWinPct(score) });
     }
@@ -9827,13 +9939,16 @@ const XiangqiAI = (() => {
       for (let i = 0; i < pool.length; i++) {
         const item = pool[i];
         const cap = E.applyMoveInPlace(workBoard, item.move);
+        const nextSide = E.opposite(side);
         // Once we have `limit` exact scores, prune clearly inferior moves faster with a safe margin
         let alphaBound = -MATE_SCORE * 2;
         if (iter.length >= limit) {
           const sortedSoFar = iter.map(x => x.score).sort((a, b) => b - a);
           alphaBound = sortedSoFar[limit - 1] - 60;
         }
-        const score = -negamax(workBoard, E.opposite(side), depth - 1, -MATE_SCORE * 2, -alphaBound, 1, true, st);
+        const score = (st.historyCounts && (st.historyCounts.get(E.positionKey(workBoard, nextSide)) || 0) >= 2)
+          ? (E.isInCheck(workBoard, nextSide) ? (-MATE_SCORE + 1) : 0)
+          : -negamax(workBoard, nextSide, depth - 1, -MATE_SCORE * 2, -alphaBound, 1, true, st);
         E.undoMoveInPlace(workBoard, item.move, cap);
         if (st.aborted) break;
         iter.push({ move: item.move, score, winPct: scoreToWinPct(score) });
@@ -11917,6 +12032,7 @@ if (typeof module !== 'undefined' && module.exports) {
   let fullmove = 1;
   let lastMove = null;
   let historyKeys = [];
+  let historyChecks = [];
   let gameStatus = { over: false, winner: null, reason: null, inCheck: false };
 
   // Expose guard for site.js manual update check
@@ -11968,6 +12084,7 @@ if (typeof module !== 'undefined' && module.exports) {
     fullmove = parsed.fullmove;
     lastMove = null;
     historyKeys = [E.positionKey(board, turn)];
+    historyChecks = [E.isInCheck(board, turn)];
 
     for (let i = 0; i < cursor; i++) {
       const m = E.ucciToMove(board, turn, moves[i]);
@@ -11982,8 +12099,9 @@ if (typeof module !== 'undefined' && module.exports) {
       if (turn === 'b') fullmove++;
       turn = E.opposite(turn);
       historyKeys.push(E.positionKey(board, turn));
+      historyChecks.push(E.isInCheck(board, turn));
     }
-    gameStatus = E.getGameStatus(board, turn, halfmove, historyKeys);
+    gameStatus = E.getGameStatus(board, turn, halfmove, historyKeys, historyChecks);
     if (pvpMode === 'online' || cursor >= moves.length) reviewingHistory = false;
   }
 
@@ -12700,7 +12818,11 @@ if (typeof module !== 'undefined' && module.exports) {
           .replace('{n}', String(studyBranch.basePly))
           .replace('{side}', sideLabel);
       } else if (gameStatus.over) {
-        statusText.textContent = gameStatus.winner === 'w' ? t.studyRedWins : (gameStatus.winner === 'b' ? t.studyBlackWins : t.drawGeneric);
+        if (gameStatus.reason === 'perpetualCheck') {
+          statusText.textContent = gameStatus.winner === 'w' ? t.redWinsPerpetual : t.blackWinsPerpetual;
+        } else {
+          statusText.textContent = gameStatus.winner === 'w' ? t.studyRedWins : (gameStatus.winner === 'b' ? t.studyBlackWins : t.drawGeneric);
+        }
       } else {
         const capSuffix = (lastMove && lastMove.captured)
           ? ' · ' + t.capturedNote.replace('{piece}', E.PIECE_CHARS[lastMove.captured])
@@ -12860,11 +12982,19 @@ if (typeof module !== 'undefined' && module.exports) {
       if (gameStatus.winner === null) {
         statusText.textContent = t['draw_' + gameStatus.reason] || t.drawGeneric;
       } else if (pvpMode === 'local') {
-        statusText.textContent = gameStatus.winner === 'w' ? t.studyRedWins : t.studyBlackWins;
+        if (gameStatus.reason === 'perpetualCheck') {
+          statusText.textContent = gameStatus.winner === 'w' ? t.redWinsPerpetual : t.blackWinsPerpetual;
+        } else {
+          statusText.textContent = gameStatus.winner === 'w' ? t.studyRedWins : t.studyBlackWins;
+        }
       } else if (gameStatus.winner === playerSide) {
-        statusText.textContent = gameStatus.reason === 'stalemate' ? t.winStalemate : t.winCheckmate;
+        statusText.textContent = gameStatus.reason === 'perpetualCheck'
+          ? t.winPerpetual
+          : (gameStatus.reason === 'stalemate' ? t.winStalemate : t.winCheckmate);
       } else {
-        statusText.textContent = gameStatus.reason === 'stalemate' ? t.loseStalemate : t.loseCheckmate;
+        statusText.textContent = gameStatus.reason === 'perpetualCheck'
+          ? t.losePerpetual
+          : (gameStatus.reason === 'stalemate' ? t.loseStalemate : t.loseCheckmate);
       }
     } else if (pvpMode === 'online') {
       if (pvpSpectator) {
@@ -13962,6 +14092,7 @@ if (typeof module !== 'undefined' && module.exports) {
     fullmove = parsed.fullmove;
     lastMove = null;
     historyKeys = [E.positionKey(board, turn)];
+    historyChecks = [E.isInCheck(board, turn)];
 
     const limit = studyBranch ? studyBranch.basePly : studyCursor;
     for (let i = 0; i < limit && i < studyData.moves.length; i++) {
@@ -13973,6 +14104,7 @@ if (typeof module !== 'undefined' && module.exports) {
       if (turn === 'b') fullmove++;
       turn = E.opposite(turn);
       historyKeys.push(E.positionKey(board, turn));
+      historyChecks.push(E.isInCheck(board, turn));
     }
     if (studyBranch) {
       for (const ucci of studyBranch.moves) {
@@ -13984,9 +14116,10 @@ if (typeof module !== 'undefined' && module.exports) {
         if (turn === 'b') fullmove++;
         turn = E.opposite(turn);
         historyKeys.push(E.positionKey(board, turn));
+        historyChecks.push(E.isInCheck(board, turn));
       }
     }
-    gameStatus = E.getGameStatus(board, turn, halfmove, historyKeys);
+    gameStatus = E.getGameStatus(board, turn, halfmove, historyKeys, historyChecks);
   }
 
   function computeStudyMoveLabels() {
