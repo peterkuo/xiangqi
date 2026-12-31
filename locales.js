@@ -334,7 +334,8 @@ const messages = {
     "winPerpetual": "You win (Opponent perpetual check)",
     "losePerpetual": "AI wins (Perpetual check foul)",
     "redWinsPerpetual": "Red wins (Black perpetual check)",
-    "blackWinsPerpetual": "Black wins (Red perpetual check)"
+    "blackWinsPerpetual": "Black wins (Red perpetual check)",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -669,7 +670,8 @@ const messages = {
     "winPerpetual": "你獲勝（對手長將判負）",
     "losePerpetual": "電腦獲勝（我方長將判負）",
     "redWinsPerpetual": "紅方獲勝（黑方長將判負）",
-    "blackWinsPerpetual": "黑方獲勝（紅方長將判負）"
+    "blackWinsPerpetual": "黑方獲勝（紅方長將判負）",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1004,7 +1006,8 @@ const messages = {
     "winPerpetual": "你获胜（对手长将判负）",
     "losePerpetual": "电脑获胜（我方长将判负）",
     "redWinsPerpetual": "红方获胜（黑方长将判负）",
-    "blackWinsPerpetual": "黑方获胜（红方长将判负）"
+    "blackWinsPerpetual": "黑方获胜（红方长将判负）",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "name": "日本語",
@@ -1339,7 +1342,8 @@ const messages = {
     "winPerpetual": "あなたの勝ち（相手の連続王手反則）",
     "losePerpetual": "AIの勝ち（連続王手の反則）",
     "redWinsPerpetual": "紅の勝ち（黒の連続王手反則）",
-    "blackWinsPerpetual": "黒の勝ち（紅の連続王手反則）"
+    "blackWinsPerpetual": "黒の勝ち（紅の連続王手反則）",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "name": "한국어",
@@ -1674,7 +1678,8 @@ const messages = {
     "winPerpetual": "승리 (상대 연속 장군 반칙패)",
     "losePerpetual": "AI 승리 (연속 장군 반칙패)",
     "redWinsPerpetual": "홍 승리 (흑 연속 장군 반칙패)",
-    "blackWinsPerpetual": "흑 승리 (홍 연속 장군 반칙패)"
+    "blackWinsPerpetual": "흑 승리 (홍 연속 장군 반칙패)",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "name": "Español",
@@ -2009,7 +2014,8 @@ const messages = {
     "winPerpetual": "Ganas (jaque perpetuo del rival)",
     "losePerpetual": "Gana la IA (falta por jaque perpetuo)",
     "redWinsPerpetual": "Ganan Rojas (jaque perpetuo de Negras)",
-    "blackWinsPerpetual": "Ganan Negras (jaque perpetuo de Rojas)"
+    "blackWinsPerpetual": "Ganan Negras (jaque perpetuo de Rojas)",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "name": "Português",
@@ -2344,7 +2350,8 @@ const messages = {
     "winPerpetual": "Você venceu (xeque perpétuo do rival)",
     "losePerpetual": "IA venceu (falta por xeque perpétuo)",
     "redWinsPerpetual": "Vermelhas vencem (xeque perpétuo das Pretas)",
-    "blackWinsPerpetual": "Pretas vencem (xeque perpétuo das Vermelhas)"
+    "blackWinsPerpetual": "Pretas vencem (xeque perpétuo das Vermelhas)",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "name": "Français",
@@ -2679,7 +2686,8 @@ const messages = {
     "winPerpetual": "Victoire (échec perpétuel adverse)",
     "losePerpetual": "L’IA gagne (faute d’échec perpétuel)",
     "redWinsPerpetual": "Les Rouges gagnent (échec perpétuel des Noirs)",
-    "blackWinsPerpetual": "Les Noirs gagnent (échec perpétuel des Rouges)"
+    "blackWinsPerpetual": "Les Noirs gagnent (échec perpétuel des Rouges)",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "name": "Deutsch",
@@ -3014,7 +3022,8 @@ const messages = {
     "winPerpetual": "Du gewinnst (Dauerschach des Gegners)",
     "losePerpetual": "KI gewinnt (Regelverstoß Dauerschach)",
     "redWinsPerpetual": "Rot gewinnt (Dauerschach von Schwarz)",
-    "blackWinsPerpetual": "Schwarz gewinnt (Dauerschach von Rot)"
+    "blackWinsPerpetual": "Schwarz gewinnt (Dauerschach von Rot)",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "name": "Italiano",
@@ -3349,7 +3358,8 @@ const messages = {
     "winPerpetual": "Hai vinto (scacco perpetuo avversario)",
     "losePerpetual": "Vince l’IA (fallo per scacco perpetuo)",
     "redWinsPerpetual": "Vincono i Rossi (scacco perpetuo dei Neri)",
-    "blackWinsPerpetual": "Vincono i Neri (scacco perpetuo dei Rossi)"
+    "blackWinsPerpetual": "Vincono i Neri (scacco perpetuo dei Rossi)",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "name": "Русский",
@@ -3684,7 +3694,8 @@ const messages = {
     "winPerpetual": "Вы победили (вечный шах соперника)",
     "losePerpetual": "Победил ИИ (нарушение: вечный шах)",
     "redWinsPerpetual": "Красные победили (вечный шах чёрных)",
-    "blackWinsPerpetual": "Чёрные победили (вечный шах красных)"
+    "blackWinsPerpetual": "Чёрные победили (вечный шах красных)",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "name": "Türkçe",
@@ -4019,7 +4030,8 @@ const messages = {
     "winPerpetual": "Kazandın (rakibin sürekli şah ihlali)",
     "losePerpetual": "YZ kazandı (sürekli şah ihlali)",
     "redWinsPerpetual": "Kırmızı kazandı (Siyah sürekli şah ihlali)",
-    "blackWinsPerpetual": "Siyah kazandı (Kırmızı sürekli şah ihlali)"
+    "blackWinsPerpetual": "Siyah kazandı (Kırmızı sürekli şah ihlali)",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "name": "العربية",
@@ -4354,7 +4366,8 @@ const messages = {
     "winPerpetual": "فزت (كش متكرر غير قانوني من الخصم)",
     "losePerpetual": "فاز الذكاء الاصطناعي (مخالفة كش متكرر)",
     "redWinsPerpetual": "فاز الأحمر (كش متكرر من الأسود)",
-    "blackWinsPerpetual": "فاز الأسود (كش متكرر من الأحمر)"
+    "blackWinsPerpetual": "فاز الأسود (كش متكرر من الأحمر)",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "name": "हिन्दी",
@@ -4689,7 +4702,8 @@ const messages = {
     "winPerpetual": "आप जीते (विरोधी का निरंतर शह फाउल)",
     "losePerpetual": "AI जीता (निरंतर शह का नियम उल्लंघन)",
     "redWinsPerpetual": "लाल जीता (काले का निरंतर शह फाउल)",
-    "blackWinsPerpetual": "काला जीता (लाल का निरंतर शह फाउल)"
+    "blackWinsPerpetual": "काला जीता (लाल का निरंतर शह फाउल)",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "name": "বাংলা",
@@ -5024,7 +5038,8 @@ const messages = {
     "winPerpetual": "আপনি জিতেছেন (প্রতিপক্ষের টানা কিস্তি ফাউল)",
     "losePerpetual": "AI জিতেছে (টানা কিস্তির নিয়ম ভঙ্গ)",
     "redWinsPerpetual": "লাল জিতেছে (কালোর টানা কিস্তি ফাউল)",
-    "blackWinsPerpetual": "কালো জিতেছে (লালের টানা কিস্তি ফাউল)"
+    "blackWinsPerpetual": "কালো জিতেছে (লালের টানা কিস্তি ফাউল)",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -5359,7 +5374,8 @@ const messages = {
     "winPerpetual": "Anda menang (lawan skak terus-menerus)",
     "losePerpetual": "AI menang (pelanggaran skak terus-menerus)",
     "redWinsPerpetual": "Merah menang (Hitam skak terus-menerus)",
-    "blackWinsPerpetual": "Hitam menang (Merah skak terus-menerus)"
+    "blackWinsPerpetual": "Hitam menang (Merah skak terus-menerus)",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -5694,7 +5710,8 @@ const messages = {
     "winPerpetual": "Bạn thắng (đối thủ chiếu dai xử thua)",
     "losePerpetual": "AI thắng (phạm luật chiếu dai)",
     "redWinsPerpetual": "Đỏ thắng (Đen chiếu dai xử thua)",
-    "blackWinsPerpetual": "Đen thắng (Đỏ chiếu dai xử thua)"
+    "blackWinsPerpetual": "Đen thắng (Đỏ chiếu dai xử thua)",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "name": "ไทย",
@@ -6029,7 +6046,8 @@ const messages = {
     "winPerpetual": "คุณชนะ (ฝ่ายตรงข้ามรุกซ้ำผิดกติกา)",
     "losePerpetual": "AI ชนะ (ผิดกติการุกซ้ำ)",
     "redWinsPerpetual": "แดงชนะ (ดำรุกซ้ำผิดกติกา)",
-    "blackWinsPerpetual": "ดำชนะ (แดงรุกซ้ำผิดกติกา)"
+    "blackWinsPerpetual": "ดำชนะ (แดงรุกซ้ำผิดกติกา)",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 };
 
